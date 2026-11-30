@@ -8,6 +8,8 @@ export type PictureId = 'sow_on_time' | 'save_water' | 'insurance' | 'dry_spell'
 export interface VoiceResponse {
   session: string
   stage: VoiceReplyStage
+  /** language the reply is in (with `auto`, the language the farmer spoke) */
+  language?: string
   heard: string
   intent?: { crop?: string; district_lgd?: number; question_type?: string } | null
   confirm_prompt?: string | null
@@ -23,6 +25,8 @@ export interface VoiceRequest {
   audio?: Blob
   text?: string
   language: VoiceLang
+  /** let the server detect the spoken language (`language` is then the hint) */
+  auto?: boolean
   scenario?: string
   stage: VoiceStage
   session?: string
@@ -43,7 +47,8 @@ export async function askVoice(lgd: number, req: VoiceRequest): Promise<VoiceRes
   const fd = new FormData()
   if (req.audio) fd.append('audio', req.audio, req.audio.type.includes('mp4') ? 'q.m4a' : 'q.webm')
   if (req.text != null) fd.append('text', req.text)
-  fd.append('language', req.language)
+  fd.append('language', req.auto ? 'auto' : req.language)
+  if (req.auto) fd.append('hint', req.language)
   if (req.scenario) fd.append('scenario', req.scenario)
   fd.append('stage', req.stage)
   if (req.session) fd.append('session', req.session)
@@ -136,3 +141,10 @@ async function mockReply(r: VoiceRequest): Promise<VoiceResponse> {
   mockMisses += 1
   return { session, stage: mockMisses >= 2 ? 'handoff' : 'missed', heard: '', misses: mockMisses, handoff: mockMisses >= 2 ? { label: 'Kisan Call Centre', phone: '1800-180-1551' } : null }
 }
+
+// ---------------------------------------------------------------- automatic language (voice screens)
+const AUTO_KEY = 'annadrishti.voiceAuto'
+/** On by default: the voice screens follow the language the farmer speaks. Picking a language turns it off. */
+export function voiceAuto(): boolean { try { return localStorage.getItem(AUTO_KEY) !== '0' } catch { return true } }
+export function setVoiceAuto(on: boolean) { try { localStorage.setItem(AUTO_KEY, on ? '1' : '0') } catch { /* private mode */ } }
+export const isVoiceLang = (x: unknown): x is VoiceLang => x === 'hi' || x === 'mr' || x === 'te' || x === 'en'

@@ -273,3 +273,22 @@ Per district, new block `climate.rain_shift`:
 }
 ```
 `risk[key].rain_anomaly_pct` and `season_outlook[..].rain_anom_pct` are now relative to `normal_now_mm` (moving baseline) — field names unchanged. `models` gains `version: "v7"` and `skill_v6_vs_v7` (pooled and per-year out-of-sample ρ/MAE). `kpis.model_change` summarises headline numbers v6 → v7 per season/phase. `data_quality` gains `elnino_response_consistency` (copy of the label) so the UI can say "uncertain".
+
+## Addendum M: automatic language and agent-led calls (additive)
+
+**WS `/api/live/{lgd}`**
+- `language=auto` (new value) with optional `hint=<lang>`: the session starts in `hint` (default `hi`) and then follows the
+  language the farmer speaks. Detection is deterministic (`api/langdetect.py`: script, then Hindi/Marathi marker words) on
+  the input transcript or typed text. Fixed languages behave as before.
+- `ready` gains `auto: bool`.
+- New frame `{"type": "language", "language": "<code>"}`: sent when auto mode switches language. Clients switch their UI.
+- New frame `{"type": "suggestions", "items": [str, ...]}` (≤3): reviewed follow-up questions after `farmer_advice`, in the
+  advice language. Clients show them as tappable questions.
+- The agent speaks first: on connect the server sends a hidden opening turn; the agent greets, gives the season's main
+  point from `get_outlook` and asks one question. Its first frames are therefore `step`/`said`/`turn_done` before any `heard`.
+- In auto mode every tool result also carries `reply_language` and `language_note`.
+
+**POST `/api/voice/{lgd}`**
+- `language=auto` (new value) with optional `hint`. The reply language is detected from the transcript (`heard`); lines exist
+  for en/hi/mr/te, other detected languages get English lines. The response `language` field says which was used, and
+  `confirm_yes`/`confirm_no` reuse the language of the question.

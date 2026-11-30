@@ -366,3 +366,14 @@ def test_voice_real_path_gemini_only_classifies(client, monkeypatch):
     # garbage model output -> missed, never a 500
     monkeypatch.setattr(voice, "_gemini_classify", lambda *a, **k: {})
     assert vpost(client, text="whatever", session="x-garbage1").json()["stage"] == "missed"
+
+
+def test_voice_auto_language_follows_the_question(client):
+    j = vpost(client, text="यंदा हरभरा पेरू का?", language="auto", hint="hi", tts=False).json()
+    assert j["language"] == "mr" and j["stage"] == "confirm"
+    a = vpost(client, stage="confirm_yes", session=j["session"], language="auto", hint="hi", tts=False).json()
+    assert a["language"] == "mr" and a["stage"] == "answer"
+    e = vpost(client, text="should I sow gram now", language="auto", hint="mr", tts=False).json()
+    assert e["language"] == "en"
+    # no detectable language: keep the hint
+    assert vpost(client, text="ok", language="auto", hint="te", tts=False).json()["language"] == "te"

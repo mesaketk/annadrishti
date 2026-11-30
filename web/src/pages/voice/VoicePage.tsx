@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import DistrictCombobox from '../../components/DistrictCombobox'
 import { useStore } from '../../lib/store'
 import { useScenario } from '../../lib/useScenario'
-import { askVoice, isVoiceMock, playB64, startRecording, VoiceError, type Player, type Recorder, type VoiceLang, type VoiceResponse } from '../../lib/voice'
+import { askVoice, isVoiceLang, isVoiceMock, playB64, setVoiceAuto, startRecording, voiceAuto, VoiceError, type Player, type Recorder, type VoiceLang, type VoiceResponse } from '../../lib/voice'
 import { liveSupported } from '../../lib/live'
 import LiveCallScreen from './LiveCall'
 import Pictogram from './Pictogram'
-import { LANGS, LIVE, STR } from './strings'
+import { AUTO, LANGS, LIVE, STR } from './strings'
 
 type Phase = 'idle' | 'listening' | 'confirm' | 'thinking' | 'speaking' | 'followup' | 'missed'
 
@@ -24,6 +24,11 @@ const CSS = `
 `
 
 function readLang(v: string): VoiceLang { return (['hi', 'mr', 'te', 'en'] as const).find((l) => l === v) ?? 'hi' }
+/** First visit (no saved language): the phone's own language if we speak it, else Hindi. */
+function deviceLang(): VoiceLang {
+  try { for (const l of navigator.languages ?? [navigator.language]) { const c = l.slice(0, 2).toLowerCase(); if (isVoiceLang(c) && (c !== 'en' || /-IN$/i.test(l))) return c } } catch { /* no navigator */ }
+  return 'hi'
+}
 
 const Speaker = () => (
   <span aria-hidden className="w-10 h-10 shrink-0 rounded-full bg-ad-low grid place-items-center">
@@ -31,7 +36,7 @@ const Speaker = () => (
   </span>
 )
 
-export function PushToTalk({ lgd: lgdProp, langInit }: { lgd?: number; langInit?: VoiceLang }) {
+export function PushToTalk({ lgd: lgdProp, langInit, auto = false, onAuto }: { lgd?: number; langInit?: VoiceLang; auto?: boolean; onAuto?: (on: boolean) => void }) {
   const storeLang = useStore((s) => s.language)
   const setLanguage = useStore((s) => s.setLanguage)
   const myLgd = useStore((s) => s.myLgd)
@@ -47,7 +52,7 @@ export function PushToTalk({ lgd: lgdProp, langInit }: { lgd?: number; langInit?
 
   const [hasSaved] = useState(() => { try { return localStorage.getItem('annadrishti.language') != null } catch { return false } })
   const [chosen, setChosen] = useState<VoiceLang | null>(langInit ?? null)
-  const lang: VoiceLang = chosen ?? (hasSaved ? readLang(storeLang) : 'hi') // app default for this screen is Hindi
+  const lang: VoiceLang = chosen ?? (hasSaved ? readLang(storeLang) : deviceLang())
   const t = STR[lang]
 
   const [phase, setPhase] = useState<Phase>('idle')
@@ -120,10 +125,12 @@ export function PushToTalk({ lgd: lgdProp, langInit }: { lgd?: number; langInit?
   const handle = useCallback((r: VoiceResponse) => {
     session.current = r.session; misses.current = r.misses ?? 0
     setResp(r); setIssue(null); setNote('')
+    // auto mode: the server answered in the language the farmer spoke; follow it on screen and across the app
+    if (auto && isVoiceLang(r.language) && r.language !== lang) { setChosen(r.language); setLanguage(r.language as never) }
     if (r.stage === 'confirm') { setPhase('confirm'); play(r.audio_b64, 1, r.confirm_prompt ?? undefined) }
     else if (r.stage === 'answer') { setPhase('speaking'); setRate(1); play(r.audio_b64, 1, (r.answer_lines ?? []).join(' ')) }
     else { setPhase('missed'); play(r.audio_b64, 1, undefined) }
-  }, [play, stopAudio])
+  }, [play, stopAudio, auto, lang, setLanguage])
 
   const send = useCallback(async (req: { text?: string; audio?: Blob; stage: 'ask' | 'confirm_yes' | 'confirm_no' }, fromTyped = false) => {
     if (lgd == null) return
@@ -131,7 +138,7 @@ export function PushToTalk({ lgd: lgdProp, langInit }: { lgd?: number; langInit?
     stopAudio(); setPhase('thinking'); setIssue(null)
     const ctl = new AbortController(); abort.current = ctl
     try {
-      const r = await askVoice(lgd, { ...req, language: lang, scenario: gkey || undefined, session: session.current, misses: misses.current, signal: ctl.signal })
+      const r = await askVoice(lgd, { ...req, language: lang, auto, scenario: gkey || undefined, session: session.current, misses: misses.current, signal: ctl.signal })
       if (fromTyped) setTyped('')
       handle(r)
     } catch (e) {
@@ -139,7 +146,7 @@ export function PushToTalk({ lgd: lgdProp, langInit }: { lgd?: number; langInit?
       setIssue('net'); setPhase(resp?.stage === 'confirm' && req.stage !== 'ask' ? 'confirm' : 'idle') // typed text is kept
       if (e instanceof VoiceError && fromTyped) setTyping(true)
     }
-  }, [lgd, lang, gkey, handle, stopAudio, resp])
+  }, [lgd, lang, auto, gkey, handle, stopAudio, resp])
 
   // ---- recording
   const begin = useCallback(async () => {
@@ -241,8 +248,9 @@ export function PushToTalk({ lgd: lgdProp, langInit }: { lgd?: number; langInit?
             <span className="block text-sm text-ad-muted truncate">{scenarioLabel}</span>
           </button>
           <label className="sr-only" htmlFor="voice-lang">{t.language}</label>
-          <select id="voice-lang" value={lang} onChange={(e) => { stopAudio(); setChosen(e.target.value as VoiceLang); setLanguage(e.target.value as never) }}
+          <select id="voice-lang" value={auto ? 'auto' : lang} onChange={(e) => { stopAudio(); const v = e.target.value; if (v === 'auto') { onAuto?.(true); return } onAuto?.(false); setChosen(v as VoiceLang); setLanguage(v as never) }}
             className={`min-h-[56px] px-3 rounded-full border border-ad-edge bg-ad-card text-base ${FOCUS}`}>
+            {onAuto && <option value="auto">{AUTO[lang].label} · {LANGS.find((l) => l.id === lang)?.label}</option>}
             {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
           </select>
         </header>
@@ -413,7 +421,9 @@ export default function VoicePage({ lgd: lgdProp }: { lgd?: number }) {
   const myLgd = useStore((s) => s.myLgd)
   const setMyLgd = useStore((s) => s.setMyLgd)
   const [hasSaved] = useState(() => { try { return localStorage.getItem('annadrishti.language') != null } catch { return false } })
-  const [lang, setLang] = useState<VoiceLang>(hasSaved ? readLang(storeLang) : 'hi')
+  const [lang, setLang] = useState<VoiceLang>(hasSaved ? readLang(storeLang) : deviceLang())
+  const [auto, setAuto] = useState(voiceAuto)
+  const onAuto = (on: boolean) => { setVoiceAuto(on); setAuto(on) }
   const [mode, setMode] = useState<Mode>(() => {
     if (!supported) return 'hold'
     try { return localStorage.getItem(MODE_KEY) === 'hold' ? 'hold' : 'live' } catch { return 'live' }
@@ -447,9 +457,9 @@ export default function VoicePage({ lgd: lgdProp }: { lgd?: number }) {
         </div>
       )}
       {mode === 'live' && supported
-        ? <LiveCallScreen lgd={lgd} lang={lang} onLang={setLang} onLgd={(l) => { setPicked(l); setMyLgd(l) }}
+        ? <LiveCallScreen lgd={lgd} lang={lang} onLang={setLang} auto={auto} onAuto={onAuto} onLgd={(l) => { setPicked(l); setMyLgd(l) }}
             onFallback={(n) => { setNotice(n); setMode('hold') }} />
-        : <PushToTalk key={lang} lgd={lgd ?? undefined} langInit={supported || hasSaved ? lang : undefined} />}
+        : <PushToTalk key={lang} lgd={lgd ?? undefined} langInit={supported || hasSaved ? lang : undefined} auto={auto} onAuto={onAuto} />}
     </div>
   )
 }

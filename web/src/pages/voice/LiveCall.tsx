@@ -3,9 +3,9 @@ import DistrictCombobox from '../../components/DistrictCombobox'
 import { LiveCall as Call, type LiveEvent } from '../../lib/live'
 import { useStore } from '../../lib/store'
 import { useScenario } from '../../lib/useScenario'
-import type { PictureId, VoiceLang } from '../../lib/voice'
+import { isVoiceLang, type PictureId, type VoiceLang } from '../../lib/voice'
 import Pictogram from './Pictogram'
-import { LANGS, LIVE, PICTURE_WORDS } from './strings'
+import { AUTO, LANGS, LIVE, PICTURE_WORDS, STR } from './strings'
 
 const ACCENT = '#234A7A'
 const FOCUS = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ad-model'
@@ -34,11 +34,14 @@ interface Props {
   lgd: number | null
   lang: VoiceLang
   onLang: (l: VoiceLang) => void
+  /** follow the language the farmer speaks (server-detected) */
+  auto: boolean
+  onAuto: (on: boolean) => void
   onLgd: (l: number) => void
   onFallback: (notice: string) => void
 }
 
-export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }: Props) {
+export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd, onFallback }: Props) {
   const t = LIVE[lang]
   const storeLang = useStore((s) => s.language)
   const setLanguage = useStore((s) => s.setLanguage)
@@ -61,6 +64,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }:
   const [typed, setTyped] = useState('')
   const [pickOpen, setPickOpen] = useState(false)
   const [note, setNote] = useState('')
+  const [sugs, setSugs] = useState<string[]>([])
 
   const call = useRef<Call | null>(null)
   const idc = useRef(0)
@@ -97,8 +101,14 @@ export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }:
 
   const onEvent = useCallback((e: LiveEvent) => {
     switch (e.type) {
-      case 'ready': setMaxS(e.max_seconds || 300); setPhase('incall'); break
-      case 'heard': setStep(''); upsert('you', e.text, e.final); break
+      case 'ready': setMaxS(e.max_seconds || 300); setPhase('incall'); setSugs(STR[lang].examples.slice(0, 3)); break // starter questions until the agent offers its own
+      case 'heard': setStep(''); setSugs([]); upsert('you', e.text, e.final); break
+      case 'language':
+        // auto mode: the agent switched to the farmer's language; switch the screen and the app with it
+        if (isVoiceLang(e.language)) onLang(e.language)
+        setLanguage(e.language as never)
+        break
+      case 'suggestions': setSugs((e.items ?? []).filter((x) => typeof x === 'string' && x.trim()).slice(0, 3)); break
       case 'said': setStep(''); upsert('agent', e.text, e.final); break
       case 'step': setStep(e.label); break
       case 'turn_done':
@@ -118,13 +128,13 @@ export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }:
       case 'ended': setReason(e.reason); setPhase('ended'); break
       default: break
     }
-  }, [upsert, onFallback, t.busy, t.lost])
+  }, [upsert, onFallback, onLang, setLanguage, lang, t.busy, t.lost])
 
   const start = () => {
     if (lgd == null || call.current) return
-    setMsgs([]); setStep(''); setHandoff(null); setIssue(''); setReason(''); setMuted(false); setSpeaking(false); setNote('')
+    setMsgs([]); setSugs([]); setStep(''); setHandoff(null); setIssue(''); setReason(''); setMuted(false); setSpeaking(false); setNote('')
     setPhase('connecting')
-    const c = new Call(lgd, lang, gkey || undefined, {
+    const c = new Call(lgd, auto ? 'auto' : lang, gkey || undefined, {
       onEvent,
       onSpeaking: setSpeaking,
       onMicError: (kind) => { call.current = null; setPhase('idle'); setIssue(kind === 'denied' ? t.micDenied : t.micUnsupported) },
@@ -133,7 +143,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }:
         if (phaseRef.current === 'connecting') onFallback(t.busy)
         else if (phaseRef.current === 'incall') { if (!clean) setIssue(t.lost); setPhase('ended') }
       },
-    })
+    }, lang)
     call.current = c
     void c.start()
   }
@@ -145,6 +155,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }:
     call.current?.sendText(v); setTyped('')
     upsert('you', v, true)
   }
+  const askSuggestion = (q: string) => { if (!call.current) return; setSugs([]); call.current.sendText(q); upsert('you', q, true) }
 
   const advice = msgs.filter((m) => m.who === 'agent' && m.text).slice(-3).map((m) => m.text)
   const share = async () => {
@@ -171,8 +182,10 @@ export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }:
             <span className="block text-sm text-ad-muted truncate">{scenarioLabel}</span>
           </button>
           <label className="sr-only" htmlFor="live-lang">{t.language}</label>
-          <select id="live-lang" value={lang} disabled={phase === 'connecting' || phase === 'incall'} onChange={(e) => { onLang(e.target.value as VoiceLang); setLanguage(e.target.value as never) }}
+          <select id="live-lang" value={auto ? 'auto' : lang} disabled={phase === 'connecting' || phase === 'incall'}
+            onChange={(e) => { const v = e.target.value; if (v === 'auto') { onAuto(true); return } onAuto(false); onLang(v as VoiceLang); setLanguage(v as never) }}
             className={`min-h-[56px] px-3 rounded-full border border-ad-edge bg-ad-card text-base disabled:opacity-50 ${FOCUS}`}>
+            <option value="auto">{AUTO[lang].label} · {LANGS.find((l) => l.id === lang)?.label}</option>
             {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
           </select>
         </header>
@@ -191,6 +204,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }:
             <div className="flex flex-col gap-5 flex-1">
               <h1 className="m-0 font-display text-[34px] font-semibold leading-tight">{t.title}</h1>
               <p className="m-0 text-ad-ink-2">{t.intro}</p>
+              {auto && <p className="m-0 text-base text-ad-muted" data-testid="auto-note">{AUTO[lang].note}</p>}
               <div className="mt-auto flex flex-col items-center gap-3 pb-4">
                 <button type="button" onClick={start} disabled={noLgd} aria-label={t.start}
                   className={`w-[104px] h-[104px] rounded-full border-0 grid place-items-center text-white disabled:opacity-40 ${FOCUS}`} style={{ background: ACCENT }}>
@@ -244,6 +258,15 @@ export default function LiveCallScreen({ lgd, lang, onLang, onLgd, onFallback }:
                 </div>
               )}
               {step && <div className="text-base text-ad-ink-2 italic" role="status">{step}…</div>}
+              {phase === 'incall' && !step && sugs.length > 0 && (
+                <div className="flex flex-col gap-2" data-testid="live-suggestions">
+                  <div className="text-xs text-ad-muted">{t.next}</div>
+                  {sugs.map((q) => (
+                    <button key={q} type="button" onClick={() => askSuggestion(q)}
+                      className={`min-h-[52px] px-4 py-2 rounded-xl border border-ad-edge bg-ad-card text-left text-[17px] leading-snug ${FOCUS}`} style={wrap}>{q}</button>
+                  ))}
+                </div>
+              )}
               {handoff && (
                 <a href={`tel:${handoff.phone.replace(/[^\d+]/g, '')}` || KCC_TEL} className={`flex items-center justify-center text-center gap-3 min-h-[64px] px-4 rounded-xl bg-ad-ink text-ad-card no-underline text-lg font-semibold ${FOCUS}`}>
                   {handoff.phone === '1800-180-1551' ? t.handoff : `${handoff.label} ${handoff.phone}`}

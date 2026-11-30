@@ -169,7 +169,7 @@ def test_ready_audio_both_ways_tool_step_grounding(client, real_mode):
     step = next(x for x in fs if isinstance(x, dict) and x["type"] == "step")
     assert step["tool"] == "get_outlook" and "Nandurbar" in step["label"]
     assert any(isinstance(x, bytes) and x == b"\x01\x02" * 100 for x in fs)
-    assert f.audio_in == [b"\x00\x01" * 320] and f.texts == ["hello typed"]
+    assert f.audio_in == [b"\x00\x01" * 320] and f.texts == [live.KICKOFF, "hello typed"]  # the agent opens the call, then the typed turn
     assert f.tool_responses and f.tool_responses[0].name == "get_outlook"
     done = fs[-1]
     # 23 is in the get_outlook result (rain gap); 40 is invented. interrupted turn text was discarded.
@@ -303,3 +303,76 @@ def test_mock_script_and_end(client):
         assert len(pcm) % 2 == 0 and len(pcm) == int(24000 * 0.4) * 2
         ws.send_text(json.dumps({"type": "end"}))
         assert frames(ws, "ended")[-1] == {"type": "ended", "reason": "user"}
+
+
+# ------------------------------------------------------------------ auto language
+def test_langdetect_scripts_and_hindi_marathi():
+    from api import langdetect as L
+    assert L.detect("कलबुर्गी में इस बार चना बोऊँ या नहीं?") == "hi"
+    assert L.detect("यंदा हरभरा पेरू का?") == "mr"
+    assert L.detect("ఈ సారి శనగ వేయాలా?") == "te"
+    assert L.detect("Should I sow gram this year?") == "en"
+    assert L.detect("இந்த ஆண்டு என்ன விதைக்கலாம்?") == "ta"
+    assert L.detect("चना gram बोऊँ?") == "hi"          # Indic script wins over an English crop name
+    assert L.detect("ok") is None and L.detect("") is None
+    assert L.detect("गेहूँ चना", prefer="mr") == "mr"         # no marker words: keep the language in use
+
+
+def test_live_auto_language_switches_on_typed_marathi(client):
+    with client.websocket_connect("/api/live/486?language=auto&hint=hi") as ws:
+        r = json.loads(ws.receive_text())
+        assert r["type"] == "ready" and r["language"] == "hi" and r["auto"] is True
+        ws.send_text(json.dumps({"type": "text", "text": "यंदा पाऊस कधी येईल? पाणी किती द्यावे?"}))
+        fs = frames(ws, "turn_done")
+        assert {"type": "language", "language": "mr"} in fs
+        # the advice lines the agent was handed are the Marathi ones
+        said = " ".join(x["text"] for x in fs if isinstance(x, dict) and x["type"] == "said")
+        assert any("ऀ" <= ch <= "ॿ" for ch in said)
+        ws.send_text(json.dumps({"type": "end"}))
+
+
+def test_live_fixed_language_never_switches(client):
+    with client.websocket_connect("/api/live/486?language=hi") as ws:
+        assert json.loads(ws.receive_text())["auto"] is False
+        ws.send_text(json.dumps({"type": "text", "text": "Should I water my wheat this week?"}))
+        fs = frames(ws, "turn_done")
+        assert not any(isinstance(x, dict) and x["type"] == "language" for x in fs)
+        ws.send_text(json.dumps({"type": "end"}))
+
+
+def test_live_auto_prompt_and_no_pinned_speech_language():
+    d = {"district": "Nandurbar", "state": "Maharashtra", "lgd": 486}
+    s = live.Session.__new__(live.Session)
+    s.d, s.lang, s.auto, s.scenario = d, "hi", True, "rabi_2026_27:current"
+    s.ctx = {"label": "Rabi 2026-27"}
+    assert "reply in the language the farmer last spoke" in live.system_instruction(s)
+    s.auto = False
+    assert "speak Hindi" in live.system_instruction(s)
+
+
+def test_farmer_advice_emits_suggestion_chips(client):
+    with client.websocket_connect("/api/live/486?language=hi") as ws:
+        json.loads(ws.receive_text())
+        ws.send_text(json.dumps({"type": "text", "text": "पानी कब दूँ?"}))
+        fs = frames(ws, "turn_done")
+        sug = [x for x in fs if isinstance(x, dict) and x["type"] == "suggestions"]
+        assert sug and 1 <= len(sug[-1]["items"]) <= 3 and all(isinstance(x, str) and x for x in sug[-1]["items"])
+        ws.send_text(json.dumps({"type": "end"}))
+
+
+def test_prompt_tells_agent_to_lead_the_call():
+    s = live.Session.__new__(live.Session)
+    s.d, s.lang, s.auto, s.scenario = {"district": "Nandurbar", "state": "Maharashtra", "lgd": 486}, "hi", False, "rabi_2026_27:current"
+    s.ctx = {"label": "Rabi 2026-27"}
+    p = live.system_instruction(s)
+    assert "You speak first" in p and "yes/no question" in p and "Do not repeat it on every turn" in p
+
+
+def test_auto_tool_results_restate_reply_language(client):
+    d = data.district_by_lgd(486)
+    s = live.Session(486, d, "hi", "rabi_2026_27:current", auto=True)
+    s.set_lang("en")
+    r, _ = live.run_tool(s, "farmer_advice", {"question_type": "water"})
+    assert r["reply_language"] == "English" and r["advice_lines"] and all(ch < "\u0900" for ch in " ".join(r["advice_lines"]))
+    fixed = live.Session(486, d, "hi", "rabi_2026_27:current")
+    assert "reply_language" not in live.run_tool(fixed, "farmer_advice", {"question_type": "water"})[0]

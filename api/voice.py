@@ -25,7 +25,7 @@ from typing import Any
 from fastapi import HTTPException
 
 from . import advice_lines as A
-from . import config, data, llm, personalize, ratelimit, seasons, tools
+from . import config, data, langdetect, llm, personalize, ratelimit, seasons, tools
 
 log = logging.getLogger("annadrishti.voice")
 
@@ -172,12 +172,15 @@ def _mock_classify(text: str | None, audio: bool, d: dict, scenario: str) -> dic
     return {"heard": heard, "crop": crop or "", "district": district, "question_type": qt, "confidence": conf}
 
 
-def _gemini_classify(text: str | None, audio: tuple[bytes, str] | None, lang: str, d: dict, scenario: str) -> dict:
+def _gemini_classify(text: str | None, audio: tuple[bytes, str] | None, lang: str, d: dict, scenario: str,
+                     auto: bool = False) -> dict:
     from google.genai import types
 
     kind = seasons.season_kind_of(scenario, data.get_kpis()[0])
     tops = ", ".join(personalize.district_top_crops(d, kind)[:5])
-    ctx = (f"Language spoken: {llm.LANGUAGES.get(lang, lang)}. The farmer is probably in district "
+    spoken = (f"Language spoken: any Indian language (most likely {llm.LANGUAGES.get(lang, lang)}); transcribe in "
+              f"the language and script actually spoken." if auto else f"Language spoken: {llm.LANGUAGES.get(lang, lang)}.")
+    ctx = (f"{spoken} The farmer is probably in district "
            f"{d.get('district')}. Common crops here: {tops or 'unknown'}.")
     parts: list[Any] = []
     if audio:
@@ -197,14 +200,15 @@ def _gemini_classify(text: str | None, audio: tuple[bytes, str] | None, lang: st
         return {}
 
 
-def classify(text: str | None, audio: tuple[bytes, str] | None, lang: str, d: dict, scenario: str) -> dict:
+def classify(text: str | None, audio: tuple[bytes, str] | None, lang: str, d: dict, scenario: str,
+             auto: bool = False) -> dict:
     """-> {heard, crop, district, question_type, confidence} (raw, unvalidated)."""
     if config.mock_llm():
         return _mock_classify(text, audio is not None, d, scenario)
     if not llm.llm_ready():
         raise llm.LLMUnavailable("GEMINI_API_KEY not set")
     try:
-        return _gemini_classify(text, audio, lang, d, scenario)
+        return _gemini_classify(text, audio, lang, d, scenario, auto)
     except llm.LLMUnavailable:
         raise
     except Exception as e:  # noqa: BLE001
@@ -292,15 +296,20 @@ def _miss(sid: str, lang: str, prev: int, who: ratelimit.Caller, tts: bool, hear
 
 
 def handle(lgd: int, *, stage: str, text: str | None, audio: tuple[bytes, str] | None, language: str,
-           scenario: str | None, session: str | None, misses: int, tts: bool, who: ratelimit.Caller) -> dict:
+           scenario: str | None, session: str | None, misses: int, tts: bool, who: ratelimit.Caller,
+           hint: str = "hi") -> dict:
     d = data.district_by_lgd(lgd)
     if d is None:
         raise HTTPException(status_code=404, detail=f"unknown district lgd {lgd}")
-    lang = language if language in A.LANGS else "hi"  # bn/ta/... have no reviewed lines yet
+    auto = language == "auto"
+    lang = (hint if auto else language)
+    lang = lang if lang in A.LANGS else "hi"  # bn/ta/... have no reviewed lines yet
     scenario = scenario or A.sowing_now_scenario()
     sid = session if session and _SESSION_RX.match(session) else secrets.token_urlsafe(9)
     sess = sessions.get(sid) or {}
     prev = max(misses, int(sess.get("misses") or 0))
+    if auto and stage != "ask" and sess.get("language") in A.LANGS:
+        lang = sess["language"]  # keep answering in the language the question was asked in
 
     if stage == "ask":
         if not text and not audio:
@@ -309,8 +318,12 @@ def handle(lgd: int, *, stage: str, text: str | None, audio: tuple[bytes, str] |
         if not config.mock_llm() and not llm.llm_ready():
             raise llm.LLMUnavailable("GEMINI_API_KEY not set")
         ratelimit.limiter.acquire("llm", who)  # classification is never cached
-        raw = classify(text, audio, lang, d, scenario)
+        raw = classify(text, audio, lang, d, scenario, auto=auto)
         intent, heard, conf = _clean_intent(raw, d, scenario)
+        if auto:  # answer in the language the farmer spoke; lines exist for A.LANGS only, else English
+            found = langdetect.detect(heard, prefer=lang)
+            if found:
+                lang = found if found in A.LANGS else "en"
         base = {"lgd": lgd, "language": lang, "scenario": scenario, "heard": heard}
         if conf < MIN_CONFIDENCE:
             return _miss(sid, lang, prev, who, tts, heard or None, None, base)

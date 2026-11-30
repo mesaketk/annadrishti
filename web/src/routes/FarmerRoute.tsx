@@ -5,6 +5,7 @@ import { DistrictFarmerView } from '../components/drawerBridge'
 import DistrictPicker from '../components/DistrictPicker'
 import type { Lang } from '../types'
 import { Chip } from '../components/ui'
+import TalkButton from '../components/TalkButton'
 
 function LangChips({ value, onChange }: { value: Lang; onChange: (l: Lang) => void }) {
   return (
@@ -30,6 +31,8 @@ export default function FarmerRoute() {
     <div className="farmer min-h-0 flex-1 overflow-y-auto" data-scroll-root>
       <div className="mx-auto flex min-h-full max-w-xl flex-col">
         <section className="relative z-0 space-y-3 px-4 pb-4 pt-4" aria-label={tr(language, 'pick')}>
+          {/* first and biggest action: talk to the advisor (works before a district is picked; the call asks for it) */}
+          <TalkButton lang={language} lgd={d?.lgd ?? myLgd} />
           {first || !d ? (
             <>
               <h1 className="md-headline-small">{tr(language, 'pick')}</h1>

@@ -2,7 +2,11 @@
 // Mic: AudioWorklet -> 16 kHz PCM16 binary frames. Speech: 24 kHz PCM16 binary frames, scheduled gapless.
 
 export type LiveEvent =
-  | { type: 'ready'; session: string; language: string; district: string; max_seconds: number }
+  | { type: 'ready'; session: string; language: string; district: string; max_seconds: number; auto?: boolean }
+  /** auto mode: the farmer's spoken language was detected and the agent now answers in it */
+  | { type: 'language'; language: string }
+  /** tappable next questions the agent can answer from data */
+  | { type: 'suggestions'; items: string[] }
   | { type: 'heard'; text: string; final: boolean }
   | { type: 'said'; text: string; final: boolean }
   | { type: 'step'; tool: string; label: string }
@@ -42,7 +46,8 @@ export class LiveCall {
   private finished = false
   private speaking = false
 
-  constructor(private lgd: number, private language: string, private scenario: string | undefined, private h: LiveHandlers) {}
+  /** language 'auto' lets the server follow the farmer's spoken language, starting from `hint`. */
+  constructor(private lgd: number, private language: string, private scenario: string | undefined, private h: LiveHandlers, private hint?: string) {}
 
   /** Must be called from a user gesture (creates/resumes the AudioContext). */
   async start(): Promise<void> {
@@ -71,6 +76,7 @@ export class LiveCall {
 
     const proto = location.protocol === 'https:' ? 'wss' : 'ws'
     const q = new URLSearchParams({ language: this.language }); if (this.scenario) q.set('scenario', this.scenario)
+    if (this.language === 'auto' && this.hint) q.set('hint', this.hint)
     const ws = new WebSocket(`${proto}://${location.host}/api/live/${this.lgd}?${q}`)
     ws.binaryType = 'arraybuffer'
     this.ws = ws

@@ -106,7 +106,7 @@ export interface LiveStrings {
   you: string; advisor: string; fromData: string; checkNumber: (n: string) => string
   handoff: string; busy: string; micDenied: string; micUnsupported: string; lost: string
   endedTitle: string; endedLimit: string; adviceHead: string; noAdvice: string; share: string; copied: string; again: string
-  pickDistrict: string; language: string; shareHead: string; step: string
+  pickDistrict: string; language: string; shareHead: string; step: string; next: string
   pictures: Record<string, string>
 }
 
@@ -123,7 +123,7 @@ export const LIVE: Record<VoiceLang, LiveStrings> = {
     micDenied: 'माइक की अनुमति बंद है। फ़ोन की सेटिंग में चालू कीजिए, या दबाकर बोलने वाला तरीका चुनिए।', micUnsupported: 'यह फ़ोन सीधी बात नहीं कर सकता। दबाकर बोलिए।',
     lost: 'कनेक्शन टूट गया।',
     endedTitle: 'बात पूरी हुई', endedLimit: 'समय पूरा हो गया।', adviceHead: 'सलाह', noAdvice: 'कोई सलाह दर्ज नहीं हुई।', share: 'भेजें', copied: 'नक़ल हो गया', again: 'फिर बात करें',
-    pickDistrict: 'अपना ज़िला चुनिए', language: 'भाषा', shareHead: 'अन्नदृष्टि', step: 'देख रहे हैं',
+    pickDistrict: 'अपना ज़िला चुनिए', language: 'भाषा', shareHead: 'अन्नदृष्टि', step: 'देख रहे हैं', next: 'आप यह भी पूछ सकते हैं',
     pictures: { sow_on_time: 'समय पर बोइए', save_water: 'पानी बचाइए', insurance: 'फसल बीमा', dry_spell: 'सूखे का ख़तरा', heat: 'गर्मी का ख़तरा' },
   },
   mr: {
@@ -137,7 +137,7 @@ export const LIVE: Record<VoiceLang, LiveStrings> = {
     micDenied: 'मायक्रोफोनची परवानगी बंद आहे. फोनच्या सेटिंगमध्ये चालू करा, किंवा दाबून बोलण्याची पद्धत निवडा.', micUnsupported: 'हा फोन थेट संभाषण करू शकत नाही. दाबून बोला.',
     lost: 'कनेक्शन तुटले.',
     endedTitle: 'बोलणे पूर्ण झाले', endedLimit: 'वेळ संपली.', adviceHead: 'सल्ला', noAdvice: 'कोणताही सल्ला नोंदवला नाही.', share: 'पाठवा', copied: 'कॉपी झाले', again: 'पुन्हा बोला',
-    pickDistrict: 'तुमचा जिल्हा निवडा', language: 'भाषा', shareHead: 'अन्नदृष्टी', step: 'पाहत आहोत',
+    pickDistrict: 'तुमचा जिल्हा निवडा', language: 'भाषा', shareHead: 'अन्नदृष्टी', step: 'पाहत आहोत', next: 'तुम्ही हेही विचारू शकता',
     pictures: { sow_on_time: 'वेळेवर पेरा', save_water: 'पाणी वाचवा', insurance: 'पीक विमा', dry_spell: 'कोरड्या काळाचा धोका', heat: 'उष्णतेचा धोका' },
   },
   te: {
@@ -151,7 +151,7 @@ export const LIVE: Record<VoiceLang, LiveStrings> = {
     micDenied: 'మైక్ అనుమతి ఆఫ్‌లో ఉంది. ఫోన్ సెట్టింగ్స్‌లో ఆన్ చేయండి, లేదా నొక్కి పట్టే పద్ధతి ఎంచుకోండి.', micUnsupported: 'ఈ ఫోన్‌లో ప్రత్యక్ష సంభాషణ కుదరదు. నొక్కి పట్టి మాట్లాడండి.',
     lost: 'కనెక్షన్ తెగిపోయింది.',
     endedTitle: 'కాల్ ముగిసింది', endedLimit: 'సమయం అయిపోయింది.', adviceHead: 'సలహా', noAdvice: 'సలహా ఏదీ నమోదు కాలేదు.', share: 'పంపండి', copied: 'కాపీ అయింది', again: 'మళ్లీ మాట్లాడండి',
-    pickDistrict: 'మీ జిల్లాను ఎంచుకోండి', language: 'భాష', shareHead: 'అన్నదృష్టి', step: 'చూస్తున్నాం',
+    pickDistrict: 'మీ జిల్లాను ఎంచుకోండి', language: 'భాష', shareHead: 'అన్నదృష్టి', step: 'చూస్తున్నాం', next: 'మీరు ఇవి కూడా అడగవచ్చు',
     pictures: { sow_on_time: 'సమయానికి విత్తండి', save_water: 'నీటిని ఆదా చేయండి', insurance: 'పంట బీమా', dry_spell: 'పొడి వాతావరణ ముప్పు', heat: 'వేడి ముప్పు' },
   },
   en: {
@@ -165,7 +165,7 @@ export const LIVE: Record<VoiceLang, LiveStrings> = {
     micDenied: 'Microphone access is blocked. Turn it on in your phone settings, or use Press and hold.', micUnsupported: 'This phone cannot do live talk. Please use Press and hold.',
     lost: 'The connection dropped.',
     endedTitle: 'Call ended', endedLimit: 'Time limit reached.', adviceHead: 'Advice', noAdvice: 'No advice was recorded.', share: 'Share', copied: 'Copied', again: 'Talk again',
-    pickDistrict: 'Choose your district', language: 'Language', shareHead: 'AnnaDrishti', step: 'Looking up',
+    pickDistrict: 'Choose your district', language: 'Language', shareHead: 'AnnaDrishti', step: 'Looking up', next: 'You can also ask',
     pictures: { sow_on_time: 'Sow on time', save_water: 'Save water', insurance: 'Crop insurance', dry_spell: 'Dry spell risk', heat: 'Heat risk' },
   },
 }
@@ -178,3 +178,11 @@ export const PICTURE_WORDS: [string, RegExp][] = [
   ['save_water', /water|irrigat|पानी|सिंचाई|पाणी|नీరు|నీటి/i],
   ['sow_on_time', /sow|बो[ईऊएओ]|बुवाई|पेर|पेरणी|విత్త/i],
 ]
+
+/** Language picker "Auto" option, and the hint under it. // needs native-speaker review */
+export const AUTO: Record<VoiceLang, { label: string; note: string }> = {
+  hi: { label: 'अपने-आप', note: 'किसी भी भाषा में बोलिए, जवाब उसी भाषा में मिलेगा।' },
+  mr: { label: 'आपोआप', note: 'कोणत्याही भाषेत बोला, उत्तर त्याच भाषेत मिळेल.' },
+  te: { label: 'ఆటోమేటిక్', note: 'ఏ భాషలోనైనా మాట్లాడండి, అదే భాషలో జవాబు వస్తుంది.' },
+  en: { label: 'Auto', note: 'Speak in any language; the answer comes in the same language.' },
+}

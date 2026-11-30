@@ -506,8 +506,10 @@ async def voice_endpoint(lgd: int, request: Request):
     if stage not in voice.STAGES:
         raise HTTPException(status_code=422, detail=f"stage must be one of {list(voice.STAGES)}")
     language = str(field("language", "hi"))
-    if language not in voice.LANGUAGES:
-        raise HTTPException(status_code=422, detail=f"language must be one of {list(voice.LANGUAGES)}")
+    if language not in voice.LANGUAGES and language != "auto":
+        raise HTTPException(status_code=422, detail=f"language must be one of {list(voice.LANGUAGES)} or 'auto'")
+    hint = str(field("hint", "hi"))  # auto: the client's current language, used until speech says otherwise
+    hint = hint if hint in voice.LANGUAGES else "hi"
     scenario = field("scenario")
     if scenario is not None:
         try:
@@ -531,7 +533,7 @@ async def voice_endpoint(lgd: int, request: Request):
     who = ratelimit.caller(request)
     return await run_in_threadpool(
         voice.handle, lgd, stage=stage, text=text, audio=audio, language=language, scenario=scenario,
-        session=str(field("session", "")) or None, misses=misses, tts=tts, who=who)
+        session=str(field("session", "")) or None, misses=misses, tts=tts, who=who, hint=hint)
 
 
 # ------------------------------------------------------------------ frontend (SPA)

@@ -7,13 +7,12 @@ import { FarmerAdvice, HelpList } from '../advisory'
 import { lightOf, seasonName } from './copy'
 import { t } from './i18n'
 import { FarmerTrends } from './TrendsTab'
+import { MicGlyph, TALK } from '../TalkButton'
 import { climateDrivers, OutlookSentence, PastElNinoSentence, RainHeatCard, RainShiftSentence, TopDrivers } from './Why'
-import { Icon } from '../ui'
 import { Card, Skeleton, TabPanel, Tabs, TrafficLight } from './ui'
 import type { TabDef } from './ui'
 import { useTimeseries } from './useTimeseries'
 
-const ASK: Partial<Record<Lang, string>> = { en: 'Ask', hi: 'पूछें', mr: 'विचारा', te: 'అడగండి', bn: 'জিজ্ঞাসা', ta: 'கேளுங்கள்', kn: 'ಕೇಳಿ', gu: 'પૂછો', or: 'ପଚାରନ୍ତୁ' }
 type TabId = 'advice' | 'why' | 'trends'
 
 export interface DistrictFarmerViewProps {
@@ -82,10 +81,11 @@ export default function DistrictFarmerView({ lgd, language, onLanguageChange, ye
       <nav className="fixed inset-x-0 bottom-0 z-20 bg-surface-container" aria-label={t(lang, 'tab.advice')}>
         <div className="mx-auto w-full max-w-xl">
         <div className="flex items-stretch bg-surface-container">
-          <div className="min-w-0 flex-1"><Tabs tabs={tabs} value={tab} onChange={setTab} idPrefix={idp} variant="bottom" label={d.district} /></div>
-          <a href={`/farmer/ask?lgd=${lgd}`} className="md-state md-focus-inset flex h-20 w-[25%] shrink-0 flex-col items-center justify-center gap-1 px-1 pb-4 pt-3 text-on-surface-variant md-label-medium no-underline">
-            <span className="flex h-8 w-16 items-center justify-center rounded-full"><Icon name="chat" /></span>{ASK[lang] ?? ASK.en}
+          {/* Talk first: the voice advisor is the farmer's main way in */}
+          <a href={`/farmer/ask?lgd=${lgd}`} data-testid="talk-tab" className="md-focus-inset flex h-20 w-[25%] shrink-0 flex-col items-center justify-center gap-1 px-1 pb-4 pt-3 font-semibold text-ad-model md-label-medium no-underline">
+            <span className="flex h-8 w-16 items-center justify-center rounded-full bg-ad-model text-white"><MicGlyph size={20} /></span>{TALK[lang] ?? TALK.en}
           </a>
+          <div className="min-w-0 flex-1"><Tabs tabs={tabs} value={tab} onChange={setTab} idPrefix={idp} variant="bottom" label={d.district} /></div>
         </div>
         </div>
       </nav>

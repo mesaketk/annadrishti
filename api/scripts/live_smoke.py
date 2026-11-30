@@ -34,10 +34,13 @@ async def main() -> int:
     ap.add_argument("--audio")
     ap.add_argument("--out")
     ap.add_argument("--timeout", type=float, default=60)
+    ap.add_argument("--hint", default=None, help="with --language auto: starting language")
+    ap.add_argument("--after-greeting", action="store_true", help="wait for the agent's opening turn, then ask")
+    ap.add_argument("--turns", type=int, default=1, help="stop after this many turn_done frames")
     a = ap.parse_args()
     if not (a.text or a.audio):
         raise SystemExit("give --text or --audio")
-    qs = f"?language={a.language}" + (f"&scenario={a.scenario}" if a.scenario else "")
+    qs = f"?language={a.language}" + (f"&scenario={a.scenario}" if a.scenario else "") + (f"&hint={a.hint}" if a.hint else "")
     t0 = time.monotonic()
     ts = lambda: f"{time.monotonic() - t0:6.2f}s"  # noqa: E731
     pcm_out = bytearray()
@@ -54,7 +57,8 @@ async def main() -> int:
                     await ws.send(pcm[i:i + step])
                     await asyncio.sleep(0.05)
                 await ws.send(b"\x00" * (16000 * 2))  # 1 s of silence so server VAD ends the turn
-        sender = asyncio.create_task(send())
+        sender = None if a.after_greeting else asyncio.create_task(send())
+        n_done = 0
         try:
             while True:
                 m = await asyncio.wait_for(ws.recv(), a.timeout)
@@ -73,13 +77,21 @@ async def main() -> int:
                     steps.append(j["tool"])
                 elif t == "turn_done":
                     done = j
-                    break
+                    n_done += 1
+                    if sender is None:
+                        print(ts(), "--- opening turn done; asking")
+                        heard.append(" | "); said.append(" | ")
+                        sender = asyncio.create_task(send())
+                        continue
+                    if n_done >= a.turns:
+                        break
                 elif t == "error":
                     break
         except (asyncio.TimeoutError, websockets.ConnectionClosed) as e:
             print("stopped:", type(e).__name__)
         finally:
-            sender.cancel()
+            if sender:
+                sender.cancel()
             try:
                 await ws.send(json.dumps({"type": "end"}))
             except Exception:  # noqa: BLE001
