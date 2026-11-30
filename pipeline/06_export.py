@@ -13,6 +13,9 @@ v5 (imputation, SCHEMA Addendum G): the source layers are overlaid with artifact
 before/after null table, the imputed-count distribution and the imputed-vs-neighbour score table are written below the marker line of artifacts/reports/03c_impute_report.md.
 v6 (SCHEMA Addendum I): per-district `crops.by_season` (01_crops kharif_top_json / rabi_top_json / season_top_source; split children take the parent's lists, flagged estimated), `season_outlook`
 (04_risk), `kpis.season_outlook_national`; user-facing "MGNREGA" label is "NREGA" (CSV headers; JSON keys keep `mgnrega_persondays`). MAX_MB raised 17 -> 21 for these blocks.
+v7 (SCHEMA Addendum L, regime shift): `climate.rain_shift` (trend, moving normal, pooled El Nino / La Nina response + consistency; from rain_v7.py), `data_quality.elnino_response_consistency`,
+`models.version` / `models.version_by_season` / `models.skill_v6_vs_v7` (artifacts/rain_v7_decision.json written by 04b), `kpis.models.{version,version_by_season,skill_v6_vs_v7}`, `kpis.rain_shift`,
+`kpis.model_change` (v6 snapshot in artifacts/_v6_baseline -> now, per `<season>:<phase>`). Existing fields keep their names and meaning (`risk.*.rain_anomaly_pct` is now vs the moving normal).
 Run    : python3 pipeline/06_export.py   (after 04_risk.py; idempotent, no network)
 """
 from __future__ import annotations
@@ -24,6 +27,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import districts, ART, ROOT, save_json
+import rain_v7
 
 T0 = time.time()
 SCEN = ["neutral", "elnino", "elnino_strong"]       # legacy scenario ids (aliases of <kharif>:<phase>)
@@ -110,6 +114,52 @@ def overlay(frame):
             print("overlay skipped", c, e_)
     return frame
 crops, clim, soc, extra = (overlay(f_) for f_ in (crops, clim, soc, extra))
+R7 = rain_v7.load(); R7I = {int(l): i for i, l in enumerate(R7["lgd"])}
+DEC7 = json.load(open(ART / "rain_v7_decision.json")) if (ART / "rain_v7_decision.json").exists() else {}
+BASE7 = ART / "_v6_baseline"
+_R7C = {}
+def _r7(season, phase):
+    k = (season, phase)
+    if k not in _R7C:
+        _R7C[k] = rain_v7.resp(R7, season, phase, R7[season]["ylast"] + 1)
+    return _R7C[k]
+EARLY_EN, LATE_EN = [1991, 1994, 1997, 2002, 2004, 2006, 2009], [2015, 2018, 2023]
+def _resp_obj(season, phase, i, raw):
+    r = _r7(season, phase)
+    if not np.isfinite(r["pooled"][i]):
+        return None
+    AN = R7[season]["AN"]; yrs = R7["years"]
+    ev = lambda ys: [AN[i, yrs.index(y)] for y in ys if y in yrs and np.isfinite(AN[i, yrs.index(y)])]
+    e_, l_ = ev(EARLY_EN), ev(LATE_EN)
+    return {"raw_pct": num(raw, 1), "pooled_pct": num(r["pooled"][i], 1), "consistency": (str(r["label"][i]) or None), "n_years": int(r["n"][i]),
+            "early_pct": num(np.mean(e_), 1) if e_ else None, "late_pct": num(np.mean(l_), 1) if l_ else None, "weight_on_district": num(r["w"][i], 2)}
+def rain_shift_block(lgd, crow):
+    """SCHEMA Addendum L `climate.rain_shift` (all numbers from artifacts/_rain_v7.pkl; None where the district has no IMD cells)."""
+    i = R7I.get(lgd)
+    if i is None or not np.isfinite(R7["jjas"]["trend_pct_decade"][i]):
+        return None
+    tj, pj = R7["jjas"]["trend_pct_decade"][i], R7["jjas"]["trend_p"][i]
+    sig = bool(pj < 0.05)
+    direction = ("wetter" if tj > 0 else "drier") if sig else "no clear change"
+    to, po = R7["ond"]["trend_pct_decade"][i], R7["ond"]["trend_p"][i]
+    ond_main = bool(R7["ond_main"][i]); ms = "ond" if ond_main else "jjas"
+    jl_ = lambda c: (jl(crow[c]) or {})
+    el_old = crow.elnino_mean_anomaly_pct if not ond_main else (np.mean([v for y, v in jl_("ond_anomaly_json").items() if int(y) in el_ys and v is not None]) if any(int(y) in el_ys and v is not None for y, v in jl_("ond_anomaly_json").items()) else np.nan)
+    main = _resp_obj(ms, "elnino", i, el_old)
+    out = {"jjas_trend_pct_decade": num(tj, 1), "jjas_trend_p": num(pj, 3), "significant": sig, "direction": direction,
+           "normal_fixed_mm": num(R7["fixed"]["jjas"][i], 0), "normal_now_mm": num(R7["jjas"]["normal_now"][i], 0),
+           "normal_now_is_trend": bool(R7["jjas"]["normal_now_sig"][i]),
+           "ond_trend_pct_decade": num(to, 1), "ond_trend_p": num(po, 3), "ond_significant": bool(np.isfinite(po) and po < 0.05),
+           "ond_normal_fixed_mm": num(R7["fixed"]["ond"][i], 0), "ond_normal_now_mm": num(R7["ond"]["normal_now"][i], 0),
+           "main_season": "OND" if ond_main else "JJAS", "period": f"2000-{R7['ymax_jjas']}",
+           "elnino_response": main,
+           "elnino_response_jjas": _resp_obj("jjas", "elnino", i, crow.elnino_mean_anomaly_pct), "elnino_response_ond": _resp_obj("ond", "elnino", i, None),
+           "lanina_response": _resp_obj(ms, "lanina", i, crow.lanina_mean_anomaly_pct if not ond_main else None)}
+    lab = (main or {}).get("consistency")
+    lab_txt = {"consistent": "consistent", "mixed": "mixed", "inconsistent": "inconsistent"}.get(lab)
+    head = (f"Rain here has {'risen' if tj > 0 else 'fallen'} about {abs(tj):.0f} % per decade since 2000" if sig else "No clear long-term change in monsoon rain here since 2000")
+    out["plain"] = head + (f"; past El Ni\u00f1o years were {lab_txt} for this district." if lab_txt else ".")
+    return out
 SHOWCASE_TS = [486, 358, 191, 673, 502, 441, 426, 525, 290, 118]   # the only timeseries shipped in web/public/mock (full set: artifacts/timeseries)
 risk = json.load(open(ART / "risk_district.json"))
 meta = json.load(open(ART / "risk_meta.json"))
@@ -350,6 +400,7 @@ def climate_block(lgd):
         "tmax_anomaly_c": {k: num(v, 2) for k, v in tm.items()} if has else {},
         "tmax_febmar_elnino_anomaly_c": round(float(np.mean(tfm_el)), 2) if (tfm_el and has) else None,   # rabi heat-stress signal (not in score)
         "latest_year_anomaly_pct": num(r.latest_year_anomaly_pct, 1), "latest_year": int(r.latest_year) if has else None,
+        "rain_shift": rain_shift_block(lgd, r),
         "clim_vuln_index": num(s.clim_vuln_index, 3) if s is not None else None,
         "live": None,
     }
@@ -395,7 +446,8 @@ for _, r in m.iterrows():
                          "capacity_terms": dq["capacity_terms"], "sensitivity_terms": dq["sensitivity_terms"],
                          "group_beta_fallback": dq["group_beta_fallback"],
                          "consumption_side": dq.get("consumption_side"), "imputed": dq.get("imputed") or {}, "imputed_count": dq.get("imputed_count", 0),
-                         "imputed_data_count": dq.get("imputed_data_count", 0)},
+                         "imputed_data_count": dq.get("imputed_data_count", 0),
+                         "elnino_response_consistency": ((rain_shift_block(lgd, clim.loc[lgd]) or {}).get("elnino_response") or {}).get("consistency") if lgd in clim.index else None},
         "crops": crops_block(lgd), "food_balance": rk["food_balance"],
         "nutrition": ({"nfhs5": n5, "nfhs6": n6, "poshan_live": poshan_block(lgd)} if (n5 or n6 or poshan_block(lgd)) else None),
         "markets": markets_block(lgd), "groundwater": groundwater_block(lgd),
@@ -404,6 +456,16 @@ for _, r in m.iterrows():
         "season_outlook": rk.get("season_outlook"),
         "models": models_block(lgd, rk),
     })
+# ── v7: models.version / skill_v6_vs_v7 (gate result from 04b, artifacts/rain_v7_decision.json) ───────────────────────────────────────────────
+def _sk(o):
+    return {"rho": num(o["rho"], 3), "mae": num(o["mae"], 2)}
+SK7 = {sn: {"pooled": {"v6": _sk(DEC7[sn]["pooled"]["v6"]), "v7": _sk(DEC7[sn]["pooled"]["v7"])},
+            "per_year": {y: {"v6": _sk(v["v6"]), "v7": _sk(v["v7"])} for y, v in DEC7[sn]["per_year"].items()}, "adopted": bool(DEC7[sn]["adopted"])} for sn in ("kharif", "rabi") if sn in DEC7}
+VER7 = {sn: ("v7" if DEC7[sn]["adopted"] else "v6") for sn in ("kharif", "rabi") if sn in DEC7}
+VERSION7 = "v7" if "v7" in VER7.values() else "v6"
+for d_ in D:
+    if d_["models"] is not None:
+        d_["models"]["version"] = VERSION7; d_["models"]["version_by_season"] = VER7; d_["models"]["skill_v6_vs_v7"] = SK7
 for d_ in D:
     eco = economics_block(d_["lgd"])
     if d_["crops"] is not None:
@@ -647,6 +709,36 @@ kp.update({
                     "the score hindcast (`spearman_rho`) is in-sample, the `*_oos` fields are out-of-sample. TimesFM forecasts are display-only. "
                     "Bands are tertiles of the El Nino scenario. See artifacts/reports/04_risk_report.md."),
 })
+# ── v7: kpis.models.{version, skill_v6_vs_v7}, kpis.rain_shift, kpis.model_change (v6 snapshot -> now) ─────────────────────────────────────────
+if kp.get("models") is not None:
+    kp["models"].update(version=VERSION7, version_by_season=VER7, skill_v6_vs_v7=SK7,
+                        skill_v6_vs_v7_members={sn: {m_: {"pooled": {"v6": _sk(DEC7[sn][m_]["pooled"]["v6"]), "v7": _sk(DEC7[sn][m_]["pooled"]["v7"])}} for m_ in ("lgbm", "analog")} for sn in SK7})
+kp["rain_shift"] = rain_v7.kpi_rain_shift(R7)
+def _model_change():
+    if not (BASE7 / "kpis.json").exists() or not (BASE7 / "districts.json").exists():
+        return None
+    kb = json.load(open(BASE7 / "kpis.json")); Db = json.load(open(BASE7 / "districts.json"))
+    def top1(DD, key):
+        c = [(d["risk"][key]["expected_yield_shock_pct"], d) for d in DD if d["risk"].get(key) and d["risk"][key].get("expected_yield_shock_pct") is not None and d["risk"][key].get("band") != "no_data"]
+        if not c:
+            return None
+        v, d = min(c, key=lambda x: x[0]); return {"district": d["district"], "state": d["state"], "shock_pct": round(float(v), 2)}
+    def kal(DD, key):
+        d = next((x for x in DD if x["district"].startswith("Kalaburagi")), None)
+        r = (d or {}).get("risk", {}).get(key) or {}
+        return {"rank": (r.get("actions") or {}).get("priority_rank_national"), "shock_pct": r.get("expected_yield_shock_pct"), "score": r.get("score")}
+    out = {}
+    for key in KEYS:
+        sid, ph = key.split(":")
+        b = ((kb.get("by_season_scenario") or {}).get(sid) or {}).get(ph); n = by_season_scenario[sid][ph]
+        if not b:
+            continue
+        out[key] = {"counts_high": [b["counts"].get("high"), n["counts"].get("high")], "people_in_high_risk": [b.get("people_in_high_risk"), n.get("people_in_high_risk")],
+                    "children_u5_in_high_risk": [b.get("children_u5_in_high_risk"), n.get("children_u5_in_high_risk")],
+                    "national_shock_pct": [b.get("national_expected_shock_pct"), n.get("national_expected_shock_pct")],
+                    "top1": [top1(Db, key), top1(D, key)], "kalaburagi": {"v6": kal(Db, key), "v7": kal(D, key)}}
+    return out
+kp["model_change"] = _model_change()
 save_json(clean(kp), ART / "kpis.json")
 print(f"[{time.time() - T0:5.1f}s] kpis.json")
 

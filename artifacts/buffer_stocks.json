@@ -40,7 +40,7 @@
  },
  "nfsa_monthly_offtake_lmt": {
   "value": 48.0,
-  "note": "approx. PMGKAY/NFSA + other welfare schemes rice+wheat offtake per month (\u224881 crore beneficiaries \u00d7 5 kg \u2248 40.7 LMT + OWS); verify against DFPD monthly offtake"
+  "note": "approx. PMGKAY/NFSA + other welfare schemes rice+wheat offtake per month (≈81 crore beneficiaries × 5 kg ≈ 40.7 LMT + OWS); verify against DFPD monthly offtake"
  },
  "latest": {
   "date": "2026-09-01",
@@ -53,5 +53,7 @@
   "norm_date": "2026-10-01",
   "pct_of_norm": 282.9,
   "months_of_offtake": 18.1
- }
+ },
+ "last_checked": "2026-11-30",
+ "check_note": "2026-11-30: no newer official figure found than 2026-09-01 (DFPD bulletin / Dataful preview / press); series unchanged"
 }

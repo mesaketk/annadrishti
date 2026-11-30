@@ -24,6 +24,13 @@ v4 (seasons, SCHEMA Addendum F):
     Same leave-one-year-out harness. Writes artifacts/ml_ensemble_rabi.parquet, ml_ensemble_rabi_meta.json, _ml_loyo_preds_rabi.parquet, reports/04b_ml_report_rabi.md.
     Scenario rows: lanina / neutral / elnino / elnino_strong built from phase-year means of the climate features (crop year Y: OND and JJAS of Y, Feb-Mar tmax of Y+1).
 
+v7 (regime shift, SCHEMA Addendum L, docs/RISK_MODEL.md s.11; needs artifacts/_rain_v7.pkl from pipeline/rain_v7.py): every rain anomaly (JJAS, OND, main-season) is taken against the
+moving baseline (Theil-Sen trend of the previous 15 years, p < 0.1, else mean of earlier years; only past years -> valid LOYO features); the El Nino / strong / La Nina responses used for the analog
+fraction, the scenario rows and the consistency feature are the pooled (empirical-Bayes, region-shrunk, recency-weighted) responses computed from event years BEFORE the held-out year;
+LightGBM gains rain_trend_pct_decade, normal_now_mm, normal_shift_pct, elnino_consistency; in districts whose response is "inconsistent" the analog weight is halved. Everything is written to
+*_v7 files first and `models.skill_v6_vs_v7` (ensemble, same rows, v6 from artifacts/_v6_baseline) decides per season whether the canonical files switch to v7 (pooled rho may not drop > 0.005, MAE may
+not rise > 0.1 pp); otherwise the canonical files are re-set to the v6 snapshot. Decision -> artifacts/rain_v7_decision.json.
+
 Run: python3 pipeline/04b_ml_ensemble.py [--season kharif|rabi] [--no-tabfm] [--tabfm-rows N] [--refresh-panel]
 """
 from __future__ import annotations
@@ -36,6 +43,8 @@ from scipy.stats import theilslopes, spearmanr
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import districts, ART, save_json, enso_phase_by_monsoon_year, oni
+import rain_v7
+import shutil
 
 T0 = time.time()
 ap = argparse.ArgumentParser()
@@ -62,7 +71,144 @@ P_MJJ27_DEFAULT = 0.61
 FEATS = ["jjas_anomaly_pct", "ond_anomaly_pct", "main_anom_pct", "dry_spells", "onset_day", "tmax_jjas_anom", "tmax_febmar_anom",
          "oni_jja_son", "prev_year_ydev", "irrigated_share", "simpson_div", "top_crop_share", "small_marginal_share",
          "gw_stress_idx", "state", "main_season_ond", "lat", "lon"]
+V7_FEATS = ["rain_trend_pct_decade", "normal_now_mm", "normal_shift_pct", "elnino_consistency"]
+FEATS = FEATS + V7_FEATS
 CAT = ["state"]
+BASE = ART / "_v6_baseline"                 # snapshot of the v6 outputs (never modified)
+DECISION = ART / "rain_v7_decision.json"
+GATE_RHO, GATE_MAE = 0.005, 0.1             # adopt v7 only if pooled rho drops by <= 0.005 and MAE rises by <= 0.1 pp
+R7 = rain_v7.load()
+R_LI = {int(l): i for i, l in enumerate(R7["lgd"])}; R_Y = {y: k for k, y in enumerate(R7["years"])}
+_RC: dict = {}
+
+
+def r7_resp(season, phase, cutoff):
+    """pooled response (rain_v7.pooled_response) of `season` (jjas|ond) for event years < cutoff, cached; arrays in R7 district order"""
+    k = (season, phase, cutoff)
+    if k not in _RC:
+        _RC[k] = rain_v7.resp(R7, season, phase, cutoff)
+    return _RC[k]
+
+
+def r7_neutral(season):
+    """mean anomaly (moving baseline) of the neutral years 2000-2025, R7 order"""
+    return np.nanmean(R7[season]["AN"][:, [R_Y[y] for y in R7["ne_years"]]], 1)
+
+
+def v7_features(P: pd.DataFrame, mode: str) -> pd.DataFrame:
+    """Swap the panel's rain anomalies for the moving-baseline ones and add the 4 v7 features.  mode 'main' (kharif panel: OND for OND-main districts, JJAS otherwise)
+    or 'ond' (rabi panel: OND).  Every value of row (district, Y) uses only years < Y (anomaly baseline, trend, normal, past-mean, El Nino events < Y)."""
+    P = P.copy()
+    ii = P.lgd.map(R_LI).values; kk = P.year.map(R_Y).values
+    ok = np.isfinite(ii.astype(float))
+    ii = np.where(ok, ii, 0).astype(int)
+    g = lambda M: np.where(ok, M[ii, kk], np.nan)
+    Aj, Ao = g(R7["jjas"]["AN"]), g(R7["ond"]["AN"])
+    P["jjas_anomaly_pct"] = np.where(np.isfinite(Aj), Aj, P.jjas_anomaly_pct)
+    P["ond_anomaly_pct"] = np.where(np.isfinite(Ao), Ao, P.ond_anomaly_pct)
+    sel = P.main_season_ond.values.astype(bool) if mode == "main" else np.ones(len(P), bool)
+    if mode == "main":
+        P["main_anom_pct"] = np.where(sel, P.ond_anomaly_pct.values, P.jjas_anomaly_pct.values)
+    pick = lambda key, M: np.where(sel, g(R7["ond"][key]) if M is None else g(M["ond"]), g(R7["jjas"][key]) if M is None else g(M["jjas"]))
+    P["rain_trend_pct_decade"] = pick("slope", None)
+    P["normal_now_mm"] = pick("normal", None)
+    pm = {"jjas": rain_v7.past_mean(R7, "jjas"), "ond": rain_v7.past_mean(R7, "ond")}
+    pmv = np.where(sel, g(pm["ond"]), g(pm["jjas"]))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        P["normal_shift_pct"] = 100 * (P.normal_now_mm.values - pmv) / pmv
+    cons = np.full(len(P), np.nan)
+    for Y in sorted(P.year.unique()):
+        r = P.year.values == Y
+        cj, co = r7_resp("jjas", "elnino", int(Y))["cons_ord"], r7_resp("ond", "elnino", int(Y))["cons_ord"]
+        cons[r] = np.where(sel[r], co[ii[r]], cj[ii[r]])
+    P["elnino_consistency"] = np.where(ok, cons, np.nan)
+    return P
+
+
+def ens_halve(PA, PL, Wa, Wl, inc):
+    """ensemble of analog (PA) and lgbm (PL) with the analog weight halved where `inc` (district response 'inconsistent' for the phase of the row); NaN members dropped"""
+    wa = np.where(inc, 0.5 * Wa, Wa)
+    num = np.where(np.isfinite(PA), PA * wa, 0.0) + np.where(np.isfinite(PL), PL * Wl, 0.0)
+    den = np.where(np.isfinite(PA), wa, 0.0) + np.where(np.isfinite(PL), Wl, 0.0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(den > 0, num / den, np.nan)
+
+
+def skill_compare(v6: pd.DataFrame, v7: pd.DataFrame, eval_years):
+    """v6 (snapshot _ml_loyo_preds*.parquet pred_ensemble) vs v7 on the SAME rows (both finite); pooled + per-year Spearman rho and MAE; plus the same for lgbm and analog members"""
+    out = {}
+    for name, col in (("ensemble", "pred_ensemble"), ("lgbm", "pred_lgbm"), ("analog", "pred_analog")):
+        a = v6[["lgd", "year", "actual", col]].rename(columns={col: "p6"}).merge(v7[["lgd", "year", col]].rename(columns={col: "p7"}), on=["lgd", "year"])
+        a = a[np.isfinite(a.actual) & np.isfinite(a.p6) & np.isfinite(a.p7)]
+        def st(d, k):
+            return dict(rho=float(spearmanr(d[k], d.actual)[0]) if d[k].std() > 0 else None, mae=float(np.mean(np.abs(d[k] - d.actual))), n=int(len(d)))
+        py = {}
+        for Y in eval_years:
+            d = a[a.year == Y]
+            if len(d) >= 30:
+                py[str(Y)] = {"v6": st(d, "p6"), "v7": st(d, "p7")}
+        out[name] = {"pooled": {"v6": st(a, "p6"), "v7": st(a, "p7")}, "per_year": py}
+    return out
+
+
+def decide(season, sk):
+    p6, p7 = sk["ensemble"]["pooled"]["v6"], sk["ensemble"]["pooled"]["v7"]
+    d_rho = p7["rho"] - p6["rho"]; d_mae = p7["mae"] - p6["mae"]
+    return bool(d_rho >= -GATE_RHO and d_mae <= GATE_MAE), float(d_rho), float(d_mae)
+
+
+def cons_counts(R, season):
+    out = {}
+    for sn in ("jjas", "ond"):
+        for ph in ("elnino", "lanina"):
+            r = rain_v7.resp(R, sn, ph, R[sn]["ylast"] + 1)
+            out[f"{sn}_{ph}"] = {k: int((r["label"] == k).sum()) for k in ("consistent", "mixed", "inconsistent")}
+    return out
+
+
+def v7_section(season, SK, adopted, d_rho, d_mae, R, imp, n_halved, extra_lines=()):
+    f_ = lambda x, nd=3: "-" if x is None or not np.isfinite(x) else f"{x:.{nd}f}"
+    cc = cons_counts(R, season)
+    L = ["", "## v7 — regime shift", "",
+         "v7 replaces the fixed 2000-2024 rainfall baseline by a moving one (Theil-Sen line of the previous 15 years, only if p < 0.1; JJAS and OND panel extended back to 1990 with homogenised ICRISAT data), "
+         "uses pooled (region-shrunk, recency-weighted) El Nino / La Nina / strong-El Nino responses instead of plain means, adds four LightGBM features "
+         "(`rain_trend_pct_decade`, `normal_now_mm`, `normal_shift_pct`, `elnino_consistency`, all from past years only) and halves the analog weight in districts whose response is inconsistent. Same harness (leave-one-year-out, 3 seeds, huber).", "",
+         f"### Skill, v6 vs v7 ({season}, ensemble = what ships; same held-out rows; out-of-sample)", "",
+         "| member | pooled rho v6 | pooled rho v7 | MAE v6 (pp) | MAE v7 (pp) | rows |", "|---|---|---|---|---|---|"]
+    for k in ("ensemble", "lgbm", "analog"):
+        a, b = SK[k]["pooled"]["v6"], SK[k]["pooled"]["v7"]
+        L.append(f"| {k} | {f_(a['rho'])} | {f_(b['rho'])} | {f_(a['mae'], 2)} | {f_(b['mae'], 2)} | {a['n']} |")
+    L += ["", f"Gate: adopt v7 if pooled rho does not drop by more than {GATE_RHO} and MAE does not rise by more than {GATE_MAE} pp (ensemble). Delta rho {d_rho:+.4f}, delta MAE {d_mae:+.3f} pp -> **{'ADOPTED' if adopted else 'NOT ADOPTED (v6 numbers kept for this season)'}**.", "",
+          "Per-year ensemble rho / MAE (v6 -> v7):", "", "| year | n | rho v6 | rho v7 | MAE v6 | MAE v7 |", "|---|---|---|---|---|---|"]
+    for y, v in SK["ensemble"]["per_year"].items():
+        L.append(f"| {y} | {v['v6']['n']} | {f_(v['v6']['rho'], 2)} | {f_(v['v7']['rho'], 2)} | {f_(v['v6']['mae'], 2)} | {f_(v['v7']['mae'], 2)} |")
+    wins = sum(1 for v in SK["ensemble"]["per_year"].values() if v["v7"]["rho"] is not None and v["v6"]["rho"] is not None and v["v7"]["rho"] > v["v6"]["rho"])
+    L += ["", f"v7 has the higher rho in {wins} of {len(SK['ensemble']['per_year'])} held-out years.", "",
+          "### Districts by ENSO-response consistency (pooled over event years up to the latest complete year; share of events with the sign of the district mean: >= 75 % consistent, 50-75 % mixed, < 50 % inconsistent)", "",
+          "| season / phase | consistent | mixed | inconsistent |", "|---|---|---|---|"]
+    for k, v in cc.items():
+        L.append(f"| {k.replace('_', ' ')} | {v['consistent']} | {v['mixed']} | {v['inconsistent']} |")
+    L += ["", f"Scenario rows with the analog weight halved (this season, El Nino / strong / La Nina rows): {n_halved}.", "",
+          "### Gain share of the four new features (final LightGBM, %)", "", "| feature | gain % |", "|---|---|"] + [f"| {k} | {imp.get(k, 0):.1f} |" for k in V7_FEATS]
+    L += list(extra_lines)
+    L += ["", "Honest reading: " + ("the new rain layer does not lower out-of-sample skill, so v7 ships for this season." if adopted else "the new layer did not pass the skill gate for this season; the exported risk numbers for it stay v6, while `rain_shift` is still exported for display.")
+          + " The El Nino response of a district is only 10 past events, so any per-district number remains uncertain; the pooling mainly makes it stabler, not more accurate. All skill numbers are leave-one-year-out (not a forecast backtest)."]
+    return "\n".join(L) + "\n"
+
+
+def promote(adopted, trios):
+    """copy the v7 files over the canonical ones if adopted, else (re)set the canonical files to the untouched v6 snapshot (nothing is deleted)"""
+    for v7p, canon, basep in trios:
+        shutil.copyfile(v7p if adopted else basep, canon)
+
+
+def write_decision(season, adopted, sk, d_rho, d_mae, extra):
+    dec = json.load(open(DECISION)) if DECISION.exists() else {}
+    obj = {"pooled": sk["ensemble"]["pooled"], "per_year": sk["ensemble"]["per_year"], "adopted": adopted, "gate": {"max_rho_drop": GATE_RHO, "max_mae_rise_pp": GATE_MAE, "delta_rho": d_rho, "delta_mae": d_mae, "member": "ensemble"},
+           "lgbm": sk["lgbm"], "analog": sk["analog"], **extra}
+    dec[season] = obj
+    save_json(dec, DECISION)
+    return obj
 
 
 def log(*a):
@@ -154,6 +300,7 @@ RABI_HIND_YEARS = [2009, 2015, 2021, 2022]    # crop years (rabi sown Oct Y, har
 RABI_FEATS = ["ond_anomaly_pct", "tmax_febmar_anom", "jjas_anomaly_pct", "oni_ndj", "prev_kharif_dev", "prev_rabi_dev", "irrigated_share",
               "gw_stress_idx", "small_marginal_share", "top_crop_share", "rabi_share", "state", "lat", "lon"]
 RABI_SCEN = ["neutral", "lanina", "elnino", "elnino_strong"]
+RABI_FEATS = RABI_FEATS + V7_FEATS
 STRONG_YEARS = [2002, 2009, 2015]
 
 
@@ -195,7 +342,9 @@ def run_rabi():
                              irrigated_share=r.irrigated_share, gw_stress_idx=r.gw_stress_idx, small_marginal_share=r.small_marginal_share,
                              top_crop_share=r.top_crop_share, rabi_share=rs, state=r.state, lat=r.centroid_lat, lon=r.centroid_lon))
     PAN = pd.DataFrame(rows); PAN["state"] = PAN.state.astype(str)
-    PAN.to_parquet(path, index=False)
+    PAN.to_parquet(path, index=False)                                   # v6 panel (canonical file, read by 04_risk for kdev_last) - unchanged
+    PAN = v7_features(PAN, "ond")                                       # v7: moving-baseline anomalies + 4 features from OND / JJAS past years
+    PAN.to_parquet(ART / "_ml_panel_rabi_v7.parquet", index=False)
     STS = sorted(PAN.state.unique())
     Dr = PAN.dropna(subset=["ydev_pct"]).reset_index(drop=True)
     log(f"[rabi] panel rows {len(PAN)}, with target {len(Dr)}, districts {Dr.lgd.nunique()}, years {Dr.year.min()}-{Dr.year.max()}")
@@ -289,13 +438,18 @@ def run_rabi():
     pooled["zero_baseline_mae"] = float(np.mean(np.abs(Dr.ydev_pct.values)))
     inv = {k: 1.0 / pooled[k]["mae"] for k in ("analog", "lgbm")}
     W = {k: inv[k] / sum(inv.values()) for k in inv}; W["tabfm"] = None
-    ens = pd.Series(W["analog"] * preds["analog"].values + W["lgbm"] * preds["lgbm"].values, index=Dr.index)
+    inc_r = np.zeros(len(Dr), bool); _ri_d = Dr.lgd.map(R_LI).values
+    for Y_ in EVAL:                                           # v7: analog weight halved where the OND response to the held-out year's phase is "inconsistent" (events before Y only)
+        ph_ = ph.get(Y_); r_ = (Dr.year == Y_).values
+        if ph_ in ("El Niño", "La Niña") and r_.any():
+            inc_r[r_] = (r7_resp("ond", "elnino" if ph_ == "El Niño" else "lanina", Y_)["label"] == "inconsistent")[_ri_d[r_]]
+    ens = pd.Series(ens_halve(preds["analog"].values, preds["lgbm"].values, W["analog"], W["lgbm"], inc_r), index=Dr.index)
     per_year["ensemble"] = {Y: metr(Dr.ydev_pct[Dr.year == Y].values, ens[Dr.year == Y].values) for Y in EVAL if (Dr.year == Y).any()}
     pm = metr(Dr.ydev_pct.values, ens.values); rh = [v["rho"] for v in per_year["ensemble"].values() if np.isfinite(v["rho"])]
     pm["mean_within_year_rho"] = float(np.mean(rh)); pm["mean_year_mae"] = float(np.mean([v["mae"] for v in per_year["ensemble"].values()])); pooled["ensemble"] = pm
     log("[rabi] pooled", {k: (round(v["mae"], 2), round(v["rho"], 3)) if isinstance(v, dict) else round(v, 2) for k, v in pooled.items()}, "weights", W)
     pd.DataFrame({"lgd": Dr.lgd.astype(int).values, "year": Dr.year.astype(int).values, "pred_lgbm": preds["lgbm"].values, "pred_analog": preds["analog"].values,
-                  "pred_ensemble": ens.values, "actual": Dr.ydev_pct.values}).to_parquet(ART / "_ml_loyo_preds_rabi.parquet", index=False)
+                  "pred_ensemble": ens.values, "actual": Dr.ydev_pct.values}).to_parquet(ART / "_ml_loyo_preds_rabi_v7.parquet", index=False)
 
     # ── final models + scenario rows ───────────────────────────────────────────
     final = [fit(Dr, sd) for sd in (7, 11, 19)]
@@ -318,6 +472,12 @@ def run_rabi():
     # last observed deviations (crop year 2024) incl. rows without a target
     dr_last = {l: dev_r.get(l, {}).get(2024, np.nan) for l in d0.lgd.values}; dk_last = {l: dev_k.get(l, {}).get(2024, np.nan) for l in d0.lgd.values}
     ndj_by = {sc: float(np.nanmean([ndj.get(y, np.nan) for y in ys])) for sc, ys in sets.items()}
+    TGT = R7["ymax_ond"] + 1
+    _PO_R = {p_: r7_resp("ond", p_, TGT)["pooled"] for p_ in ("elnino", "strong", "lanina")}; _PJ_R = {p_: r7_resp("jjas", p_, TGT)["pooled"] for p_ in ("elnino", "strong", "lanina")}
+    _NEU_O, _NEU_J = r7_neutral("ond"), r7_neutral("jjas")
+    _tc = R7["ond"]["tcol"]; _PMO = rain_v7.past_mean(R7, "ond")[:, _tc]
+    _CONS_R = r7_resp("ond", "elnino", TGT)["cons_ord"]
+    _INC_R = {"elnino": r7_resp("ond", "elnino", TGT)["label"] == "inconsistent", "elnino_strong": r7_resp("ond", "elnino", TGT)["label"] == "inconsistent", "lanina": r7_resp("ond", "lanina", TGT)["label"] == "inconsistent"}
     rows = []
     for l in sorted(scored & elig):
         if l not in ci or l not in LI_:
@@ -326,9 +486,14 @@ def run_rabi():
         for sc in RABI_SCEN:
             ys = sets[sc]
             ond = np.nanmean([Oc[i, YEARS.index(y)] for y in ys]); jj = np.nanmean([Jc[i, YEARS.index(y)] for y in ys])
+            _ri = R_LI[l]; _ph = {"elnino": "elnino", "elnino_strong": "strong", "lanina": "lanina"}.get(sc)
+            _o = _NEU_O[_ri] if sc == "neutral" else _PO_R[_ph][_ri]; _j = _NEU_J[_ri] if sc == "neutral" else _PJ_R[_ph][_ri]     # v7: pooled response / neutral mean vs the moving baseline
+            ond = float(np.clip(_o, -100, 100)) if np.isfinite(_o) else ond; jj = _j if np.isfinite(_j) else jj
             tf = np.nanmean([TFc[i, YEARS.index(y + 1)] for y in ys])
             an = {"neutral": 0.0, "lanina": b_la[LI_[l]], "elnino": b_el[LI_[l]], "elnino_strong": b_st[LI_[l]]}[sc]
-            rows.append(dict(lgd=l, scenario=sc, ond_anomaly_pct=ond, tmax_febmar_anom=tf, jjas_anomaly_pct=jj, oni_ndj=ndj_by[sc],
+            _nn = R7["ond"]["normal_now"][_ri]
+            rows.append(dict(lgd=l, scenario=sc, rain_trend_pct_decade=R7["ond"]["slope_now"][_ri], normal_now_mm=_nn, normal_shift_pct=(100 * (_nn - _PMO[_ri]) / _PMO[_ri] if _PMO[_ri] > 0 else np.nan),
+                             elnino_consistency=_CONS_R[_ri], ond_anomaly_pct=ond, tmax_febmar_anom=tf, jjas_anomaly_pct=jj, oni_ndj=ndj_by[sc],
                              prev_kharif_dev=dk_last.get(l, np.nan), prev_rabi_dev=dr_last.get(l, np.nan), irrigated_share=s.irrigated_share,
                              gw_stress_idx=s.gw_stress_idx, small_marginal_share=s.small_marginal_share, top_crop_share=s.top_crop_share,
                              rabi_share=s.rabi_share, state=s.state, lat=s.lat, lon=s.lon, shock_analog_pct=float(np.clip(an, *SHOCK_CLIP))))
@@ -340,11 +505,12 @@ def run_rabi():
     neu = SXr[SXr.scenario == "neutral"].set_index("lgd").shock_lgbm_raw_pct
     SXr["shock_lgbm_pct"] = SXr.shock_lgbm_raw_pct - SXr.lgd.map(neu)
     SXr["shock_tabfm_pct"] = np.nan
-    SXr["shock_ensemble_pct"] = W["analog"] * SXr.shock_analog_pct + W["lgbm"] * SXr.shock_lgbm_pct
+    SXr["analog_weight_halved"] = np.array([bool(_INC_R[sc][R_LI[l]]) if sc in _INC_R else False for l, sc in zip(SXr.lgd, SXr.scenario)])     # v7
+    SXr["shock_ensemble_pct"] = ens_halve(SXr.shock_analog_pct.values, SXr.shock_lgbm_pct.values, W["analog"], W["lgbm"], SXr.analog_weight_halved.values)
     SXr["spread_pct"] = (SXr.shock_analog_pct - SXr.shock_lgbm_pct).abs()
     SXr["n_members"] = 2
-    OUT = SXr[["lgd", "scenario", "shock_analog_pct", "shock_lgbm_pct", "shock_tabfm_pct", "shock_ensemble_pct", "spread_pct", "n_members", "shock_lgbm_raw_pct"]].copy()
-    OUT["lgd"] = OUT.lgd.astype(int); OUT.to_parquet(ART / "ml_ensemble_rabi.parquet", index=False)
+    OUT = SXr[["lgd", "scenario", "shock_analog_pct", "shock_lgbm_pct", "shock_tabfm_pct", "shock_ensemble_pct", "spread_pct", "n_members", "shock_lgbm_raw_pct", "analog_weight_halved"]].copy()
+    OUT["lgd"] = OUT.lgd.astype(int); OUT.to_parquet(ART / "ml_ensemble_rabi_v7.parquet", index=False)
     loyo_shift = float(np.nanmean(preds["lgbm"].values))        # pooled mean of the leave-one-year-out LightGBM predictions (level bias removed in the 04_risk rabi hindcast)
     log("[rabi] ml_ensemble_rabi.parquet", OUT.shape, "districts", OUT.lgd.nunique())
     cols_ = ["shock_analog_pct", "shock_lgbm_pct", "shock_lgbm_raw_pct", "shock_ensemble_pct", "spread_pct"]
@@ -359,7 +525,8 @@ def run_rabi():
                                           analog="phase beta = mean rabi deviation in phase years minus neutral years (strong: min(El Nino beta, mean of El Nino beta and 2002/09/15 effect)); neutral 0",
                                           prev_deviation="actual 2024 rabi / kharif deviation", beta_source_counts={k: int(v) for k, v in pd.Series(beta_src[[LI_[l] for l in OUT.lgd.unique()]]).value_counts().items()}),
                 scenario_summary={sc: {c: float(OUT[OUT.scenario == sc][c].mean()) for c in cols_} for sc in RABI_SCEN}, runtime_s=round(time.time() - t0, 1))
-    save_json(meta, ART / "ml_ensemble_rabi_meta.json")
+    meta.update(version="v7", features_v7_added=V7_FEATS)
+    save_json(meta, ART / "ml_ensemble_rabi_v7_meta.json")
     f_ = lambda x, nd=2: "-" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:.{nd}f}"
     L = ["# 04b ML ensemble report - RABI", "",
          f"Target `ydev_pct`: **rabi-season foodgrain yield deviation** (%) from a Theil-Sen trend on the prior 10 crop years (>= 6 obs), clipped +/-100; crop year Y = rabi sown Oct Y, harvested Mar Y+1; "
@@ -396,8 +563,18 @@ def run_rabi():
           f"- Pooled MAE: lgbm {f_(pooled['lgbm']['mae'])} pp, analog {f_(pooled['analog']['mae'])} pp, predict-0 {f_(pooled['zero_baseline_mae'])} pp; within-year rank skill rho: lgbm {f_(pooled['lgbm']['mean_within_year_rho'], 3)}, analog {f_(pooled['analog']['mean_within_year_rho'], 3)}.",
           "- Scenario rows are phase-year means of the climate features, so they shrink towards the mean; the ONI NDJ of the 2026-27 event (about +2.5) is outside the training range of any winter, and the strong scenario mainly differs through the analog beta.",
           "- `prev_kharif_dev` / `prev_rabi_dev` in the scenario rows are the last observed (crop year 2024) deviations, not the unobserved 2026 values."]
-    (ART / "reports" / "04b_ml_report_rabi.md").write_text("\n".join(L) + "\n")
-    log("[rabi] done; report written")
+    (ART / "reports" / "04b_ml_report_rabi_v7_full.md").write_text("\n".join(L) + "\n")
+    SK = skill_compare(pd.read_parquet(BASE / "_ml_loyo_preds_rabi.parquet"), pd.read_parquet(ART / "_ml_loyo_preds_rabi_v7.parquet"), EVAL)
+    ADOPT, d_rho, d_mae = decide("rabi", SK)
+    n_halved = int(OUT.analog_weight_halved.sum())
+    write_decision("rabi", ADOPT, SK, d_rho, d_mae, {"version": "v7" if ADOPT else "v6", "n_scenario_rows_analog_halved": n_halved, "feature_importance_gain_pct": {k: round(float(v), 2) for k, v in imp.items()},
+                                                      "consistency_counts": cons_counts(R7, "rabi")})
+    sec = v7_section("rabi", SK, ADOPT, d_rho, d_mae, R7, imp.to_dict(), n_halved)
+    promote(ADOPT, [(ART / "ml_ensemble_rabi_v7.parquet", ART / "ml_ensemble_rabi.parquet", BASE / "ml_ensemble_rabi.parquet"), (ART / "ml_ensemble_rabi_v7_meta.json", ART / "ml_ensemble_rabi_meta.json", BASE / "ml_ensemble_rabi_meta.json"),
+                    (ART / "_ml_loyo_preds_rabi_v7.parquet", ART / "_ml_loyo_preds_rabi.parquet", BASE / "_ml_loyo_preds_rabi.parquet")])
+    body = ("\n".join(L) + "\n") if ADOPT else (BASE / "04b_ml_report_rabi.md").read_text()
+    (ART / "reports" / "04b_ml_report_rabi.md").write_text(body + sec)
+    log(f"[rabi] v7 gate: delta rho {d_rho:+.4f} delta MAE {d_mae:+.3f} -> {'ADOPTED' if ADOPT else 'not adopted'}; done; report written")
 
 
 if ARGS.season == "rabi":
@@ -412,6 +589,8 @@ else:
     PANEL = build_panel()
     PANEL.to_parquet(PANEL_PATH, index=False)
 PANEL["state"] = PANEL["state"].astype(str)
+PANEL = v7_features(PANEL, "main")                   # v7: moving-baseline anomalies + 4 new features (past-only per row)
+PANEL.to_parquet(ART / "_ml_panel_v7.parquet", index=False)   # (the v6 panel cache _ml_panel.parquet is left untouched)
 STATES = sorted(PANEL.state.unique())
 D = PANEL.dropna(subset=["ydev_pct"]).reset_index(drop=True)
 log(f"panel rows {len(PANEL)}, with target {len(D)}, districts {D.lgd.nunique()}, years {D.year.min()}-{D.year.max()}")
@@ -440,6 +619,21 @@ rain = np.where(np.isfinite(rain), rain, pd.Series(STATE_OF).map(sm_).values)
 rain = np.where(np.isfinite(rain), rain, np.nanmedian(rain))
 MULT = 0.4 + 0.6 * rain
 YRS_ALL = np.array(sorted(YI))
+RIX = np.array([R_LI[l] for l in LG])               # LG order -> rain_v7 district order
+
+
+def pooled_main(phase, cutoff_j, cutoff_o=None):
+    """pooled response (empirical Bayes) of each district's MAIN season (OND for the OND-main districts, JJAS otherwise), LG order; falls back to nothing (NaN) where a district has no events"""
+    cutoff_o = cutoff_j if cutoff_o is None else cutoff_o
+    pj, po = r7_resp("jjas", phase, cutoff_j)["pooled"], r7_resp("ond", phase, cutoff_o)["pooled"]
+    return np.where(IS_OND, po[RIX], pj[RIX])
+
+
+def inc_main(phase, cutoff_j, cutoff_o=None):
+    cutoff_o = cutoff_j if cutoff_o is None else cutoff_o
+    lj, lo = r7_resp("jjas", phase, cutoff_j)["label"], r7_resp("ond", phase, cutoff_o)["label"]
+    return np.where(IS_OND, lo[RIX], lj[RIX]) == "inconsistent"
+
 EL = np.array([phase.get(y) == "El Niño" for y in YRS_ALL]); NE = np.array([phase.get(y) == "Neutral" for y in YRS_ALL])
 DE = np.isin(YRS_ALL, DEFICIT_YEARS)
 
@@ -465,7 +659,8 @@ def analog_fold(Y: int):
     for i in np.where(~np.isfinite(beta))[0]:
         st = STATE_OF[i]
         beta[i] = stm.loc[st, "median"] if st in stm.index and stm.loc[st, "count"] >= 3 else nat
-    a_el = np.nanmean(AM[:, np.where(el)[0]], 1); a_ne = np.nanmean(AM[:, np.where(ne)[0]], 1)
+    a_pl = pooled_main("elnino", Y)                       # v7: pooled El Nino response from event years BEFORE Y (v6: plain mean of the El Nino years)
+    a_el = np.where(np.isfinite(a_pl), a_pl, np.nanmean(AM[:, np.where(el)[0]], 1)); a_ne = np.nanmean(AM[:, np.where(ne)[0]], 1)
     return beta, a_el, a_ne
 
 
@@ -665,13 +860,21 @@ log("weights", WTS)
 # ensemble LOYO predictions: weighted mean of the members available for each row
 PM = np.column_stack([preds[k].values for k in members]); Wm = np.array([WTS[k] for k in members])
 ok_ = np.isfinite(PM)
-ens = pd.Series(np.where(ok_, PM, 0) @ Wm / np.where(ok_, Wm[None, :], 0).sum(1), index=D.index)
+# v7: analog weight halved for rows whose district response to the held-out year's phase is "inconsistent" (El Nino year -> El Nino label, La Nina year -> La Nina label, neutral -> none)
+INC_D = np.zeros(len(D), bool)
+_li_d = D.lgd.map(LI).values
+for Y_ in EVAL_YEARS:
+    ph_ = phase.get(Y_); r_ = (D.year == Y_).values
+    if ph_ in ("El Niño", "La Niña") and r_.any():
+        INC_D[r_] = inc_main("elnino" if ph_ == "El Niño" else "lanina", Y_)[_li_d[r_]]
+Wr = np.tile(Wm, (len(D), 1)); Wr[:, members.index("analog")] *= np.where(INC_D, 0.5, 1.0)
+ens = pd.Series((np.where(ok_, PM, 0) * Wr).sum(1) / np.where(ok_, Wr, 0).sum(1), index=D.index)
 preds["ensemble"] = ens
 # export the leave-one-year-out predictions (consumed by 04_risk.py hindcast + 06_export.py)
 _loyo = pd.DataFrame({"lgd": D.lgd.astype(int).values, "year": D.year.astype(int).values, "pred_lgbm": preds["lgbm"].values,
                       "pred_analog": preds["analog"].values, "pred_analog_shipped": preds["analog_shipped"].values,
                       "pred_ensemble": ens.values, "actual": D.ydev_pct.values})
-_loyo.to_parquet(ART / "_ml_loyo_preds.parquet", index=False)
+_loyo.to_parquet(ART / "_ml_loyo_preds_v7.parquet", index=False)   # promoted to _ml_loyo_preds.parquet only if v7 passes the gate (end of script)
 per_year["ensemble"] = {Y: metrics(D.ydev_pct[D.year == Y].values, ens[D.year == Y].values) for Y in EVAL_YEARS if (D.year == Y).any()}
 pooled["ensemble"] = pool("ensemble", common, CY)
 pooled_all["ensemble"] = pool("ensemble", allmask, EVAL_YEARS)
@@ -713,9 +916,16 @@ scored = [int(r["lgd"]) for r in SHIPPED if ((r["risk"].get("kharif_2027:elnino"
 _RD = json.load(open(ART / "risk_district.json"))
 beta_shipped = np.array([np.nan if (_RD.get(str(l)) or {}).get("beta_used_pct") is None else float(_RD[str(l)]["beta_used_pct"]) for l in LG], float)
 cidx = np.array([ci[l] for l in LG])
-A_lg = np.where(IS_OND[:, None], Oc[cidx], Jc[cidx])
+A_lg = np.where(IS_OND[:, None], Oc[cidx], Jc[cidx])      # v6 (fixed-baseline) matrix, only used as fallback below
+_ANj, _ANo = R7["jjas"]["AN"][RIX][:, [R_Y[y] for y in YEARS]], R7["ond"]["AN"][RIX][:, [R_Y[y] for y in YEARS]]
+A_lg = np.where(np.isfinite(np.where(IS_OND[:, None], _ANo, _ANj)), np.where(IS_OND[:, None], _ANo, _ANj), A_lg)
 ne_cols = [yc[y] for y in YEARS if phase.get(y) == "Neutral"]; la_cols = [yc[y] for y in YEARS if phase.get(y) == "La Niña"]
 a_el_, a_ne_, a_la_ = (np.nanmean(A_lg[:, c_], 1) for c_ in (el_cols, ne_cols, la_cols)); a_st_ = np.nanmean(A_lg[:, [yc[y] for y in (2002, 2009, 2015)]], 1)
+# v7: moving-baseline anomalies; El Nino / strong / La Nina responses are the POOLED ones (target year: JJAS latest+1, OND last complete + 1); neutral = mean of the neutral years
+TGT_J, TGT_O = R7["ymax_jjas"] + 1, R7["ymax_ond"] + 1
+_pl = lambda ph: pooled_main(ph, TGT_J, TGT_O)
+a_el_ = np.where(np.isfinite(_pl("elnino")), _pl("elnino"), a_el_); a_st_ = np.where(np.isfinite(_pl("strong")), _pl("strong"), a_st_); a_la_ = np.where(np.isfinite(_pl("lanina")), _pl("lanina"), a_la_)
+a_ne_ = np.where(IS_OND, r7_neutral("ond")[RIX], r7_neutral("jjas")[RIX])
 den_ = np.minimum(a_el_ - a_ne_, -5.0)
 def _frac(a_scn, w):
     return np.maximum(np.clip((a_scn - a_ne_) / den_, 0, 2), np.where(IS_OND, 0.0, G_FLOOR) * w)
@@ -731,20 +941,23 @@ ANALOG_K = {"neutral": np.clip(beta_shipped * _frac(a_ne_, 0.0) * MULT, *SHOCK_C
             "lanina": np.where(FLOOD, np.clip(b_la_, *SHOCK_CLIP), 0.0)}
 log(f"analog (pure phases): La Nina flood-flagged districts {int(FLOOD[np.isfinite(beta_shipped)].sum())} of {int(np.isfinite(beta_shipped).sum())} scored; "
     f"mean analog shock " + ", ".join(f"{k} {np.nanmean(v[np.isfinite(beta_shipped)]):.2f}" for k, v in ANALOG_K.items()))
+_PJ = {ph: r7_resp("jjas", ph, TGT_J)["pooled"] for ph in ("elnino", "strong", "lanina")}
+_PO = {ph: r7_resp("ond", ph, TGT_O)["pooled"] for ph in ("elnino", "strong", "lanina")}
+_NEU_J, _NEU_O = r7_neutral("jjas"), r7_neutral("ond")
+_PMJ, _PMO = rain_v7.past_mean(R7, "jjas")[:, R7["jjas"]["tcol"]], rain_v7.past_mean(R7, "ond")[:, R7["ond"]["tcol"]]
+_CONS_J, _CONS_O = r7_resp("jjas", "elnino", TGT_J)["cons_ord"], r7_resp("ond", "elnino", TGT_O)["cons_ord"]
+_INC = {"elnino": inc_main("elnino", TGT_J, TGT_O), "elnino_strong": inc_main("elnino", TGT_J, TGT_O), "lanina": inc_main("lanina", TGT_J, TGT_O)}
 rows = []
 for l in scored:
     if l not in ci or l not in static.index:
         continue
     i = ci[l]; s = static.loc[l]; ond = bool(s.main_season_ond); c = cl.loc[l]
     for sc in SCEN_K:
-        if sc == "neutral":
-            jj = c.neutral_mean_anomaly_pct
-        elif sc == "elnino":
-            jj = c.elnino_mean_anomaly_pct
-        elif sc == "lanina":
-            jj = c.lanina_mean_anomaly_pct
-        else:
-            jj = c.strong_elnino_anomaly_pct
+        _ri = R_LI[l]; _ph = {"elnino": "elnino", "elnino_strong": "strong", "lanina": "lanina"}.get(sc)
+        # v7: pooled phase response vs the moving baseline (neutral: plain mean of the neutral years); v6 climate_district columns only as fallback
+        jj = _NEU_J[_ri] if sc == "neutral" else _PJ[_ph][_ri]
+        if not np.isfinite(jj):
+            jj = {"neutral": c.neutral_mean_anomaly_pct, "elnino": c.elnino_mean_anomaly_pct, "lanina": c.lanina_mean_anomaly_pct}.get(sc, c.strong_elnino_anomaly_pct)
         if sc == "neutral":
             dsv, onv, txv, tfv = (np.nanmean(M[i, ne_cols]) for M in (DSc, ONc, TXc, TFc))
             ov = np.nanmean(Oc[i, ne_cols])
@@ -757,10 +970,16 @@ for l in scored:
         # for the strong scenario use the 2002/2009/2015 analog mean for the OND anomaly as well
         if sc == "elnino_strong":
             ov = np.nanmean(Oc[i, [yc[y] for y in (2002, 2009, 2015)]])
+        _ov = _NEU_O[_ri] if sc == "neutral" else _PO[_ph][_ri]
+        if np.isfinite(_ov):
+            ov = float(np.clip(_ov, -100, 100))
         main = ov if ond else jj
         if ond and sc != "neutral":
             main = ov
-        rows.append(dict(lgd=l, scenario=sc, jjas_anomaly_pct=jj, ond_anomaly_pct=ov, main_anom_pct=main, dry_spells=dsv, onset_day=onv,
+        _s = "ond" if ond else "jjas"; _tc = R7[_s]["tcol"]; _pm = (_PMO if ond else _PMJ)[_ri]; _nn = R7[_s]["normal_now"][_ri]
+        rows.append(dict(lgd=l, scenario=sc, rain_trend_pct_decade=R7[_s]["slope_now"][_ri], normal_now_mm=_nn, normal_shift_pct=(100 * (_nn - _pm) / _pm if _pm > 0 else np.nan),
+                         elnino_consistency=(_CONS_O if ond else _CONS_J)[_ri],
+                         jjas_anomaly_pct=jj, ond_anomaly_pct=ov, main_anom_pct=main, dry_spells=dsv, onset_day=onv,
                          tmax_jjas_anom=txv, tmax_febmar_anom=tfv, oni_jja_son=ONI_SCN[sc], prev_year_ydev=last_all.get(l, np.nan),
                          irrigated_share=s.irrigated_share, simpson_div=s.simpson_div, top_crop_share=s.top_crop_share,
                          small_marginal_share=s.small_marginal_share, gw_stress_idx=s.gw_stress_idx, state=s.state,
@@ -794,6 +1013,9 @@ active = [k for k in members if SX[mem_cols[k]].notna().any()]
 W = np.array([WTS[k] for k in active]); W = W / W.sum()
 V = SX[[mem_cols[k] for k in active]].values
 wv = np.where(np.isfinite(V), W[None, :], 0.0)
+SX["analog_weight_halved"] = np.array([bool(_INC[sc][LI[l]]) if sc in _INC else False for l, sc in zip(SX.lgd, SX.scenario)])      # v7: "inconsistent" response -> analog weight x 0.5
+if "analog" in active:
+    wv[:, active.index("analog")] *= np.where(SX.analog_weight_halved.values, 0.5, 1.0)
 SX["shock_ensemble_pct"] = np.nansum(np.where(np.isfinite(V), V, 0) * wv, 1) / wv.sum(1)
 SX["spread_pct"] = np.nanmax(V, 1) - np.nanmin(V, 1)
 SX["n_members"] = np.isfinite(V).sum(1)
@@ -803,9 +1025,9 @@ _ml = (SX.scenario == "lanina").values
 _fl = np.array([bool(FLOOD[LI[l]]) for l in SX.lgd[_ml]])
 SX.loc[_ml, "flood_flag"] = _fl.astype(float)
 SX.loc[_ml, "shock_ensemble_pct"] = np.where(_fl, np.minimum(SX.loc[_ml, "shock_ensemble_pct"].values, 0.0), 0.0)
-OUT = SX[["lgd", "scenario", "shock_analog_pct", "shock_lgbm_pct", "shock_tabfm_pct", "shock_ensemble_pct", "spread_pct", "n_members", "flood_flag"]].copy()
+OUT = SX[["lgd", "scenario", "shock_analog_pct", "shock_lgbm_pct", "shock_tabfm_pct", "shock_ensemble_pct", "spread_pct", "n_members", "flood_flag", "analog_weight_halved"]].copy()
 OUT["lgd"] = OUT.lgd.astype(int)
-OUT.to_parquet(ART / "ml_ensemble.parquet", index=False)
+OUT.to_parquet(ART / "ml_ensemble_v7.parquet", index=False)      # promoted to ml_ensemble.parquet only if v7 passes the gate (below)
 log("ml_ensemble.parquet", OUT.shape)
 summ = OUT.groupby("scenario")[["shock_analog_pct", "shock_lgbm_pct", "shock_tabfm_pct", "shock_ensemble_pct", "spread_pct"]].agg(["mean", "median"]).round(2)
 corr = {sc: {k: float(spearmanr(g.shock_analog_pct, g[k], nan_policy="omit")[0]) for k in ("shock_lgbm_pct", "shock_tabfm_pct") if g[k].notna().any()}
@@ -821,7 +1043,8 @@ meta = dict(generated=pd.Timestamp.now().isoformat(timespec="seconds"), n_rows=i
             scenario_assumptions=dict(oni=ONI_SCN, p_elnino_mjj27=P_MJJ27, analog="pure phases (El Nino p=1); La Nina = flood rule (anomaly > +15 % and beta_LaNina < 0, else 0); ensemble La Nina gated the same way", flood_flagged_districts=int(np.nansum(OUT[OUT.scenario == "lanina"].flood_flag)), prev_year_ydev="actual 2024 deviation", n_scored=int(OUT.lgd.nunique())),
             scenario_summary={sc: {c: float(OUT[OUT.scenario == sc][c].mean()) for c in ["shock_analog_pct", "shock_lgbm_pct", "shock_tabfm_pct", "shock_ensemble_pct", "spread_pct"] if OUT[OUT.scenario == sc][c].notna().any()} for sc in SCEN_K},
             rank_corr_with_analog=corr, common_rows_for_pooled=int(common.sum()), runtime_s=round(time.time() - T0, 1))
-save_json(meta, ART / "ml_ensemble_meta.json")
+meta.update(version="v7", features_v7_added=V7_FEATS, baseline_note="rain anomalies vs moving baseline; pooled ENSO responses; analog weight halved where inconsistent")
+save_json(meta, ART / "ml_ensemble_v7_meta.json")
 
 
 def f(x, nd=2):
@@ -891,5 +1114,16 @@ L += [f"- Pooled MAE: best = **{best_mae}** ({f(pooled[best_mae]['mae'])} pp) vs
       f"- Sample sizes: {len(D):,} train rows overall, ~{int(len(D) / len(EVAL_YEARS))} per held-out year, hindcast years n = {', '.join(str(per_year['lgbm'][y]['n']) for y in HIND_YEARS)}."]
 if not TAB_AVAILABLE:
     L.append(f"- TabFM: unavailable ({TABFM['reason']}); `tabfm` slot is null and ensemble = analog + lgbm.")
-(ART / "reports" / "04b_ml_report.md").write_text("\n".join(L) + "\n")
-log("done; report written")
+(ART / "reports" / "04b_ml_report_v7_full.md").write_text("\n".join(L) + "\n")
+# ── v7 gate: v6 (snapshot) vs v7 on the same rows ───────────────────────────────────────────────────────────────
+SK = skill_compare(pd.read_parquet(BASE / "_ml_loyo_preds.parquet"), _loyo, EVAL_YEARS)
+ADOPT, d_rho, d_mae = decide("kharif", SK)
+n_halved = int(OUT.analog_weight_halved.sum())
+write_decision("kharif", ADOPT, SK, d_rho, d_mae, {"version": "v7" if ADOPT else "v6", "n_scenario_rows_analog_halved": n_halved, "feature_importance_gain_pct": {k: round(float(v), 2) for k, v in imp.items()},
+                                                    "consistency_counts": cons_counts(R7, "kharif")})
+sec = v7_section("kharif", SK, ADOPT, d_rho, d_mae, R7, imp.to_dict(), n_halved)
+promote(ADOPT, [(ART / "ml_ensemble_v7.parquet", ART / "ml_ensemble.parquet", BASE / "ml_ensemble.parquet"), (ART / "ml_ensemble_v7_meta.json", ART / "ml_ensemble_meta.json", BASE / "ml_ensemble_meta.json"),
+                (ART / "_ml_loyo_preds_v7.parquet", ART / "_ml_loyo_preds.parquet", BASE / "_ml_loyo_preds.parquet")])
+body = ("\n".join(L) + "\n") if ADOPT else (BASE / "04b_ml_report.md").read_text()
+(ART / "reports" / "04b_ml_report.md").write_text(body + sec)
+log(f"v7 gate (kharif): delta rho {d_rho:+.4f} delta MAE {d_mae:+.3f} -> {'ADOPTED' if ADOPT else 'not adopted'}; done; report written")

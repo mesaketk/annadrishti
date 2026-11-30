@@ -241,12 +241,12 @@ Ratio fields (NFHS, shares, prices, groundwater) are inherited; absolute fields 
 
 | scenario | before (high/medium/low/no_data) | after |
 |---|---|---|
-| kharif_2027:neutral | 25/182/512/34 | 27/181/545/0 |
-| kharif_2027:elnino | 240/239/240/34 | 242/247/264/0 |
-| kharif_2027:current | 126/253/340/34 | 134/257/362/0 |
-| rabi_2026_27:elnino | 135/196/216/206 | 190/248/297/18 |
-| rabi_2026_27:current | 135/196/216/206 | 190/248/297/18 |
-| rabi_2026_27:neutral | 20/194/333/206 | 35/235/465/18 |
+| kharif_2027:neutral | 25/182/512/34 | 29/212/512/0 |
+| kharif_2027:elnino | 240/239/240/34 | 244/245/264/0 |
+| kharif_2027:current | 126/253/340/34 | 144/241/368/0 |
+| rabi_2026_27:elnino | 135/196/216/206 | 210/259/266/18 |
+| rabi_2026_27:current | 135/196/216/206 | 210/259/266/18 |
+| rabi_2026_27:neutral | 20/194/333/206 | 49/257/429/18 |
 
 ## Imputed-count distribution (`data_quality.imputed_count` = entries incl. `risk.*`; `imputed_data_count` = data fields only)
 
@@ -263,96 +263,96 @@ Mean 5.3 / median 2 / max 47 entries per district; 417 districts have at least o
 
 ## Sanity: imputed districts vs their neighbours (elnino score; neighbours = border-weighted mean of touching districts whose score is not itself imputed; consumption side: its donor districts)
 
-### Kharif - consumption side: n=24, mean diff -4.3, mean |diff| 6.9, Spearman 0.63, within 10 pts of neighbours 17/24
+### Kharif - consumption side: n=24, mean diff -4.3, mean |diff| 6.9, Spearman 0.79, within 10 pts of neighbours 17/24
 
 | district | state | imputed from | score | neighbour mean | diff | n neighbours | band |
 |---|---|---|---|---|---|---|---|
-| Hyderabad | Telangana | urban_consumption_side | 36.1 | 51.3 | -15.2 | 32 | low |
-| South Andaman | Andaman & Nicobar | urban_consumption_side | 32.8 | 47.4 | -14.6 | 5 | low |
-| Lakshadweep | Lakshadweep | urban_consumption_side | 59.5 | 47.3 | +12.2 | 5 | high |
-| Kolkata | West Bengal | urban_consumption_side | 30.0 | 41.8 | -11.8 | 22 | low |
-| Nicobars | Andaman & Nicobar | urban_consumption_side | 29.8 | 40.4 | -10.6 | 5 | low |
-| Chennai | Tamil Nadu | urban_consumption_side | 32.8 | 43.2 | -10.4 | 36 | low |
-| Srinagar | Jammu & Kashmir | urban_consumption_side | 30.6 | 40.9 | -10.3 | 19 | low |
-| Mahe | Puducherry | urban_consumption_side | 38.2 | 47.6 | -9.4 | 8 | low |
-| Chandigarh | Chandigarh | urban_consumption_side | 20.3 | 29.5 | -9.2 | 8 | low |
-| North East | Delhi | urban_consumption_side | 53.7 | 45.3 | +8.4 | 5 | medium |
-| Mumbai Suburban | Maharashtra | urban_consumption_side | 50.3 | 57.9 | -7.6 | 34 | medium |
-| South West | Delhi | urban_consumption_side | 29.1 | 36.2 | -7.1 | 9 | low |
-| East | Delhi | urban_consumption_side | 37.8 | 44.2 | -6.4 | 9 | low |
-| Mumbai | Maharashtra | urban_consumption_side | 64.2 | 57.9 | +6.3 | 34 | high |
-| North West | Delhi | urban_consumption_side | 32.1 | 36.6 | -4.5 | 11 | low |
-| Central | Delhi | urban_consumption_side | 37.1 | 41.3 | -4.2 | 12 | low |
-| New Delhi | Delhi | urban_consumption_side | 37.4 | 41.1 | -3.7 | 8 | low |
-| South East | Delhi | urban_consumption_side | 40.2 | 43.9 | -3.7 | 8 | low |
-| Yanam | Puducherry | urban_consumption_side | 48.7 | 45.3 | +3.4 | 8 | medium |
-| The Nilgiris | Tamil Nadu | urban_consumption_side | 40.8 | 43.2 | -2.4 | 36 | low |
-| Shahdara | Delhi | urban_consumption_side | 43.6 | 45.3 | -1.7 | 5 | low |
-| South | Delhi | urban_consumption_side | 38.7 | 40.3 | -1.6 | 7 | low |
-| North | Delhi | urban_consumption_side | 39.8 | 38.9 | +0.9 | 3 | low |
-| West | Delhi | urban_consumption_side | 37.1 | 37.0 | +0.1 | 8 | low |
+| Hyderabad | Telangana | urban_consumption_side | 41.6 | 56.9 | -15.3 | 32 | low |
+| South Andaman | Andaman & Nicobar | urban_consumption_side | 27.1 | 41.7 | -14.6 | 5 | low |
+| Lakshadweep | Lakshadweep | urban_consumption_side | 60.9 | 48.6 | +12.3 | 5 | high |
+| Kolkata | West Bengal | urban_consumption_side | 32.1 | 43.9 | -11.8 | 22 | low |
+| Nicobars | Andaman & Nicobar | urban_consumption_side | 26.5 | 37.1 | -10.6 | 5 | low |
+| Chennai | Tamil Nadu | urban_consumption_side | 27.4 | 37.8 | -10.4 | 36 | low |
+| Srinagar | Jammu & Kashmir | urban_consumption_side | 27.0 | 37.2 | -10.2 | 19 | low |
+| Mahe | Puducherry | urban_consumption_side | 38.1 | 47.4 | -9.3 | 8 | low |
+| Chandigarh | Chandigarh | urban_consumption_side | 19.8 | 29.0 | -9.2 | 8 | low |
+| North East | Delhi | urban_consumption_side | 52.8 | 44.4 | +8.4 | 5 | medium |
+| Mumbai Suburban | Maharashtra | urban_consumption_side | 54.9 | 62.5 | -7.6 | 34 | high |
+| South West | Delhi | urban_consumption_side | 29.9 | 37.0 | -7.1 | 9 | low |
+| East | Delhi | urban_consumption_side | 36.7 | 43.1 | -6.4 | 9 | low |
+| Mumbai | Maharashtra | urban_consumption_side | 68.8 | 62.5 | +6.3 | 34 | high |
+| North West | Delhi | urban_consumption_side | 32.8 | 37.3 | -4.5 | 11 | low |
+| Central | Delhi | urban_consumption_side | 36.5 | 40.8 | -4.3 | 12 | low |
+| South East | Delhi | urban_consumption_side | 38.4 | 42.1 | -3.7 | 8 | low |
+| New Delhi | Delhi | urban_consumption_side | 37.6 | 41.3 | -3.7 | 8 | low |
+| Yanam | Puducherry | urban_consumption_side | 46.2 | 42.8 | +3.4 | 8 | medium |
+| The Nilgiris | Tamil Nadu | urban_consumption_side | 35.4 | 37.8 | -2.4 | 36 | low |
+| Shahdara | Delhi | urban_consumption_side | 42.7 | 44.4 | -1.7 | 5 | low |
+| South | Delhi | urban_consumption_side | 38.8 | 40.4 | -1.6 | 7 | low |
+| North | Delhi | urban_consumption_side | 41.0 | 40.1 | +0.9 | 3 | low |
+| West | Delhi | urban_consumption_side | 37.6 | 37.6 | +0.0 | 8 | low |
 
-### Kharif - crop structure from the parent (split children): n=9, mean diff +3.0, mean |diff| 4.2, Spearman 0.13, within 10 pts of neighbours 8/9
-
-| district | state | imputed from | score | neighbour mean | diff | n neighbours | band |
-|---|---|---|---|---|---|---|---|
-| Jiribam | Manipur | parent_split_area_share | 50.6 | 39.8 | +10.8 | 1 | medium |
-| Pherzawl | Manipur | parent_split_area_share | 51.4 | 45.7 | +5.7 | 1 | medium |
-| Tengnoupal | Manipur | parent_split_area_share | 46.2 | 40.7 | +5.5 | 2 | medium |
-| Kamjong | Manipur | parent_split_area_share | 42.0 | 47.3 | -5.3 | 1 | low |
-| Kangpokpi | Manipur | parent_split_area_share | 49.0 | 45.5 | +3.5 | 7 | medium |
-| Kakching | Manipur | parent_split_area_share | 44.4 | 41.1 | +3.3 | 5 | low |
-| Noney | Manipur | parent_split_area_share | 44.4 | 42.0 | +2.4 | 2 | low |
-| Eastern West Khasi Hills | Meghalaya | parent_split_area_share | 44.0 | 42.9 | +1.1 | 4 | low |
-| Bajali | Assam | parent_split_area_share | 53.7 | 54.1 | -0.4 | 3 | medium |
-
-### Kharif - other imputed inputs, kharif (AP / other new districts, partial layers): n=23, mean diff -0.4, mean |diff| 3.7, Spearman 0.65, within 10 pts of neighbours 23/23
+### Kharif - crop structure from the parent (split children): n=9, mean diff +2.0, mean |diff| 3.8, Spearman 0.22, within 10 pts of neighbours 8/9
 
 | district | state | imputed from | score | neighbour mean | diff | n neighbours | band |
 |---|---|---|---|---|---|---|---|
-| Anakapalli | Andhra Pradesh | imputed_inputs | 47.0 | 39.0 | +8.0 | 2 | medium |
-| Hnahthial | Mizoram | imputed_inputs | 35.0 | 42.7 | -7.7 | 3 | low |
-| Vijayanagar | Karnataka | imputed_inputs | 50.3 | 57.0 | -6.7 | 6 | medium |
-| Palnadu | Andhra Pradesh | imputed_inputs | 55.0 | 48.5 | +6.5 | 2 | high |
-| Alluri Sitharama Raju | Andhra Pradesh | imputed_inputs | 47.8 | 41.8 | +6.0 | 2 | medium |
-| Malerkotla | Punjab | imputed_inputs | 23.1 | 29.0 | -5.9 | 5 | low |
-| Niwari | Madhya Pradesh | imputed_inputs | 45.8 | 51.4 | -5.6 | 1 | medium |
-| Noklak | Nagaland | imputed_inputs | 38.3 | 43.3 | -5.0 | 3 | low |
-| Shi Yomi | Arunachal Pradesh | imputed_inputs | 33.0 | 37.4 | -4.4 | 4 | low |
-| Senapati | Manipur | imputed_inputs | 41.3 | 45.7 | -4.4 | 2 | low |
-| Bapatla | Andhra Pradesh | imputed_inputs | 51.3 | 47.6 | +3.7 | 3 | medium |
-| Kakinada | Andhra Pradesh | imputed_inputs | 44.9 | 41.7 | +3.2 | 1 | low |
-| Sri Sathya sai | Andhra Pradesh | imputed_inputs | 58.9 | 55.7 | +3.2 | 2 | high |
-| Saitual | Mizoram | imputed_inputs | 42.0 | 44.5 | -2.5 | 3 | low |
-| Nandyal | Andhra Pradesh | imputed_inputs | 53.2 | 55.5 | -2.3 | 4 | medium |
-| Konaseema | Andhra Pradesh | imputed_inputs | 45.0 | 42.7 | +2.3 | 2 | medium |
-| Annamayya | Andhra Pradesh | imputed_inputs | 50.4 | 48.5 | +1.9 | 3 | medium |
-| Tirupati | Andhra Pradesh | imputed_inputs | 42.7 | 44.4 | -1.7 | 2 | low |
-| Parvathipuram Manyam | Andhra Pradesh | imputed_inputs | 43.9 | 42.3 | +1.6 | 2 | low |
-| NTR | Andhra Pradesh | imputed_inputs | 45.7 | 44.8 | +0.9 | 2 | medium |
-| Mayiladuthurai | Tamil Nadu | imputed_inputs | 39.5 | 40.4 | -0.9 | 3 | low |
-| Khawzawl | Mizoram | imputed_inputs | 42.5 | 43.3 | -0.8 | 2 | low |
-| Eluru | Andhra Pradesh | imputed_inputs | 43.9 | 43.5 | +0.4 | 3 | low |
+| Jiribam | Manipur | parent_split_area_share | 54.5 | 42.6 | +11.9 | 1 | high |
+| Pherzawl | Manipur | parent_split_area_share | 54.1 | 46.5 | +7.6 | 1 | medium |
+| Tengnoupal | Manipur | parent_split_area_share | 46.4 | 40.7 | +5.7 | 2 | medium |
+| Noney | Manipur | parent_split_area_share | 40.6 | 44.0 | -3.4 | 2 | low |
+| Kamjong | Manipur | parent_split_area_share | 44.1 | 46.8 | -2.7 | 1 | low |
+| Eastern West Khasi Hills | Meghalaya | parent_split_area_share | 42.4 | 43.3 | -0.9 | 4 | low |
+| Kakching | Manipur | parent_split_area_share | 40.1 | 40.9 | -0.8 | 5 | low |
+| Bajali | Assam | parent_split_area_share | 51.6 | 50.9 | +0.7 | 3 | medium |
+| Kangpokpi | Manipur | parent_split_area_share | 44.8 | 44.7 | +0.1 | 7 | medium |
 
-### Rabi - districts whose rabi shock is estimated from the touching districts' models: n=96, mean diff -0.2, mean |diff| 6.6, Spearman 0.76, within 10 pts of neighbours 75/96
+### Kharif - other imputed inputs, kharif (AP / other new districts, partial layers): n=23, mean diff +1.7, mean |diff| 5.4, Spearman 0.58, within 10 pts of neighbours 21/23
+
+| district | state | imputed from | score | neighbour mean | diff | n neighbours | band |
+|---|---|---|---|---|---|---|---|
+| Alluri Sitharama Raju | Andhra Pradesh | imputed_inputs | 50.9 | 38.6 | +12.3 | 2 | medium |
+| Palnadu | Andhra Pradesh | imputed_inputs | 57.3 | 47.3 | +10.0 | 2 | high |
+| Kakinada | Andhra Pradesh | imputed_inputs | 42.5 | 34.5 | +8.0 | 1 | low |
+| Shi Yomi | Arunachal Pradesh | imputed_inputs | 30.9 | 38.4 | -7.5 | 4 | low |
+| Anakapalli | Andhra Pradesh | imputed_inputs | 45.8 | 38.5 | +7.3 | 2 | medium |
+| Tirupati | Andhra Pradesh | imputed_inputs | 45.3 | 38.3 | +7.0 | 2 | medium |
+| Sri Sathya sai | Andhra Pradesh | imputed_inputs | 60.5 | 53.6 | +6.9 | 2 | high |
+| Konaseema | Andhra Pradesh | imputed_inputs | 43.9 | 37.2 | +6.7 | 2 | low |
+| Bapatla | Andhra Pradesh | imputed_inputs | 52.3 | 46.1 | +6.2 | 3 | medium |
+| Hnahthial | Mizoram | imputed_inputs | 36.8 | 42.9 | -6.1 | 3 | low |
+| Annamayya | Andhra Pradesh | imputed_inputs | 49.7 | 43.9 | +5.8 | 3 | medium |
+| Senapati | Manipur | imputed_inputs | 40.3 | 45.9 | -5.6 | 2 | low |
+| NTR | Andhra Pradesh | imputed_inputs | 47.8 | 42.4 | +5.4 | 2 | medium |
+| Khawzawl | Mizoram | imputed_inputs | 39.7 | 44.9 | -5.2 | 2 | low |
+| Niwari | Madhya Pradesh | imputed_inputs | 45.5 | 50.5 | -5.0 | 1 | medium |
+| Saitual | Mizoram | imputed_inputs | 40.4 | 45.3 | -4.9 | 3 | low |
+| Noklak | Nagaland | imputed_inputs | 38.9 | 43.1 | -4.2 | 3 | low |
+| Eluru | Andhra Pradesh | imputed_inputs | 42.6 | 39.9 | +2.7 | 3 | low |
+| Mayiladuthurai | Tamil Nadu | imputed_inputs | 35.1 | 37.6 | -2.5 | 3 | low |
+| Parvathipuram Manyam | Andhra Pradesh | imputed_inputs | 42.5 | 40.2 | +2.3 | 2 | low |
+| Malerkotla | Punjab | imputed_inputs | 29.1 | 31.1 | -2.0 | 5 | low |
+| Nandyal | Andhra Pradesh | imputed_inputs | 56.6 | 56.2 | +0.4 | 4 | high |
+| Vijayanagar | Karnataka | imputed_inputs | 59.0 | 59.0 | -0.0 | 6 | high |
+
+### Rabi - districts whose rabi shock is estimated from the touching districts' models: n=96, mean diff +0.4, mean |diff| 6.8, Spearman 0.68, within 10 pts of neighbours 71/96
 
 Their own kharif elnino score (not imputed) vs their rabi score, and the neighbour mean rabi score, for the 15 largest differences:
 
 | district | state | rabi score | neighbour mean (rabi) | diff | n neighbours | band |
 |---|---|---|---|---|---|---|
-| Lower Dibang Valley | Arunachal Pradesh | 22.0 | 42.3 | -20.3 | 1 | low |
-| Lohit | Arunachal Pradesh | 22.9 | 42.3 | -19.4 | 1 | low |
-| Kolasib | Mizoram | 46.0 | 64.7 | -18.7 | 1 | medium |
-| Changlang | Arunachal Pradesh | 24.9 | 42.3 | -17.4 | 1 | low |
-| East Siang | Arunachal Pradesh | 25.1 | 42.3 | -17.2 | 1 | low |
-| Nabarangapur | Odisha | 65.0 | 48.2 | +16.8 | 1 | high |
-| Gajapati | Odisha | 59.2 | 42.9 | +16.3 | 1 | high |
-| Pakke Kessang | Arunachal Pradesh | 31.2 | 46.9 | -15.7 | 2 | low |
-| West Kameng | Arunachal Pradesh | 31.1 | 46.8 | -15.7 | 1 | low |
-| Namsai | Arunachal Pradesh | 27.4 | 42.3 | -14.9 | 1 | low |
-| Mamit | Mizoram | 50.8 | 64.7 | -13.9 | 1 | medium |
-| Charaideo | Assam | 61.2 | 47.7 | +13.5 | 1 | high |
-| Dadra & Nagar Haveli | Dadra,Nagar Haveli,Daman & Diu | 71.7 | 59.1 | +12.6 | 1 | high |
-| Papum Pare | Arunachal Pradesh | 29.5 | 42.1 | -12.6 | 2 | low |
-| Tirap | Arunachal Pradesh | 30.1 | 42.3 | -12.2 | 1 | low |
+| Lower Dibang Valley | Arunachal Pradesh | 25.5 | 44.7 | -19.2 | 1 | low |
+| Kolasib | Mizoram | 47.4 | 66.1 | -18.7 | 1 | medium |
+| Nabarangapur | Odisha | 65.2 | 46.6 | +18.6 | 1 | high |
+| Gajapati | Odisha | 60.8 | 42.5 | +18.3 | 1 | high |
+| Lohit | Arunachal Pradesh | 26.7 | 44.7 | -18.0 | 1 | low |
+| East Siang | Arunachal Pradesh | 28.0 | 44.7 | -16.7 | 1 | low |
+| Changlang | Arunachal Pradesh | 28.6 | 44.7 | -16.1 | 1 | low |
+| Wayanad | Kerala | 63.2 | 47.1 | +16.1 | 2 | high |
+| Thrissur | Kerala | 65.3 | 50.5 | +14.8 | 1 | high |
+| Ernakulam | Kerala | 65.2 | 50.5 | +14.7 | 1 | high |
+| Namsai | Arunachal Pradesh | 30.0 | 44.7 | -14.7 | 1 | low |
+| West Kameng | Arunachal Pradesh | 34.3 | 48.1 | -13.8 | 1 | low |
+| Mamit | Mizoram | 52.4 | 66.1 | -13.7 | 1 | medium |
+| Pakke Kessang | Arunachal Pradesh | 35.7 | 48.3 | -12.6 | 2 | low |
+| Gariaband | Chhattisgarh | 58.1 | 46.1 | +12.0 | 2 | high |
 

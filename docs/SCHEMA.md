@@ -250,3 +250,26 @@ Server → client:
 Tools available to the live model (server executes, results sent back as tool responses): `get_outlook(lgd?, season?)` (season_outlook plain + rain/heat numbers), `farmer_advice(crop?, question_type, holding?, water?)` → **reviewed lines from `api/advice_lines.py`** filled from district data (the model must speak only these lines, paraphrasing allowed, no new numbers), `get_district_summary(lgd?)` (band, rank, harvest change, stunting), `handoff(reason)`.
 System instruction: plain, warm, short (≤ 2 sentences per turn), the farmer's language, ask one clarifying question at a time (crop, district), never invent numbers or advice not returned by a tool, offer the Kisan Call Centre for anything outside farming advice or after two misunderstandings, always end with a short safety line ("This is an early warning from past years, not a certain forecast").
 Limits: max 5 min per session, 1 concurrent session per IP, 6 sessions/hour per IP, global `LIVE_DAILY_MINUTES` (default 120). Counted in `/api/health` (`live_minutes_today`). MOCK_LLM: server plays a canned scripted exchange (no Gemini) with real tool results so the UI can be built offline.
+
+## Addendum L — rainfall regime shift (v7 model, Nov 2026; additive fields)
+Per district, new block `climate.rain_shift`:
+```jsonc
+"rain_shift": {
+  "jjas_trend_pct_decade": 23.0,        // Sen slope 2000-2025, % of the long-run mean per decade
+  "jjas_trend_p": 0.01,                 // Mann-Kendall p-value
+  "significant": true,                  // p < 0.05
+  "direction": "wetter" | "drier" | "no clear change",
+  "normal_fixed_mm": 412,               // 2000-2024 mean (old baseline)
+  "normal_now_mm": 498,                 // trend-adjusted normal for the coming season (what "normal" means now)
+  "ond_trend_pct_decade": 8.1, "ond_significant": false,
+  "elnino_response": {
+    "raw_pct": -14.2,                   // old: plain mean of the district's El Niño years
+    "pooled_pct": -9.8,                 // new: shrunk toward the region/state, recency-weighted, 1991-2023 El Niño years
+    "consistency": "consistent" | "mixed" | "inconsistent",   // sign agreement across past El Niño years
+    "n_years": 10,
+    "early_pct": -18.0, "late_pct": 2.1 // 1991-2009 vs 2014-2023 means, for the explanation
+  },
+  "plain": "Rain here has risen about 23 % per decade since 2000; past El Niño years were mixed for this district."
+}
+```
+`risk[key].rain_anomaly_pct` and `season_outlook[..].rain_anom_pct` are now relative to `normal_now_mm` (moving baseline) — field names unchanged. `models` gains `version: "v7"` and `skill_v6_vs_v7` (pooled and per-year out-of-sample ρ/MAE). `kpis.model_change` summarises headline numbers v6 → v7 per season/phase. `data_quality` gains `elnino_response_consistency` (copy of the label) so the UI can say "uncertain".

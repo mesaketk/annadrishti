@@ -1,6 +1,6 @@
 # 04b ML ensemble report
 
-Target `ydev_pct`: foodgrain yield deviation (%) from a Theil-Sen trend fitted on the prior 10 crop years (>= 6 obs), clipped +/-100 -- identical to the 04_risk hindcast `actual_dev`. Panel: **13,306 district-years** (689 districts, 2003-2024; no target before 2003 because the trend needs 6 prior years from 1997, so the 2002 fold is empty). Features (18): jjas_anomaly_pct, ond_anomaly_pct, main_anom_pct, dry_spells, onset_day, tmax_jjas_anom, tmax_febmar_anom, oni_jja_son, prev_year_ydev, irrigated_share, simpson_div, top_crop_share, small_marginal_share, gw_stress_idx, state, main_season_ond, lat, lon (`main_anom_pct` = the district's main-season anomaly, OND for TN/Puducherry/Nellore/Chittoor/Prakasam, added so the ML models see the same driver as the analog).
+Target `ydev_pct`: foodgrain yield deviation (%) from a Theil-Sen trend fitted on the prior 10 crop years (>= 6 obs), clipped +/-100 -- identical to the 04_risk hindcast `actual_dev`. Panel: **13,306 district-years** (689 districts, 2003-2024; no target before 2003 because the trend needs 6 prior years from 1997, so the 2002 fold is empty). Features (22): jjas_anomaly_pct, ond_anomaly_pct, main_anom_pct, dry_spells, onset_day, tmax_jjas_anom, tmax_febmar_anom, oni_jja_son, prev_year_ydev, irrigated_share, simpson_div, top_crop_share, small_marginal_share, gw_stress_idx, state, main_season_ond, lat, lon, rain_trend_pct_decade, normal_now_mm, normal_shift_pct, elnino_consistency (`main_anom_pct` = the district's main-season anomaly, OND for TN/Puducherry/Nellore/Chittoor/Prakasam, added so the ML models see the same driver as the analog).
 
 ## Harness
 
@@ -12,10 +12,10 @@ Sign conventions: rho = Spearman(predicted shock, actual deviation), **positive 
 
 | model | MAE (pp) | pooled rho | mean within-year rho | mean per-year MAE |
 |---|---|---|---|---|
-| analog | 17.71 | 0.077 | 0.060 | 17.87 |
-| analog_shipped | 17.43 | 0.136 | 0.103 | 17.60 |
-| lgbm | 16.07 | 0.305 | 0.286 | 16.28 |
-| ensemble | 16.31 | 0.280 | 0.258 | 16.54 |
+| analog | 17.86 | 0.082 | 0.067 | 18.02 |
+| analog_shipped | 17.57 | 0.141 | 0.109 | 17.74 |
+| lgbm | 16.00 | 0.314 | 0.296 | 16.20 |
+| ensemble | 16.29 | 0.289 | 0.270 | 16.51 |
 | (predict 0) | 16.96 | - | - | - |
 | (predict global mean) | 17.14 | - | - | - |
 
@@ -23,123 +23,192 @@ All 13,306 rows / 23 folds, models without the TabFM CPU restriction:
 
 | model | MAE (pp) | pooled rho | mean within-year rho |
 |---|---|---|---|
-| analog | 17.71 | 0.077 | 0.060 |
-| analog_shipped | 17.43 | 0.136 | 0.103 |
-| lgbm | 16.14 | 0.303 | 0.286 |
-| ensemble | 16.38 | 0.277 | 0.258 |
+| analog | 17.86 | 0.082 | 0.067 |
+| analog_shipped | 17.57 | 0.141 | 0.109 |
+| lgbm | 16.07 | 0.312 | 0.296 |
+| ensemble | 16.36 | 0.287 | 0.270 |
 | (predict 0) | 17.02 | - | - |
 
 ## Hindcast years (the 4 years 04_risk reports)
 
 | year | phase | n | analog MAE / rho / gap | lgbm MAE / rho / gap | tabfm MAE / rho / gap | ensemble MAE / rho / gap |
 |---|---|---|---|---|---|---|
-| 2009 | El Niño | 577 | 16.46 / 0.183 / -9.70 | 15.89 / 0.281 / -16.25 | - | 15.47 / 0.335 / -18.40 |
-| 2014 | Neutral | 613 | 19.71 / 0.258 / -14.76 | 18.17 / 0.461 / -25.02 | - | 18.24 / 0.475 / -25.10 |
-| 2015 | El Niño | 620 | 16.58 / 0.304 / -14.26 | 16.53 / 0.334 / -12.14 | - | 16.18 / 0.404 / -18.27 |
-| 2023 | El Niño | 685 | 14.61 / 0.086 / -0.53 | 13.57 / 0.239 / -11.28 | - | 13.64 / 0.216 / -9.77 |
+| 2009 | El Niño | 577 | 16.73 / 0.182 / -9.96 | 15.86 / 0.284 / -17.00 | - | 15.50 / 0.329 / -17.39 |
+| 2014 | Neutral | 613 | 20.17 / 0.205 / -12.06 | 18.36 / 0.387 / -19.93 | - | 18.57 / 0.384 / -21.37 |
+| 2015 | El Niño | 620 | 16.50 / 0.309 / -14.43 | 16.33 / 0.356 / -12.87 | - | 16.02 / 0.425 / -20.38 |
+| 2023 | El Niño | 685 | 14.92 / 0.081 / -0.75 | 13.53 / 0.257 / -11.83 | - | 13.78 / 0.228 / -9.79 |
 
 ## Per-year rho (all folds)
 
 | year | phase | n | analog | analog_shipped | lgbm | tabfm | ensemble |
 |---|---|---|---|---|---|---|---|
-| 2003 | Neutral | 474 | -0.038 | -0.099 | 0.296 | - | 0.218 |
-| 2004 | El Niño | 533 | -0.049 | 0.148 | 0.199 | - | 0.171 |
-| 2005 | Neutral | 557 | 0.185 | 0.107 | 0.430 | - | 0.398 |
-| 2006 | El Niño | 560 | 0.001 | 0.060 | 0.245 | - | 0.140 |
-| 2007 | La Niña | 560 | 0.112 | 0.123 | 0.460 | - | 0.410 |
-| 2008 | Neutral | 561 | 0.134 | 0.089 | 0.285 | - | 0.334 |
-| 2009 | El Niño | 577 | 0.183 | 0.375 | 0.281 | - | 0.335 |
-| 2010 | La Niña | 583 | 0.077 | 0.068 | 0.238 | - | 0.200 |
-| 2011 | La Niña | 590 | 0.058 | 0.113 | 0.380 | - | 0.340 |
-| 2012 | Neutral | 595 | -0.061 | 0.058 | 0.469 | - | 0.358 |
-| 2013 | Neutral | 603 | -0.012 | -0.106 | 0.157 | - | 0.165 |
-| 2014 | Neutral | 613 | 0.258 | 0.269 | 0.461 | - | 0.475 |
-| 2015 | El Niño | 620 | 0.304 | 0.511 | 0.334 | - | 0.404 |
-| 2016 | Neutral | 621 | 0.006 | -0.065 | 0.317 | - | 0.216 |
-| 2017 | Neutral | 631 | 0.087 | 0.007 | 0.286 | - | 0.286 |
-| 2018 | El Niño | 640 | 0.027 | 0.206 | 0.257 | - | 0.225 |
-| 2019 | Neutral | 646 | -0.102 | -0.117 | 0.091 | - | 0.033 |
-| 2020 | La Niña | 652 | -0.133 | -0.146 | 0.177 | - | 0.066 |
-| 2021 | La Niña | 656 | 0.028 | 0.126 | 0.394 | - | 0.363 |
-| 2022 | La Niña | 683 | 0.088 | 0.122 | 0.160 | - | 0.170 |
-| 2023 | El Niño | 685 | 0.086 | 0.408 | 0.239 | - | 0.216 |
-| 2024 | Neutral | 666 | 0.091 | 0.009 | 0.141 | - | 0.152 |
+| 2003 | Neutral | 474 | 0.043 | 0.028 | 0.417 | - | 0.357 |
+| 2004 | El Niño | 533 | -0.030 | 0.189 | 0.305 | - | 0.267 |
+| 2005 | Neutral | 557 | 0.189 | 0.112 | 0.435 | - | 0.417 |
+| 2006 | El Niño | 560 | 0.001 | 0.050 | 0.238 | - | 0.152 |
+| 2007 | La Niña | 560 | 0.118 | 0.119 | 0.414 | - | 0.388 |
+| 2008 | Neutral | 561 | 0.164 | 0.116 | 0.334 | - | 0.408 |
+| 2009 | El Niño | 577 | 0.182 | 0.349 | 0.284 | - | 0.329 |
+| 2010 | La Niña | 583 | 0.079 | 0.076 | 0.224 | - | 0.201 |
+| 2011 | La Niña | 590 | 0.080 | 0.145 | 0.403 | - | 0.364 |
+| 2012 | Neutral | 595 | -0.053 | 0.068 | 0.477 | - | 0.363 |
+| 2013 | Neutral | 603 | 0.007 | -0.101 | 0.150 | - | 0.165 |
+| 2014 | Neutral | 613 | 0.205 | 0.207 | 0.387 | - | 0.384 |
+| 2015 | El Niño | 620 | 0.309 | 0.513 | 0.356 | - | 0.425 |
+| 2016 | Neutral | 621 | 0.016 | -0.045 | 0.344 | - | 0.245 |
+| 2017 | Neutral | 631 | 0.092 | -0.006 | 0.286 | - | 0.278 |
+| 2018 | El Niño | 640 | 0.029 | 0.205 | 0.273 | - | 0.250 |
+| 2019 | Neutral | 646 | -0.101 | -0.124 | 0.092 | - | 0.028 |
+| 2020 | La Niña | 652 | -0.125 | -0.167 | 0.172 | - | 0.064 |
+| 2021 | La Niña | 656 | 0.014 | 0.113 | 0.360 | - | 0.344 |
+| 2022 | La Niña | 683 | 0.102 | 0.148 | 0.161 | - | 0.154 |
+| 2023 | El Niño | 685 | 0.081 | 0.401 | 0.257 | - | 0.228 |
+| 2024 | Neutral | 666 | 0.064 | -0.007 | 0.142 | - | 0.134 |
 
 ## Per-year MAE
 
 | year | analog | lgbm | tabfm | ensemble |
 |---|---|---|---|---|
-| 2003 | 23.03 | 21.65 | - | 22.10 |
-| 2004 | 20.00 | 18.06 | - | 18.31 |
-| 2005 | 16.80 | 15.27 | - | 15.54 |
-| 2006 | 19.83 | 18.01 | - | 18.53 |
-| 2007 | 17.59 | 14.47 | - | 15.55 |
-| 2008 | 17.65 | 16.73 | - | 16.80 |
-| 2009 | 16.46 | 15.89 | - | 15.47 |
-| 2010 | 19.72 | 17.14 | - | 18.02 |
-| 2011 | 22.77 | 19.18 | - | 20.40 |
-| 2012 | 22.60 | 18.83 | - | 20.21 |
-| 2013 | 18.40 | 16.14 | - | 16.57 |
-| 2014 | 19.71 | 18.17 | - | 18.24 |
-| 2015 | 16.58 | 16.53 | - | 16.18 |
-| 2016 | 22.64 | 20.83 | - | 21.55 |
-| 2017 | 15.72 | 14.07 | - | 14.07 |
-| 2018 | 15.11 | 13.90 | - | 13.68 |
-| 2019 | 15.60 | 14.59 | - | 14.83 |
-| 2020 | 16.71 | 14.28 | - | 15.12 |
-| 2021 | 13.88 | 14.17 | - | 12.97 |
-| 2022 | 15.32 | 14.83 | - | 14.27 |
-| 2023 | 14.61 | 13.57 | - | 13.64 |
-| 2024 | 12.38 | 11.85 | - | 11.76 |
+| 2003 | 22.88 | 21.30 | - | 21.85 |
+| 2004 | 20.00 | 17.58 | - | 17.85 |
+| 2005 | 17.03 | 14.93 | - | 15.37 |
+| 2006 | 19.85 | 18.10 | - | 18.55 |
+| 2007 | 17.67 | 14.67 | - | 15.64 |
+| 2008 | 17.67 | 16.38 | - | 16.50 |
+| 2009 | 16.73 | 15.86 | - | 15.50 |
+| 2010 | 20.05 | 17.27 | - | 18.13 |
+| 2011 | 23.07 | 18.97 | - | 20.31 |
+| 2012 | 22.62 | 18.79 | - | 20.22 |
+| 2013 | 18.83 | 16.32 | - | 16.72 |
+| 2014 | 20.17 | 18.36 | - | 18.57 |
+| 2015 | 16.50 | 16.33 | - | 16.02 |
+| 2016 | 22.70 | 20.62 | - | 21.43 |
+| 2017 | 15.87 | 14.09 | - | 14.17 |
+| 2018 | 15.05 | 13.82 | - | 13.50 |
+| 2019 | 15.83 | 14.66 | - | 14.90 |
+| 2020 | 16.99 | 14.13 | - | 15.09 |
+| 2021 | 14.02 | 14.25 | - | 13.06 |
+| 2022 | 15.46 | 14.67 | - | 14.25 |
+| 2023 | 14.92 | 13.53 | - | 13.78 |
+| 2024 | 12.50 | 11.73 | - | 11.71 |
 
 ## LightGBM feature importance (gain %, final model on all years, 3-seed sum)
 
 | feature | gain % |
 |---|---|
-| prev_year_ydev | 28.2 |
-| state | 21.1 |
-| oni_jja_son | 12.8 |
+| prev_year_ydev | 27.8 |
+| state | 21.2 |
+| oni_jja_son | 12.0 |
 | main_anom_pct | 7.8 |
-| tmax_jjas_anom | 6.0 |
-| tmax_febmar_anom | 5.9 |
-| ond_anomaly_pct | 5.4 |
-| lat | 2.6 |
+| tmax_jjas_anom | 5.7 |
+| tmax_febmar_anom | 5.4 |
+| ond_anomaly_pct | 4.8 |
+| rain_trend_pct_decade | 2.7 |
+| lat | 2.3 |
 | jjas_anomaly_pct | 2.1 |
-| onset_day | 1.7 |
-| irrigated_share | 1.3 |
-| lon | 1.0 |
+| normal_now_mm | 1.8 |
+| onset_day | 1.2 |
+| irrigated_share | 1.2 |
 | simpson_div | 1.0 |
-| top_crop_share | 1.0 |
-| gw_stress_idx | 1.0 |
-| small_marginal_share | 0.6 |
-| dry_spells | 0.4 |
+| gw_stress_idx | 0.7 |
+| lon | 0.7 |
+| top_crop_share | 0.6 |
+| small_marginal_share | 0.5 |
+| dry_spells | 0.3 |
+| normal_shift_pct | 0.2 |
+| elnino_consistency | 0.1 |
 | main_season_ond | 0.0 |
 
 ## Ensemble weights
 
 | member | weight (proportional to 1/pooled MAE) |
 |---|---|
-| analog | 0.476 |
-| lgbm | 0.524 |
+| analog | 0.472 |
+| lgbm | 0.528 |
 | tabfm | null (unavailable) |
 
 ## Scenario predictions (today)
 
-753 scored districts x 4 scenarios (v4: analog member = pure phases, El Nino p = 1; `lanina` follows the flood rule: analog = beta_LaNina only where La Nina-year rain > +15 % and beta_LaNina < 0, ensemble gated the same way - 60 flood-flagged districts). Mean shock % and member spread:
+753 scored districts x 4 scenarios (v4: analog member = pure phases, El Nino p = 1; `lanina` follows the flood rule: analog = beta_LaNina only where La Nina-year rain > +15 % and beta_LaNina < 0, ensemble gated the same way - 75 flood-flagged districts). Mean shock % and member spread:
 
 | scenario | analog | lgbm | tabfm | ensemble | spread |
 |---|---|---|---|---|---|
-| neutral | 0.00 | -0.23 | - | -0.09 | 2.90 |
-| elnino | -4.46 | -6.28 | - | -5.38 | 4.57 |
-| elnino_strong | -6.42 | -8.60 | - | -7.53 | 5.82 |
-| lanina | -0.49 | 5.04 | - | -0.06 | 5.96 |
+| neutral | 0.00 | -0.17 | - | -0.08 | 2.91 |
+| elnino | -4.34 | -5.98 | - | -5.23 | 4.44 |
+| elnino_strong | -7.08 | -8.16 | - | -7.62 | 5.87 |
+| lanina | -0.61 | 4.94 | - | -0.08 | 5.91 |
 
-Rank correlation of analog with other members across districts: {"elnino": {"shock_lgbm_pct": 0.608}, "elnino_strong": {"shock_lgbm_pct": 0.664}, "lanina": {"shock_lgbm_pct": -0.121}, "neutral": {"shock_lgbm_pct": 0.0}}
+Rank correlation of analog with other members across districts: {"elnino": {"shock_lgbm_pct": 0.589}, "elnino_strong": {"shock_lgbm_pct": 0.644}, "lanina": {"shock_lgbm_pct": -0.148}, "neutral": {"shock_lgbm_pct": 0.0}}
 
 ## Honest conclusion
 
-- Pooled MAE: best = **lgbm** (16.07 pp) vs analog 17.71 pp, predict-0 16.96 pp. Within-year ranking (what the risk score needs): best mean rho = **lgbm** (0.286) vs analog 0.060.
+- Pooled MAE: best = **lgbm** (16.00 pp) vs analog 17.86 pp, predict-0 16.96 pp. Within-year ranking (what the risk score needs): best mean rho = **lgbm** (0.296) vs analog 0.067.
 - ML members see year-specific weather (dry spells, onset, heat, previous-year yield) and the district's static structure, so they can rank districts within a year; the analog uses one anomaly and a fixed per-district beta and is blind to everything else. The ML advantage is largest where the analog's beta is noisy (few El Nino years, 6 in the ydev panel).
 - Caveats: (1) LOYO trains on future years (not a true forecast skill estimate); (2) yield deviation is noisy and partially reporting-error driven (clip +/-100), so absolute MAE floors are high; (3) scenario rows are synthetic composites (El Nino-year mean dry spells/onset/tmax, ONI +1.5/+2.2) that average out year-specific extremes, so ML scenario shocks are shrunk towards the mean vs. any real year; (4) the ML models extrapolate `oni_jja_son`=2.2 using only 2015/2023 (~1.0-2.0) so strong scenario is mostly the rainfall-anomaly channel; (5) the analog n=719 scored districts, ML trained on all districts with a target; (6) trailing Theil-Sen detrending means a target year following a drop has an inflated deviation (mean reversion) which prev_year_ydev partly exploits -- it is a legitimate predictor but not climate-driven.
 - Sample sizes: 13,306 train rows overall, ~578 per held-out year, hindcast years n = 577, 613, 620, 685.
 - TabFM: unavailable (disabled via --no-tabfm); `tabfm` slot is null and ensemble = analog + lgbm.
+
+## v7 — regime shift
+
+v7 replaces the fixed 2000-2024 rainfall baseline by a moving one (Theil-Sen line of the previous 15 years, only if p < 0.1; JJAS and OND panel extended back to 1990 with homogenised ICRISAT data), uses pooled (region-shrunk, recency-weighted) El Nino / La Nina / strong-El Nino responses instead of plain means, adds four LightGBM features (`rain_trend_pct_decade`, `normal_now_mm`, `normal_shift_pct`, `elnino_consistency`, all from past years only) and halves the analog weight in districts whose response is inconsistent. Same harness (leave-one-year-out, 3 seeds, huber).
+
+### Skill, v6 vs v7 (kharif, ensemble = what ships; same held-out rows; out-of-sample)
+
+| member | pooled rho v6 | pooled rho v7 | MAE v6 (pp) | MAE v7 (pp) | rows |
+|---|---|---|---|---|---|
+| ensemble | 0.277 | 0.287 | 16.38 | 16.36 | 13306 |
+| lgbm | 0.303 | 0.312 | 16.14 | 16.07 | 13306 |
+| analog | 0.077 | 0.082 | 17.71 | 17.86 | 13267 |
+
+Gate: adopt v7 if pooled rho does not drop by more than 0.005 and MAE does not rise by more than 0.1 pp (ensemble). Delta rho +0.0092, delta MAE -0.024 pp -> **ADOPTED**.
+
+Per-year ensemble rho / MAE (v6 -> v7):
+
+| year | n | rho v6 | rho v7 | MAE v6 | MAE v7 |
+|---|---|---|---|---|---|
+| 2003 | 474 | 0.22 | 0.36 | 22.10 | 21.85 |
+| 2004 | 533 | 0.17 | 0.27 | 18.31 | 17.85 |
+| 2005 | 557 | 0.40 | 0.42 | 15.54 | 15.37 |
+| 2006 | 560 | 0.14 | 0.15 | 18.53 | 18.55 |
+| 2007 | 560 | 0.41 | 0.39 | 15.55 | 15.64 |
+| 2008 | 561 | 0.33 | 0.41 | 16.80 | 16.50 |
+| 2009 | 577 | 0.33 | 0.33 | 15.47 | 15.50 |
+| 2010 | 583 | 0.20 | 0.20 | 18.02 | 18.13 |
+| 2011 | 590 | 0.34 | 0.36 | 20.40 | 20.31 |
+| 2012 | 595 | 0.36 | 0.36 | 20.21 | 20.22 |
+| 2013 | 603 | 0.16 | 0.16 | 16.57 | 16.72 |
+| 2014 | 613 | 0.47 | 0.38 | 18.24 | 18.57 |
+| 2015 | 620 | 0.40 | 0.43 | 16.18 | 16.02 |
+| 2016 | 621 | 0.22 | 0.25 | 21.55 | 21.43 |
+| 2017 | 631 | 0.29 | 0.28 | 14.07 | 14.17 |
+| 2018 | 640 | 0.22 | 0.25 | 13.68 | 13.50 |
+| 2019 | 646 | 0.03 | 0.03 | 14.83 | 14.90 |
+| 2020 | 652 | 0.07 | 0.06 | 15.12 | 15.09 |
+| 2021 | 656 | 0.36 | 0.34 | 12.97 | 13.06 |
+| 2022 | 683 | 0.17 | 0.15 | 14.27 | 14.25 |
+| 2023 | 685 | 0.22 | 0.23 | 13.64 | 13.78 |
+| 2024 | 666 | 0.15 | 0.13 | 11.76 | 11.71 |
+
+v7 has the higher rho in 13 of 22 held-out years.
+
+### Districts by ENSO-response consistency (pooled over event years up to the latest complete year; share of events with the sign of the district mean: >= 75 % consistent, 50-75 % mixed, < 50 % inconsistent)
+
+| season / phase | consistent | mixed | inconsistent |
+|---|---|---|---|
+| jjas elnino | 212 | 433 | 104 |
+| jjas lanina | 120 | 516 | 113 |
+| ond elnino | 184 | 487 | 78 |
+| ond lanina | 62 | 510 | 177 |
+
+Scenario rows with the analog weight halved (this season, El Nino / strong / La Nina rows): 335.
+
+### Gain share of the four new features (final LightGBM, %)
+
+| feature | gain % |
+|---|---|
+| rain_trend_pct_decade | 2.7 |
+| normal_now_mm | 1.8 |
+| normal_shift_pct | 0.2 |
+| elnino_consistency | 0.1 |
+
+Honest reading: the new rain layer does not lower out-of-sample skill, so v7 ships for this season. The El Nino response of a district is only 10 past events, so any per-district number remains uncertain; the pooling mainly makes it stabler, not more accurate. All skill numbers are leave-one-year-out (not a forecast backtest).

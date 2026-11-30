@@ -1,0 +1,33 @@
+{
+ "enso_as_of": "2026-10-08",
+ "p_by_season": {
+  "rabi_2026_27": {
+   "elnino": 1.0,
+   "neutral": 0.0,
+   "lanina": 0.0
+  },
+  "kharif_2027": {
+   "elnino": 0.61,
+   "neutral": 0.33,
+   "lanina": 0.06
+  }
+ },
+ "enso_iri": [
+  "iri_plume_2026-09-21"
+ ],
+ "nino34": 2.1,
+ "gee_as_of": "2026-10-17",
+ "fci_latest": {
+  "date": "2026-09-01",
+  "rice": 390.53,
+  "wheat": 479.92,
+  "total_rice_wheat": 870.45,
+  "unmilled_paddy": 307.51,
+  "coarse_grain": 7.14,
+  "norm_total_nearest": 307.7,
+  "norm_date": "2026-10-01",
+  "pct_of_norm": 282.9,
+  "months_of_offtake": 18.1
+ },
+ "climate_latest_year": 2025
+}

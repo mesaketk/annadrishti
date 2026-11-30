@@ -1,0 +1,14 @@
+{
+ "rain": {
+  "last_file": "2026-11-30",
+  "n_files": 334,
+  "missing": []
+ },
+ "tmax": {
+  "last_file": "2026-11-29",
+  "n_files": 333,
+  "missing": [
+   "2026-11-30"
+  ]
+ }
+}

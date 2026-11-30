@@ -33,6 +33,11 @@ Newly scored: split / enclave districts whose crop structure comes from the pare
 dependency only, capacity as usual; `risk.*.imputed = true`, `imputed_from = urban_consumption_side`). Rabi: districts without a 04b rabi row (negligible-rabi + season-label-gap, rabi area share >= 0.5 %)
 take the border-weighted median of their touching districts' rabi model shocks (`expected_shock_source = neighbours`). Emits `data_quality.imputed` / `imputed_count`, `risk.*.imputed`, `imputed_from`, `imputed_share`.
 
+v7 (regime shift, SCHEMA Addendum L; artifacts/_rain_v7.pkl from rain_v7.py + artifacts/rain_v7_decision.json from 04b): for every season whose v7 gate passed (04b) the rain anomalies (J / O / A, hence exposure,
+hindcast anomaly, season_outlook) are taken against the moving baseline and the El Nino / strong / La Nina responses (a_el, a_strong, a_la, rabi ond_scn) are the pooled empirical-Bayes ones; a season that
+did not pass keeps the v6 (fixed-baseline) inputs. The antecedent-season term uses the latest COMPLETE main season (JJAS 2026 / OND 2025). The ML shocks come from 04b (v7 or v6 files, whichever passed).
+The v6 -> v7 comparison (band moves, top-10, regional sanity) is appended to the report from artifacts/_v6_baseline.
+
 Run: python3 pipeline/04_risk.py      (no network, < 1 min; run 04b (kharif) and 04b --season rabi first when their inputs change)
 """
 from __future__ import annotations
@@ -45,6 +50,7 @@ from scipy.stats import theilslopes
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import districts, ART, save_json, enso_phase_by_monsoon_year
+import rain_v7
 
 T0 = time.time()
 SCEN = ["neutral", "elnino", "elnino_strong"]       # legacy (v3) scenario ids = aliases of <kharif>:* (see KEYS below)
@@ -203,6 +209,17 @@ is_ond = (df.state.isin(OND_STATES) | df.lgd.isin(OND_EXTRA_LGD)).values
 main_season = np.where(is_ond, "OND", "JJAS")
 J = series("jjas_anomaly_json"); O = series("ond_anomaly_json")
 O = np.clip(O, -100, 100)
+# ── v7: moving-baseline anomalies / pooled responses for the seasons whose gate passed (04b -> rain_v7_decision.json) ─────────────────────────
+R7 = rain_v7.load(); DECISION = json.load(open(ART / "rain_v7_decision.json")) if (ART / "rain_v7_decision.json").exists() and not os.environ.get("NO_V7") else {}
+V7K = bool((DECISION.get("kharif") or {}).get("adopted")); V7R = bool((DECISION.get("rabi") or {}).get("adopted"))
+assert list(R7["lgd"]) == list(df.lgd.values), "rain_v7 district order != risk order"
+def _v7mat(season):
+    AN = R7[season]["AN"]; return np.column_stack([AN[:, R7["years"].index(y)] if y in R7["years"] else np.full(N, np.nan) for y in YEARS])
+J0, O0 = J.copy(), O.copy()                                # v6 (fixed-baseline) matrices
+Jv, Ov = _v7mat("jjas"), np.clip(_v7mat("ond"), -100, 100)
+J_k = np.where(np.isfinite(Jv), Jv, J0) if V7K else J0; O_k = np.where(np.isfinite(Ov), Ov, O0) if V7K else O0     # kharif season
+O_r = np.where(np.isfinite(Ov), Ov, O0) if V7R else O0                                                              # rabi season (OND)
+J, O = J_k, O_k
 A = np.where(is_ond[:, None], O, J)                       # anomaly of each district's MAIN rainy season
 phase = enso_phase_by_monsoon_year()
 yidx = {y: k for k, y in enumerate(YEARS)}
@@ -211,6 +228,13 @@ ne_ys = [y for y in YEARS if phase.get(y) == "Neutral"]
 cols = lambda ys: [yidx[y] for y in ys]
 a_el = np.nanmean(A[:, cols(el_ys)], 1); a_neu = np.nanmean(A[:, cols(ne_ys)], 1)
 a_strong = np.nanmean(A[:, cols(STRONG_ANALOGS)], 1)
+a_el_plain = a_el.copy()                                   # plain mean of the El Nino years (v7: vs the moving baseline) - the v6 field `raw_pct`
+def _pooled_main(phase):
+    pj = rain_v7.resp(R7, "jjas", phase, R7["ymax_jjas"] + 1)["pooled"]; po = rain_v7.resp(R7, "ond", phase, R7["ymax_ond"] + 1)["pooled"]
+    return np.where(is_ond, po, pj)
+if V7K:                                                    # pooled (empirical-Bayes, region-shrunk, recency-weighted) responses replace the plain means
+    _p = {ph: _pooled_main(ph) for ph in ("elnino", "strong", "lanina")}
+    a_el = np.where(np.isfinite(_p["elnino"]), _p["elnino"], a_el); a_strong = np.where(np.isfinite(_p["strong"]), _p["strong"], a_strong)
 def share_def(ys):
     sub = A[:, cols(ys)]
     n = np.isfinite(sub).sum(1)
@@ -219,16 +243,23 @@ def share_def(ys):
 P_el = share_def(el_ys); P_neu = share_def(ne_ys); P_strong = share_def(STRONG_ANALOGS)
 # consistency with 02_climate parquet (JJAS districts)
 jj = ~is_ond & np.isfinite(a_el)
-chk_el = float(np.nanmax(np.abs(a_el[jj] - df.elnino_mean_anomaly_pct.values[jj])))
-chk_p = float(np.nanmax(np.abs(P_el[jj] - df.elnino_deficit_prob.values[jj])))
+_a0 = np.nanmean(np.where(is_ond[:, None], O0, J0)[:, cols(el_ys)], 1)
+chk_el = float(np.nanmax(np.abs(_a0[jj] - df.elnino_mean_anomaly_pct.values[jj])))     # v6 consistency check kept on the fixed-baseline matrix
+chk_p = float(np.nanmax(np.abs(P_el[jj] - df.elnino_deficit_prob.values[jj]))) if not V7K else float('nan')     # (v7: P_el is vs the moving baseline, no longer comparable)
 log(f"El Nino years {el_ys}; neutral {ne_ys}; max |a_el - parquet| = {chk_el:.2f} pp, max |P_el - parquet| = {chk_p:.3f}")
 la_ys = [y for y in YEARS if phase.get(y) == "La Niña"]
 a_la = np.nanmean(A[:, cols(la_ys)], 1)
+if V7K:
+    a_la = np.where(np.isfinite(_p["lanina"]), _p["lanina"], a_la)
 P_flood = np.where(np.isfinite(A[:, cols(la_ys)]).sum(1) > 0, (A[:, cols(la_ys)] > FLOOD_THR).sum(1) / np.maximum(np.isfinite(A[:, cols(la_ys)]).sum(1), 1), np.nan)
 # phase probabilities per district: JJAS-main districts use the kharif-season outlook, OND-main districts (NE monsoon = this winter) the rabi-season outlook, as v3 did
 pk = {ph: np.where(is_ond, P_R[ph], P_K[ph]) for ph in ("lanina", "neutral", "elnino")}
 p_s = pk["elnino"]                                          # El Nino probability for the relevant season/horizon
 latest_anom = A[:, yidx[2025]]
+LATEST_YR = np.full(N, 2025)                               # year of the antecedent season shown in the driver label
+if V7K:                                                    # latest COMPLETE main season: JJAS of the newest year (2026), OND of the last complete OND (2025); 2026 is a rainfall year only
+    _lj = R7["jjas"]["AN"][:, R7["years"].index(R7["ymax_jjas"])]
+    latest_anom = np.where(is_ond, latest_anom, np.where(np.isfinite(_lj), _lj, latest_anom)); LATEST_YR = np.where(is_ond, 2025, np.where(np.isfinite(_lj), R7["ymax_jjas"], 2025))
 has_climate = np.isfinite(a_el) & np.isfinite(a_neu)
 has_crops = (df.foodgrain_prod_t.fillna(0) > 0).values
 rural = df.rural_share.astype(float).values
@@ -633,13 +664,16 @@ def share_heat(ys):
 def mean_tf(ys):
     return np.nanmean(TF[:, [yidx[y + 1] for y in ys]], 1)
 def mean_ond(ys):
-    return np.nanmean(O[:, [yidx[y] for y in ys]], 1)
+    return np.nanmean(O_r[:, [yidx[y] for y in ys]], 1)
 _cy = YEARS[:-1]       # crop years with an observed Feb-Mar of Y+1
 _pyrs = {"neutral": [y for y in _cy if phase.get(y) == "Neutral"], "lanina": [y for y in _cy if phase.get(y) == "La Niña"],
          "elnino": [y for y in _cy if phase.get(y) == "El Niño"], "elnino_strong": STRONG_SET}
 tf_scn, ond_scn = {}, {}
 for ph in PH4:
     pd_scn[RP[ph]] = share_heat(_pyrs[ph]); tf_scn[RP[ph]] = mean_tf(_pyrs[ph]); ond_scn[RP[ph]] = mean_ond(_pyrs[ph])
+if V7R:                                                    # v7: rabi rain driver = pooled OND response (phase years < latest complete OND)
+    for _ph, _k in (("elnino", "elnino"), ("elnino_strong", "strong"), ("lanina", "lanina")):
+        _po = rain_v7.resp(R7, "ond", _k, R7["ymax_ond"] + 1)["pooled"]; ond_scn[RP[_ph]] = np.where(np.isfinite(_po), _po, ond_scn[RP[_ph]])
 pd_scn[RP["current"]] = sum(P_R[ph] * pd_scn[RP[ph]] for ph in ("lanina", "neutral", "elnino"))
 tf_scn[RP["current"]] = sum(P_R[ph] * tf_scn[RP[ph]] for ph in ("lanina", "neutral", "elnino"))
 ond_scn[RP["current"]] = sum(P_R[ph] * ond_scn[RP[ph]] for ph in ("lanina", "neutral", "elnino"))
@@ -745,7 +779,7 @@ def lab_def(i, s):
         return f"{pd_scn[s][i] * 100:.0f}% probability-weighted chance of a damaging {main_season[i]} rainfall anomaly (deficit >10% or excess >{FLOOD_THR:.0f}%)"
     return f"{pd_scn[s][i] * 100:.0f}% chance of a >10% {main_season[i]} rainfall deficit"
 def lab_ant(i, s):
-    return f"Last {main_season[i]} season (2025) rainfall was {latest_anom[i]:+.0f}% vs normal"
+    return f"Last {main_season[i]} season ({int(LATEST_YR[i])}) rainfall was {latest_anom[i]:+.0f}% vs {'the moving normal' if V7K else 'normal'}"
 def lab_heat(i, s):
     return f"{pd_scn[s][i] * 100:.0f}% of comparable winters had terminal heat (Feb-Mar max temperature >= {HEAT_THR_C:+.1f} C above normal)"
 def lab_carry(i, s):
@@ -1785,6 +1819,40 @@ for _sid in (KID, RID):
         _o = SO_NATIONAL[_sid][_ph]
         L.append(f"| {_sid} | {_ph} | {_o.get('rain_anom_pct')} | {_o.get('p_deficit_gt10', '')} | {_o.get('tmax_anom_c')} | {_o.get('onset_delay_days', '')} | {_o.get('plain')} |")
 L += ["", "Labels: every user-facing 'MGNREGA' is now 'NREGA' (actions CSV header `nrega_persondays`, report text); JSON keys keep `mgnrega_persondays`.", ""]
+lines += L
+
+# ── v7 report section: regime shift, v6 -> v7 comparison (baseline = artifacts/_v6_baseline/risk_district.json) ─────────────────────────────────────────
+_bp = ART / "_v6_baseline" / "risk_district.json"
+L = ["", "---", "", "## v7 — regime shift", "",
+     f"v7 inputs: kharif {'moving-baseline anomalies + pooled El Nino / La Nina responses (gate passed)' if V7K else 'v6 inputs (gate not passed)'}; rabi {'moving-baseline OND anomalies + pooled responses (gate passed)' if V7R else 'v6 inputs (gate not passed)'}. "
+     "Skill table v6 vs v7, consistency counts and the LightGBM changes are in `04b_ml_report.md` / `04b_ml_report_rabi.md`; method in `docs/RISK_MODEL.md` section 11.", ""]
+if _bp.exists():
+    _B = json.load(open(_bp))
+    def _bv(key, f_):
+        return np.array([np.nan if (((_B.get(str(l)) or {}).get("risk") or {}).get(key) or {}).get(f_) is None else float(_B[str(l)]["risk"][key][f_]) for l in df.lgd.values])
+    def _bb(key):
+        return np.array([(((_B.get(str(l)) or {}).get("risk") or {}).get(key) or {}).get("band") for l in df.lgd.values], dtype=object)
+    names = df.district.values
+    for key in (KP["current"], KP["elnino"], RP["current"]):
+        s0, s1 = _bv(key, "score"), RES[key]["score"]; b0, b1 = _bb(key), RES[key]["band"]
+        L += [f"### {key}", "", "Band counts v6 -> v7: " + ", ".join(f"{b} {int((b0 == b).sum())} -> {int((b1 == b).sum())}" for b in ("high", "medium", "low", "no_data")), "",
+              "Band moves (rows v6, columns v7):", "", "| v6 \\ v7 | low | medium | high |", "|---|---|---|---|"]
+        for x in ("low", "medium", "high"):
+            L.append(f"| {x} | " + " | ".join(str(int(((b0 == x) & (b1 == y)).sum())) for y in ("low", "medium", "high")) + " |")
+        ok = np.isfinite(s0) & np.isfinite(s1)
+        t0 = [names[i] for i in np.argsort(-np.where(np.isfinite(s0), s0, -1))[:10]]; t1 = [names[i] for i in np.argsort(-np.where(np.isfinite(s1), s1, -1))[:10]]
+        L += ["", f"Score change v6 -> v7 over {int(ok.sum())} districts: mean {np.mean(s1[ok] - s0[ok]):+.2f}, mean |change| {np.mean(np.abs(s1[ok] - s0[ok])):.2f}, Spearman rho {pd.Series(s0[ok]).corr(pd.Series(s1[ok]), method='spearman'):.3f}.", "",
+              "Top 10 by score, v6: " + ", ".join(t0), "", "Top 10 by score, v7: " + ", ".join(t1), "", f"In both: {len(set(t0) & set(t1))}; entered: {', '.join(sorted(set(t1) - set(t0))) or '-'}; left: {', '.join(sorted(set(t0) - set(t1))) or '-'}.", ""]
+    REGS = {"Marathwada": [470, 481, 488, 479], "Vidarbha": [500, 468, 467], "Bundelkhand": [153, 161, 398, 434], "Rayalaseema": [502, 511], "KBK Odisha": [358, 345, 363], "South Rajasthan": [88, 99, 117]}
+    s0, s1 = _bv(KREF, "score"), RES[KREF]["score"]
+    L += ["### Regional sanity (kharif El Nino score percentile among scored districts, mean of the listed districts; higher = riskier)", "", "| region | v6 | v7 |", "|---|---|---|"]
+    for rg, ls in REGS.items():
+        ii = [LGI[l] for l in ls if l in LGI]
+        pc = lambda arr: float(np.mean([100 * np.mean(arr[np.isfinite(arr)] < arr[i]) for i in ii if np.isfinite(arr[i])]))
+        L.append(f"| {rg} | {pc(s0):.0f} | {pc(s1):.0f} |")
+    L.append("")
+else:
+    L.append("(baseline snapshot artifacts/_v6_baseline/risk_district.json not found - no comparison)")
 lines += L
 
 (ART / "reports").mkdir(exist_ok=True)
