@@ -444,7 +444,8 @@ def run_chat(messages: list[dict], scenario: str, lgd: int | None = None, role: 
     model_step_sent = False
     for rnd in range(max_rounds + 1):
         if on_event and rnd > 0:
-            on_event({"kind": "model", "label": "Writing the answer"})
+            # the model now reads the tool results; it may call more tools or write the answer
+            on_event({"kind": "model", "label": "Reading the results"})
             model_step_sent = True
         # after max_rounds tool rounds, force a plain-text answer
         try:
