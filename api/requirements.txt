@@ -1,6 +1,6 @@
 fastapi>=0.115,<0.116
 uvicorn[standard]>=0.30
-google-genai>=2.7.0
+google-genai==2.7.0  # pinned: live tool responses fail on 2.31 (Nov 2026); upgrade only with a live smoke test
 google-cloud-storage>=2.19
 pydantic>=2.7
 orjson>=3.10
