@@ -24,5 +24,11 @@ export function leadDate(s: string | null | undefined): string | null {
   const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))
   return Number.isNaN(dt.getTime()) ? null : dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 }
+/** True when the lead string's date is before today: the headline then says "act now". */
+export function leadPassed(s: string | null | undefined, now: Date = new Date()): boolean {
+  const m = s?.match(/(\d{4})-(\d{2})-(\d{2})/)
+  if (!m) return false
+  return new Date(+m[1], +m[2] - 1, +m[3]).getTime() < new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+}
 /** "Odisha, Karnataka and Bihar" */
 export const joinList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)

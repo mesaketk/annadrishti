@@ -33,12 +33,20 @@ export function monthName(ym: string, long = false): string {
   return long ? `${names[+m[2] - 1]} ${m[1]}` : `${names[+m[2] - 1]} ${m[1].slice(2)}`
 }
 /** "by 2026-11-15" -> "by 15 Nov 2026" */
+/** True when y-m-d is before today (viewer's local date). */
+export function isPast(y: number, m: number, d: number, now: Date = new Date()): boolean {
+  return new Date(y, m - 1, d).getTime() < new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+}
+
 export function leadDate(s: string | null | undefined): string | null {
   if (!s) return null
   const m = /(\d{4})-(\d{2})-(\d{2})/.exec(s)
   if (!m) return s
   const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  return `${/^by/i.test(s) ? 'by ' : ''}${+m[3]} ${names[+m[2] - 1]} ${m[1]}`
+  const date = `${+m[3]} ${names[+m[2] - 1]} ${m[1]}`
+  if (!/^by/i.test(s)) return date
+  // A "by <date>" target that has already passed reads as overdue, not as a future deadline.
+  return isPast(+m[1], +m[2], +m[3]) ? `now (was due ${date})` : `by ${date}`
 }
 
 // ---------------------------------------------------------------- traffic light

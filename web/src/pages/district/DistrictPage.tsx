@@ -13,6 +13,7 @@ import ActionList, { DeptChips } from './ActionList'
 import BriefCard from './BriefCard'
 import { DEPT_CHIPS } from './depts'
 import { Tile, buildTiles } from './Tiles'
+import RainShiftCard from './RainShift'
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
@@ -94,6 +95,8 @@ export default function DistrictPage({ lgd }: { lgd?: number }) {
       <section aria-label="Key numbers" className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((t) => <Tile key={t.id} t={t} showLineage={lineage} />)}
       </section>
+
+      <RainShiftCard d={d} showLineage={lineage} />
 
       <section aria-labelledby="dept-h" className="mt-10">
         <h2 id="dept-h" className="font-display text-[32px] font-medium leading-tight">For your department</h2>

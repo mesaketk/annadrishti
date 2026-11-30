@@ -70,7 +70,8 @@ export const MODELS: ModelNode[] = [
       const n = num(lg?.n)
       const shock = num(riskAt(d, scenarioKey)?.expected_yield_shock_pct)
       const parts: string[] = []
-      if (n != null) parts.push(`Trained on about ${Math.round(n / 1000).toLocaleString('en-IN')},000 district-years and tested on years it never saw.`)
+      const v7 = (kpis as any)?.models?.version === 'v7'
+      if (n != null) parts.push(`Trained on about ${Math.round(n / 1000).toLocaleString('en-IN')},000 district-years and tested on years it never saw.${v7 ? ' It accounts for rainfall that has shifted since 2000.' : ''}`)
       if (d && shock != null) parts.push(`${d.district} this ${seasonLabel}: harvest likely ${fmtPct(shock)} ${shock < 0 ? 'lower' : 'higher'}.`)
       return parts.length ? parts.join(' ') : null
     } },
@@ -97,7 +98,7 @@ export const OUTPUTS: { id: OutputId; who: string; name: string; href: '/planner
 // ---- District "behind every number" tiles (Trace.dc.html). Chip kinds: DATA (outlined ink), AI (filled blue), FORMULA (sand).
 export type ChipKind = 'data' | 'ai' | 'formula'
 export interface LineageChip { kind: ChipKind; label: string; source?: SourceId; model?: ModelId }
-export type TileId = 'band' | 'harvest' | 'rain30' | 'next10' | 'stunting' | 'pulses'
+export type TileId = 'band' | 'harvest' | 'rain30' | 'next10' | 'stunting' | 'pulses' | 'rainshift'
 
 export const TILE_LINEAGE: Record<TileId, LineageChip[]> = {
   band: [
@@ -116,6 +117,9 @@ export const TILE_LINEAGE: Record<TileId, LineageChip[]> = {
     { kind: 'ai', label: 'Harvest model', model: 'lgbm' },
     { kind: 'data', label: 'Population (Census)', source: 'census' }, { kind: 'data', label: 'Crop yields', source: 'crops' },
     { kind: 'formula', label: 'Shortfall × pulses share' }],
+  rainshift: [
+    { kind: 'data', label: 'IMD rainfall 1990–2025', source: 'imd' },
+    { kind: 'formula', label: 'Trend (Theil–Sen) + regional pooling' }],
 }
 
 /** Count of public datasets shown in the app and deck (keep in sync with SOURCE_GROUPS). */

@@ -3,6 +3,7 @@ import { useStore } from '../lib/store'
 import { fmtSigned } from '../lib/format'
 import { globalModelsOf } from '../lib/models'
 import { seasonsOf } from '../lib/scenario'
+import { rainShiftOf } from '../lib/scales'
 import { IconButton } from './ui'
 
 const f2 = (v: number | null | undefined) => (v == null ? '–' : v.toFixed(2).replace('-', '−'))
@@ -12,8 +13,61 @@ function H({ children }: { children: React.ReactNode }) {
   return <h3 className="mb-1 mt-6 md-title-small text-primary">{children}</h3>
 }
 
+type Rec = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v)
+const fin = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+/** Addendum L skill_v6_vs_v7: rows of {label, v6:{rho,mae}, v7:{rho,mae}}. Accepts a pooled block and a per-year map; anything unrecognised is skipped. */
+function skillRows(x: unknown): { label: string; v6: { rho: number | null; mae: number | null }; v7: { rho: number | null; mae: number | null } }[] {
+  if (!isRec(x)) return []
+  const m = (o: unknown) => { const r = isRec(o) ? o : {}; return { rho: fin(r.rho ?? r.spearman_rho ?? r.oos_rho), mae: fin(r.mae ?? r.mae_pp ?? r.oos_mae) } }
+  const rows: ReturnType<typeof skillRows> = []
+  const walk = (o: Rec, label: string) => {
+    if (isRec(o.v6) && isRec(o.v7)) { rows.push({ label, v6: m(o.v6), v7: m(o.v7) }); return }
+    for (const [k, v] of Object.entries(o)) if (isRec(v)) walk(v, label ? `${label} ${k}` : k)
+  }
+  walk(x, '')
+  return rows.map((r) => ({ ...r, label: r.label.replace(/^pooled$/i, 'All years pooled').replace(/^per_year\s*/i, '').replace(/_/g, ' ') || 'All years pooled' }))
+}
+
+function RainChanging({ kpis, districts }: { kpis: ReturnType<typeof useStore.getState>['kpis']; districts: ReturnType<typeof useStore.getState>['districts'] }) {
+  const shifts = districts.map(rainShiftOf).filter((r) => r && r.trend != null)
+  const models = (kpis as unknown as { models?: Rec } | null)?.models
+  const rows = skillRows(models?.skill_v6_vs_v7)
+  const version = typeof models?.version === 'string' ? models.version : null
+  if (!shifts.length && !rows.length) return null
+  const sig = shifts.filter((r) => r!.significant)
+  const wet = sig.filter((r) => r!.trend! > 0).length, dry = sig.filter((r) => r!.trend! < 0).length
+  return (
+    <>
+      <H>Rainfall is changing</H>
+      {shifts.length > 0 && (
+        <p className="text-muted" data-testid="methods-rain-shift">
+          Since 2000, monsoon rain has changed significantly in <b className="text-on-surface">{sig.length.toLocaleString('en-IN')}</b> of {shifts.length.toLocaleString('en-IN')} districts
+          ({wet.toLocaleString('en-IN')} wetter, {dry.toLocaleString('en-IN')} drier).
+        </p>
+      )}
+      <p className="mt-1 text-muted">
+        &ldquo;Normal&rdquo; rain is a moving baseline that follows each district&rsquo;s trend (Theil–Sen slope, Mann–Kendall test), not a fixed 2000–24 average.
+        A district&rsquo;s El Niño response is pooled with its region and state, with recent years weighted more, so a few odd years do not decide it.
+      </p>
+      {rows.length > 0 && (
+        <>
+          <table className="mt-2 w-full text-left md-body-medium tabular-nums">
+            <thead className="md-label-medium text-mutedd"><tr><th className="py-1 font-medium">{version ? `Model ${version} vs v6` : 'v6 vs v7'}</th><th className="font-medium">ρ v6</th><th className="font-medium">ρ v7</th><th className="font-medium">MAE v6</th><th className="font-medium">MAE v7</th></tr></thead>
+            <tbody className="[&_td]:border-t [&_td]:border-outline-variant [&_td]:py-1">
+              {rows.map((r) => <tr key={r.label}><td className="capitalize">{r.label}</td><td>{f2(r.v6.rho)}</td><td>{f2(r.v7.rho)}</td><td>{f1(r.v6.mae)}</td><td>{f1(r.v7.mae)}</td></tr>)}
+            </tbody>
+          </table>
+          <p className="mt-1 md-body-small text-mutedd">Out-of-sample: each year is predicted without using that year. ρ is rank correlation (higher is better); MAE is in percentage points (lower is better).</p>
+        </>
+      )}
+    </>
+  )
+}
+
 export default function MethodsModal({ onClose }: { onClose: () => void }) {
   const kpis = useStore((s) => s.kpis)
+  const districts = useStore((s) => s.districts)
   const g = globalModelsOf(kpis)
   const outlook = kpis?.outlook
   const seasons = seasonsOf(kpis)
@@ -111,6 +165,8 @@ export default function MethodsModal({ onClose }: { onClose: () => void }) {
             <p className="mt-1 md-body-small text-mutedd">ρ is leave-year-out Spearman correlation between predicted shock and actual yield deviation (positive = good). TabFM was evaluated but not run (6.6 GB weights, CPU).</p>
           </>
         ) : <p className="text-muted">Ensemble skill table not available in this data release.</p>}
+
+        <RainChanging kpis={kpis} districts={districts} />
 
         <H>Hindcast</H>
         <p className="text-muted">

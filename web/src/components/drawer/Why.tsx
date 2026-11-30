@@ -1,5 +1,5 @@
 import { districtModelsOf } from '../../lib/models'
-import { bandOf, thresholdsOf } from '../../lib/scales'
+import { bandOf, rainShiftOf, thresholdsOf } from '../../lib/scales'
 import { useStore } from '../../lib/store'
 import type { District, Lang, PhaseId, Risk } from '../../types'
 import { driversOf, NB } from './copy'
@@ -81,6 +81,18 @@ export function PastElNinoSentence({ d, lang }: { d: District; lang: Lang }) {
     <p className="flex items-start gap-3 rounded-m3-md bg-surface-container p-4 md-body text-on-surface">
       <span aria-hidden className="flex text-primary"><Icon name="history" /></span>
       <span>{t(lang, 'why.past', { rain: Math.round(Math.abs(rain)), yield: Math.round(Math.abs(harvest)) })}</span>
+    </p>
+  )
+}
+
+/** Addendum L: one sentence when the rise or fall in monsoon rain since 2000 is significant. */
+export function RainShiftSentence({ d, lang }: { d: District; lang: Lang }) {
+  const r = rainShiftOf(d)
+  if (!r || !r.significant || r.trend == null || r.trend === 0) return null
+  return (
+    <p className="flex items-start gap-3 rounded-m3-md bg-surface-container p-4 md-body text-on-surface" data-testid="rain-shift-sentence">
+      <span aria-hidden className="flex text-primary"><Icon name="rainy" /></span>
+      <span>{t(lang, r.trend > 0 ? 'shift.wetter' : 'shift.drier')}</span>
     </p>
   )
 }

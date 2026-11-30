@@ -20,6 +20,7 @@ export const EXTRA: Record<'en' | 'hi' | 'mr' | 'te', Dict> = {
     'fc.yield.below': '{when}: harvest about {n} % below a normal year', 'fc.yield.above': '{when}: harvest about {n} % above a normal year', 'fc.yield.flat': '{when}: harvest close to a normal year',
     'fc.rain.below': '{when}: rain expected about {n} % below normal', 'fc.rain.above': '{when}: rain expected about {n} % above normal', 'fc.rain.flat': '{when}: rain expected close to normal',
     'fc.rain.title.ond': 'Winter-season rain each year',
+    'shift.wetter': 'Rain here has been rising since 2000, so a “normal” year is wetter than it used to be.', 'shift.drier': 'Rain here has been falling since 2000, so a “normal” year is drier than it used to be.',
   },
   hi: {
     'outlook.neutral': 'मौसम लगभग सामान्य रहने की उम्मीद है',
@@ -37,6 +38,8 @@ export const EXTRA: Record<'en' | 'hi' | 'mr' | 'te', Dict> = {
     'fc.yield.below': '{when}: पैदावार सामान्य वर्ष से लगभग {n} % कम', 'fc.yield.above': '{when}: पैदावार सामान्य वर्ष से लगभग {n} % ज़्यादा', 'fc.yield.flat': '{when}: पैदावार सामान्य वर्ष के करीब',
     'fc.rain.below': '{when}: बारिश सामान्य से लगभग {n} % कम रहने की उम्मीद', 'fc.rain.above': '{when}: बारिश सामान्य से लगभग {n} % ज़्यादा रहने की उम्मीद', 'fc.rain.flat': '{when}: बारिश सामान्य के करीब रहने की उम्मीद',
     'fc.rain.title.ond': 'हर साल सर्दी के मौसम की बारिश',
+    // needs native-speaker review
+    'shift.wetter': 'यहाँ 2000 के बाद से बारिश बढ़ रही है, इसलिए “सामान्य” साल अब पहले से ज़्यादा गीला होता है।', 'shift.drier': 'यहाँ 2000 के बाद से बारिश घट रही है, इसलिए “सामान्य” साल अब पहले से ज़्यादा सूखा होता है।',
   },
   mr: {
     'outlook.neutral': 'हंगाम साधारण सामान्य राहण्याची अपेक्षा आहे',
@@ -54,6 +57,8 @@ export const EXTRA: Record<'en' | 'hi' | 'mr' | 'te', Dict> = {
     'fc.yield.below': '{when}: उत्पादन सामान्य वर्षापेक्षा सुमारे {n} % कमी', 'fc.yield.above': '{when}: उत्पादन सामान्य वर्षापेक्षा सुमारे {n} % जास्त', 'fc.yield.flat': '{when}: उत्पादन सामान्य वर्षाच्या जवळपास',
     'fc.rain.below': '{when}: पाऊस सामान्यपेक्षा सुमारे {n} % कमी राहण्याची अपेक्षा', 'fc.rain.above': '{when}: पाऊस सामान्यपेक्षा सुमारे {n} % जास्त राहण्याची अपेक्षा', 'fc.rain.flat': '{when}: पाऊस सामान्यच्या जवळपास राहण्याची अपेक्षा',
     'fc.rain.title.ond': 'दरवर्षी हिवाळ्यातील पाऊस',
+    // needs native-speaker review
+    'shift.wetter': 'येथे २००० पासून पाऊस वाढत आहे, त्यामुळे “सामान्य” वर्ष आता पूर्वीपेक्षा जास्त ओले असते.', 'shift.drier': 'येथे २००० पासून पाऊस कमी होत आहे, त्यामुळे “सामान्य” वर्ष आता पूर्वीपेक्षा जास्त कोरडे असते.',
   },
   te: {
     'outlook.neutral': 'సీజన్ దాదాపు సాధారణంగా ఉండే అవకాశం ఉంది',
@@ -71,6 +76,8 @@ export const EXTRA: Record<'en' | 'hi' | 'mr' | 'te', Dict> = {
     'fc.yield.below': '{when}: దిగుబడి సాధారణ సంవత్సరం కంటే సుమారు {n} % తక్కువ', 'fc.yield.above': '{when}: దిగుబడి సాధారణ సంవత్సరం కంటే సుమారు {n} % ఎక్కువ', 'fc.yield.flat': '{when}: దిగుబడి సాధారణ సంవత్సరానికి దగ్గరగా',
     'fc.rain.below': '{when}: వర్షం సాధారణం కంటే సుమారు {n} % తక్కువ ఉండొచ్చు', 'fc.rain.above': '{when}: వర్షం సాధారణం కంటే సుమారు {n} % ఎక్కువ ఉండొచ్చు', 'fc.rain.flat': '{when}: వర్షం సాధారణానికి దగ్గరగా ఉండొచ్చు',
     'fc.rain.title.ond': 'ప్రతి సంవత్సరం శీతాకాల వర్షం',
+    // needs native-speaker review
+    'shift.wetter': 'ఇక్కడ 2000 నుంచి వర్షం పెరుగుతోంది, కాబట్టి “సాధారణ” సంవత్సరం ఇప్పుడు ఒకప్పటి కంటే తడిగా ఉంటుంది.', 'shift.drier': 'ఇక్కడ 2000 నుంచి వర్షం తగ్గుతోంది, కాబట్టి “సాధారణ” సంవత్సరం ఇప్పుడు ఒకప్పటి కంటే పొడిగా ఉంటుంది.',
   },
 }
 

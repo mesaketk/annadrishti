@@ -1,6 +1,7 @@
 // Six number tiles (Trace.dc.html). Every figure comes from the district file; chips come from lib/lineage.
 import type { ReactNode } from 'react'
 import { MODEL_BY_ID, SOURCE_LABEL, TILE_LINEAGE, type LineageChip, type TileId } from '../../lib/lineage'
+import { elninoUncertain } from '../../lib/scales'
 import { AD } from '../../lib/theme'
 import { NB, leadDate } from '../../components/drawer/copy'
 import type { District } from '../../types'
@@ -8,7 +9,7 @@ import type { District } from '../../types'
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 const nf = (v: number) => Math.round(v).toLocaleString('en-IN')
 
-export interface TileData { id: TileId; big: ReactNode; caption: string; color: string; note?: string; empty: boolean }
+export interface TileData { id: TileId; big: ReactNode; caption: string; color: string; note?: string; empty: boolean; uncertain?: boolean }
 
 interface TileInput { d: District; key: string; seasonName: string; seasonId: string | null; nDistricts: number }
 
@@ -41,7 +42,7 @@ export function buildTiles({ d, key, seasonName, seasonId, nDistricts }: TileInp
     shock != null
       ? { id: 'harvest', empty: false, color: shock < 0 ? riskInk : AD.ink,
           big: Math.abs(shock) < 1 ? <>about the same</> : <>{Math.round(Math.abs(shock))}% {unit(shock < 0 ? 'lower' : 'higher')}</>,
-          caption: `expected ${seasonName} harvest vs a normal year`, note: src ? `estimate: ${src}` : undefined }
+          caption: `expected ${seasonName} harvest vs a normal year`, note: src ? `estimate: ${src}` : undefined, uncertain: elninoUncertain(d) }
       : { id: 'harvest', color: AD.ink, caption: `expected ${seasonName} harvest`, ...na },
     chirps != null
       ? { id: 'rain30', empty: false, color: AD.ink, big: Math.abs(chirps) < 3 ? <>near normal</> : <>{Math.round(Math.abs(chirps))}% {unit(chirps < 0 ? 'less' : 'more')}</>, caption: 'rain than normal in the last 30 days' }
@@ -75,6 +76,8 @@ export function Chip({ kind, children }: { kind: LineageChip['kind']; children: 
   )
 }
 
+const UNCERTAIN_TIP = 'Past El Niño years disagreed here; this estimate leans on the regional pattern.'
+
 export function Tile({ t, showLineage }: { t: TileData; showLineage: boolean }) {
   const chips = TILE_LINEAGE[t.id]
   return (
@@ -82,6 +85,10 @@ export function Tile({ t, showLineage }: { t: TileData; showLineage: boolean }) 
       <div className="font-display text-[clamp(34px,3.6vw,46px)] font-medium leading-none" style={{ color: t.color }}>{t.big}</div>
       <div className="text-[17px] leading-snug text-ad-ink-2">{t.caption}</div>
       {t.note && <div className="text-[13px] text-ad-muted">{t.note}</div>}
+      {t.uncertain && (
+        <span tabIndex={0} title={UNCERTAIN_TIP} aria-label={`Uncertain. ${UNCERTAIN_TIP}`} data-testid="uncertain-tag"
+          className="mt-0.5 inline-flex min-h-[28px] w-fit items-center rounded-md border border-ad-ink px-2.5 text-[13px] font-medium text-ad-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ad-model">uncertain</span>
+      )}
       {/* animated reveal: grid row 0fr -> 1fr; no motion when the user prefers reduced motion */}
       <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${showLineage ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`} aria-hidden={!showLineage}>
         <div className="overflow-hidden">

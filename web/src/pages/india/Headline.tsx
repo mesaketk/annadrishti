@@ -5,7 +5,7 @@ import { kpiBlock } from '../../lib/scenario'
 import { seasonLabel } from '../../lib/plain'
 import { fmtNum } from '../../lib/format'
 import type { IndiaRow } from './useIndiaActions'
-import { crore, joinList, leadDate } from './units'
+import { crore, joinList, leadDate, leadPassed } from './units'
 
 /** Top states by Act-now (high band) district count, from the national action rows. */
 export function topStates(rows: IndiaRow[], n = 4): { state: string; n: number }[] {
@@ -19,12 +19,14 @@ export default function Headline({ rows }: { rows: IndiaRow[] | null }) {
   const { season, phase } = useScenario()
   const k = kpiBlock(kpis, season, phase)
   const high = (k as { counts?: { high?: number } } | null)?.counts?.high ?? (rows ? rows.filter((r) => r.band === 'high').length : null)
-  const lead = useMemo(() => leadDate(rows?.find((r) => r.lead)?.lead), [rows])
+  const leadRaw = rows?.find((r) => r.lead)?.lead
+  const passed = leadPassed(leadRaw)
+  const lead = useMemo(() => leadDate(leadRaw), [leadRaw])
   const states = useMemo(() => (rows ? topStates(rows) : []), [rows])
 
   const h1 = high == null ? 'Loading the national picture…'
     : high === 0 ? 'No district needs to act this season.'
-    : `${fmtNum(high)} ${high === 1 ? 'district needs' : 'districts need'} to act${lead ? ` before ${lead}` : ' this season'}.`
+    : `${fmtNum(high)} ${high === 1 ? 'district needs' : 'districts need'} to act${passed ? ` now — the ${lead} target has passed` : lead ? ` before ${lead}` : ' this season'}.`
   return (
     <div className="max-w-[980px]">
       <p className="mb-3.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-ad-act">{seasonLabel(kpis, season)} · all India</p>

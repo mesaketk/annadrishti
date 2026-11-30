@@ -1,11 +1,11 @@
-import { useMemo, type KeyboardEvent } from 'react'
+import { useMemo, useState, type KeyboardEvent } from 'react'
 import MapView from '../../components/MapView'
 import HistoryBar from '../../components/HistoryBar'
 import { useStore } from '../../lib/store'
 import { useScenario } from '../../lib/useScenario'
 import { navigate } from '../../lib/route'
 import { HISTORY_LAYERS } from '../../lib/history'
-import type { LayerId, NfhsRound } from '../../lib/scales'
+import { rainShiftOf, type LayerId, type NfhsRound } from '../../lib/scales'
 import type { Band } from '../../types'
 import { districtHref } from './ActFirst'
 
@@ -40,7 +40,11 @@ function Tabs<T extends string>({ label, items, value, onChange }: { label: stri
 export default function MapCard({ tab, setTab, highlight, clearHighlight }: { tab: MapTab; setTab: (t: MapTab) => void; highlight: number[] | null; clearHighlight: () => void }) {
   const { historyMode, setHistoryMode, historyLayer, setHistoryLayer, districts } = useStore()
   const { season, phase, key } = useScenario()
-  const cur = TABS.find((t) => t.id === tab) ?? TABS[0]
+  const [shift, setShift] = useState(false)
+  const hasShift = useMemo(() => districts.some((d) => rainShiftOf(d)?.trend != null), [districts])
+  const base = TABS.find((t) => t.id === tab) ?? TABS[0]
+  const showShift = tab === 'rain' && !historyMode && hasShift
+  const cur = showShift && shift ? { ...base, layer: 'rain_shift' as LayerId, label: 'Change in rainfall since 2000' } : base
   const counts = useMemo(() => {
     const c: Partial<Record<Band, number>> = {}
     for (const d of districts) { const b = d.risk[key(d)]?.band; if (b) c[b] = (c[b] ?? 0) + 1 }
@@ -60,6 +64,12 @@ export default function MapCard({ tab, setTab, highlight, clearHighlight }: { ta
           type="button" aria-pressed={historyMode} onClick={() => setHistoryMode(!historyMode)}
           className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 text-[15px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ad-model ${historyMode ? 'border-ad-ink bg-ad-ink text-ad-card' : 'border-ad-ink bg-transparent text-ad-ink hover:bg-ad-band active:bg-ad-rule'}`}
         >{historyMode ? 'Back to this season' : 'History: see past years'}</button>
+        {showShift && (
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[15px] text-ad-ink">
+            <input type="checkbox" checked={shift} onChange={(e) => setShift(e.target.checked)} className="h-5 w-5 accent-ad-model focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ad-model" />
+            Show how rainfall has changed since 2000
+          </label>
+        )}
         {highlight && highlight.length > 0 && !historyMode && (
           <span className="inline-flex min-h-[44px] items-center gap-3 rounded-lg bg-ad-model/10 px-3 text-[14px] text-ad-model" role="status">
             Showing {highlight.length} {highlight.length === 1 ? 'district' : 'districts'} from your question
@@ -73,6 +83,7 @@ export default function MapCard({ tab, setTab, highlight, clearHighlight }: { ta
           onSelect={(lgd) => navigate(districtHref(lgd, season, phase))}
         />
       </div>
+      {showShift && shift && <p className="mt-2 text-[14px] text-ad-muted">Orange is drier, blue is wetter, per decade since 2000. Pale districts show no clear change.</p>}
       {historyMode && <div className="mt-3 overflow-hidden rounded-lg border border-ad-rule"><HistoryBar /></div>}
       <p className="sr-only">The Act first list next to the map is the keyboard route to every highest-risk district.</p>
     </section>

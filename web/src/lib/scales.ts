@@ -6,7 +6,7 @@ import { M3 } from './m3'
 
 export type LayerId =
   | 'risk' | 'yield_shock' | 'self_suff' | 'stunting' | 'anaemia'
-  | 'rain_anom' | 'season_rain' | 'elnino_sens' | 'ndvi' | 'rain10d' | 'price_spike' | 'gw_stress'
+  | 'rain_anom' | 'season_rain' | 'rain_shift' | 'elnino_sens' | 'ndvi' | 'rain10d' | 'price_spike' | 'gw_stress'
 
 export type NfhsRound = 'nfhs5' | 'nfhs6'
 
@@ -30,6 +30,8 @@ const RISK_STOPS = ['#2F6DB5', '#E8A317', '#D55E00', '#8A3B00']
 // Field-report map ramps (no risk colours): rain dry = plum, wet = teal; child nutrition = warm ink ramp.
 const RAIN_DIV = ['#6E4F7A', '#B7A0BF', '#F3EEE4', '#8FC1C0', '#2E7C80']
 const INK_SEQ = ['#E9E4DA', '#BDB4A4', '#8C8273', '#5C554B', '#1D1A16']
+// Rain-shift map: orange = drier, blue = wetter (not risk colours; non-significant districts sit at the pale centre).
+const SHIFT_DIV = ['#B4560E', '#EDB07A', '#F4F1EA', '#9EBBDD', '#234A7A']
 const BLUE_SEQ = ['#EAF2FB', '#B3D0EE', '#6FA3D8', '#2F6DB5', '#163F7A']
 
 const ramp = (cols: string[], lo: number, hi: number): [number, string][] =>
@@ -66,6 +68,29 @@ export const LAYERS: { id: LayerId; name: string; icon: IconName; group: LayerGr
 ]
 export const LAYER_GROUPS: LayerGroup[] = ['Risk', 'Rain and crops', 'People and food', 'Prices and water']
 
+/** Addendum L: `climate.rain_shift`, read defensively. Null when the block is absent. */
+export interface RainShift {
+  trend: number | null; significant: boolean; direction: string | null
+  normalFixed: number | null; normalNow: number | null
+  early: number | null; late: number | null; consistency: 'consistent' | 'mixed' | 'inconsistent' | null
+  plain: string | null
+}
+const fin = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+export function rainShiftOf(d: District | null | undefined): RainShift | null {
+  const rs = (d as any)?.climate?.rain_shift // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!rs || typeof rs !== 'object') return null
+  const el = rs.elnino_response ?? {}
+  const c = (d as any)?.data_quality?.elnino_response_consistency ?? el.consistency // eslint-disable-line @typescript-eslint/no-explicit-any
+  return {
+    trend: fin(rs.jjas_trend_pct_decade), significant: rs.significant === true, direction: typeof rs.direction === 'string' ? rs.direction : null,
+    normalFixed: fin(rs.normal_fixed_mm), normalNow: fin(rs.normal_now_mm), early: fin(el.early_pct), late: fin(el.late_pct),
+    consistency: c === 'consistent' || c === 'mixed' || c === 'inconsistent' ? c : null,
+    plain: typeof rs.plain === 'string' && rs.plain ? rs.plain : null,
+  }
+}
+/** True when past El Niño years disagreed here, so the harvest estimate leans on the regional pattern. */
+export const elninoUncertain = (d: District | null | undefined) => { const c = rainShiftOf(d)?.consistency; return c === 'mixed' || c === 'inconsistent' }
+
 export function latestYear(d: District): string | null {
   const ks = Object.keys(d.climate?.jjas_anomaly_pct ?? {}).filter((k) => d.climate!.jjas_anomaly_pct[k] != null)
   return ks.length ? ks.sort()[ks.length - 1] : null
@@ -98,6 +123,8 @@ export function getScale(layer: LayerId, nfhs: NfhsRound = 'nfhs5', thr: BandThr
       return { kind: 'diverging', stops: ramp(RAIN_DIV, -40, 40), unit: '%', label: 'Rain this season vs normal', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Drier than normal', highLabel: 'Wetter than normal' }
     case 'season_rain':
       return { kind: 'diverging', stops: ramp(RAIN_DIV, -30, 30), unit: '%', label: 'Upcoming season rain vs normal', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Drier', highLabel: 'Wetter' }
+    case 'rain_shift':
+      return { kind: 'diverging', stops: ramp(SHIFT_DIV, -30, 30), unit: '%', label: 'Change in monsoon rain, % per decade since 2000', format: (v) => (v === 0 ? 'no clear change' : (v > 0 ? '+' : '') + v.toFixed(0) + '% per decade'), lowLabel: 'Drier', highLabel: 'Wetter' }
     case 'elnino_sens':
       return { kind: 'diverging', stops: ramp(DIV, -35, 35), unit: '%', label: 'Rain change in past El Niño years', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Much drier', highLabel: 'Wetter' }
     case 'ndvi':
@@ -120,6 +147,7 @@ export function layerValue(d: District, layer: LayerId, scenario: ScenarioKey, n
     case 'anaemia': return d.nutrition?.[nfhs]?.child_anaemia ?? null
     case 'rain_anom': { const y = latestYear(d); return y ? d.climate!.jjas_anomaly_pct[y] : null }
     case 'season_rain': return ctx ? outlookOf(d, ctx.season, ctx.phase)?.rain_anom_pct ?? null : null
+    case 'rain_shift': { const r = rainShiftOf(d); return r?.trend == null ? null : r.significant ? r.trend : 0 }
     case 'elnino_sens': return d.climate?.elnino_mean_anomaly_pct ?? null
     case 'ndvi': return d.climate?.live?.ndvi_anom ?? null
     case 'rain10d': return d.climate?.live?.wn_10d_rain_mm ?? null
