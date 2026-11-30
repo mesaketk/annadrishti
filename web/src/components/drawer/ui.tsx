@@ -89,11 +89,11 @@ export function Button({ variant = 'primary', ...rest }: ButtonProps) {
   return <UiButton variant={variant} {...rest} />
 }
 
-/** Branded Gemini action: filled M3 button with a leading auto_awesome icon and a primary -> tertiary gradient. */
+/** Branded Gemini action: filled M3 button with a leading auto_awesome icon and a blue (AI) fill. */
 export function GeminiButton({ children, className, size = 'md', ...rest }: Omit<ButtonProps, 'variant' | 'iconLeft'>) {
   return (
     <UiButton variant="primary" size={size} iconLeft={<Icon name="auto_awesome" size={size === 'lg' ? 24 : 20} fill />} {...rest}
-      className={cx('bg-gradient-to-r from-primary to-tertiary shadow-sm hover:shadow-md disabled:bg-none', className)}>
+      className={cx('!bg-ad-model !text-white disabled:!bg-on-surface/10 disabled:!text-on-surface/40', className)}>
       {children}
     </UiButton>
   )

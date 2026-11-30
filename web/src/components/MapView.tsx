@@ -3,13 +3,13 @@ import maplibregl, { type StyleSpecification } from 'maplibre-gl'
 import type { Geometry } from 'geojson'
 import { useStore } from '../lib/store'
 import { useScenario } from '../lib/useScenario'
-import { BAND_COLOR, HIT_COLOR, NULL_COLOR, colorFor, getScale, layerValue, thresholdsOf } from '../lib/scales'
+import { BAND_COLOR, HIT_COLOR, NULL_COLOR, colorFor, getScale, layerValue, thresholdsOf, type LayerId, type NfhsRound } from '../lib/scales'
 import { M3 } from '../lib/m3'
 import { geoPromise, statesPromise, type DistrictFC as FC } from '../lib/geo'
 import { hitKind, useHistoryYear, type HistDistrict, type HistoryLayerId } from '../lib/history'
 import { bandWord, districtSentence, isImputed } from '../lib/plain'
 import { nationalOutlook, outlookOf } from '../lib/scenario'
-import type { District } from '../types'
+import type { Band, District } from '../types'
 import { Spinner, TrafficLight } from './ui'
 import Legend from './Legend'
 
@@ -61,7 +61,21 @@ async function pickStyle(): Promise<string | StyleSpecification> {
   return BLANK_STYLE
 }
 
-export default function MapView({ compact = false, onSelect }: { compact?: boolean; onSelect?: (lgd: number) => void }) {
+export interface MapViewProps {
+  compact?: boolean
+  onSelect?: (lgd: number) => void
+  /** Page-local overrides of the store's layer / NFHS round (India page uses three tabs). */
+  layer?: LayerId
+  nfhs?: NfhsRound
+  /** Outline these districts and dim the rest ("Show on map"). */
+  highlight?: number[] | null
+  /** Render the legend as a strip under the map instead of floating over it. */
+  legendInline?: boolean
+  counts?: Partial<Record<Band, number>>
+  className?: string
+}
+
+export default function MapView({ compact = false, onSelect, layer: layerProp, nfhs: nfhsProp, highlight = null, legendInline = false, counts, className = '' }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const geoRef = useRef<FC | null>(null)
@@ -73,8 +87,10 @@ export default function MapView({ compact = false, onSelect }: { compact?: boole
   const onSelectRef = useRef(onSelect)
   onSelectRef.current = onSelect
 
-  const { districts, byLgd, layer: nowLayer, nfhs, stateFilter, selected, flyNonce, kpis, mode, year, historyLayer } = useStore()
+  const { districts, byLgd, layer: storeLayer, nfhs: storeNfhs, stateFilter, selected, flyNonce, kpis, mode, year, historyLayer } = useStore()
   const { season, phase, key: keyOf } = useScenario()
+  const nowLayer = layerProp ?? storeLayer
+  const nfhs = nfhsProp ?? storeNfhs
   const hist = mode === 'history'
   const layer = hist ? historyLayer : nowLayer
   // window of the upcoming-season rain layer ("Jun–Sep"), from the national block or the first district that carries it
@@ -155,8 +171,8 @@ export default function MapView({ compact = false, onSelect }: { compact?: boole
         m.addLayer({
           id: 'd-hl', type: 'line', source: 'districts',
           paint: {
-            'line-color': ['case', ['boolean', ['feature-state', 'selected'], false], M3.onSurface, M3.primary],
-            'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.4, ['boolean', ['feature-state', 'hover'], false], 1.8, 0],
+            'line-color': ['case', ['boolean', ['feature-state', 'selected'], false], M3.onSurface, ['boolean', ['feature-state', 'hl'], false], M3.tertiary, M3.primary],
+            'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.4, ['boolean', ['feature-state', 'hl'], false], 2.6, ['boolean', ['feature-state', 'hover'], false], 1.8, 0],
           },
         })
 
@@ -209,13 +225,14 @@ export default function MapView({ compact = false, onSelect }: { compact?: boole
     const m = mapRef.current
     const geo = geoRef.current
     if (!ready || !m || !geo) return
+    const hlSet = highlight && highlight.length ? new Set(highlight) : null
     const none: number[] = [], dotted: number[] = []
     for (const f of geo.features) {
       const lgd = f.properties.lgd
       const p = paintOf(byLgd.get(lgd), lgd)
       if (p.noData) none.push(lgd)
       if (p.imputed) dotted.push(lgd)
-      m.setFeatureState({ source: 'districts', id: lgd }, { c: p.c, dim: stateFilter !== '' && f.properties.state !== stateFilter })
+      m.setFeatureState({ source: 'districts', id: lgd }, { hl: hlSet != null && hlSet.has(lgd), c: p.c, dim: (stateFilter !== '' && f.properties.state !== stateFilter) || (hlSet != null && !hlSet.has(lgd)) })
     }
     m.setFilter('d-nodata', ['in', ['get', 'lgd'], ['literal', none]])
     m.setFilter('d-imputed', ['in', ['get', 'lgd'], ['literal', dotted]])
@@ -223,7 +240,7 @@ export default function MapView({ compact = false, onSelect }: { compact?: boole
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setPainted(true)))
     return () => cancelAnimationFrame(raf)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, districts, byLgd, layer, season, phase, nfhs, scale, stateFilter, hist, hy])
+  }, [ready, districts, byLgd, layer, season, phase, nfhs, scale, stateFilter, hist, hy, highlight])
 
   // ---- selection highlight
   useEffect(() => {
@@ -277,9 +294,10 @@ export default function MapView({ compact = false, onSelect }: { compact?: boole
   const tipBand = hist ? (hh?.tool_band ?? null) : hd?.risk[hk]?.band
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-surface-container">
+    <div className={`flex h-full w-full flex-col overflow-hidden bg-surface-container ${className}`}>
+    <div className="relative min-h-0 flex-1">
       <div ref={box} className="absolute inset-0" />
-      <Legend scale={scale} layer={layer} compact={compact} window={layer === 'season_rain' ? seasonWindow : undefined} />
+      {!legendInline && <Legend scale={scale} layer={layer} compact={compact} window={layer === 'season_rain' ? seasonWindow : undefined} />}
       {hist && H.error && (
         <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-m3-xs bg-inverse-surface px-4 py-3 md-body-medium text-inverse-on-surface shadow-elev-2" role="status">History not available yet</div>
       )}
@@ -305,6 +323,8 @@ export default function MapView({ compact = false, onSelect }: { compact?: boole
           {tipBand == null && <p className="mt-1 opacity-80">{bandWord(null)}</p>}
         </div>
       )}
+    </div>
+    {legendInline && <Legend inline counts={counts} scale={scale} layer={layer} compact={compact} window={layer === 'season_rain' ? seasonWindow : undefined} />}
     </div>
   )
 }

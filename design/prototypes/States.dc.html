@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Component states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE4}
+a{color:#1D1A16}a:hover{color:#9E3B1E}
+@keyframes ad-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{animation-duration:0s!important}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1240px; box-sizing: border-box; background: #F3EEE4; color: #1D1A16; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; padding: 56px 64px; display: flex; flex-direction: column; gap: 36px">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div>
+      <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9E3B1E">Interaction spec</p>
+      <h1 style="margin: 6px 0 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 48px; line-height: 1.05">Every control, every state</h1>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px; background: #FBF8F2; border: 1px solid #D8CFBF; border-radius: 12px; padding: 14px 18px">
+      <span style="font-size: 14px; color: #5C554B">Try it:</span>
+      <button type="button" onClick="{{ run }}" aria-live="polite" style="font: inherit; font-weight: 600; min-height: 44px; min-width: 260px; padding: 0 18px; border: 0; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: {{ demoBg }}; color: #FBF8F2">
+        <sc-if value="{{ working }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(251,248,242,0.35); border-top-color: #FBF8F2; animation: ad-spin 0.8s linear infinite"></span></sc-if>
+        <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></sc-if>
+        {{ demoLabel }}
+      </button>
+    </div>
+  </div>
+
+  <div role="table" aria-label="States by component" style="display: grid; grid-template-columns: 190px repeat(7, minmax(0, 1fr)); border-top: 2px solid #1D1A16">
+    <div role="row" style="display: contents; font-size: 13px; color: #5C554B">
+      <span role="columnheader" style="padding: 12px 8px 12px 0; border-bottom: 1px solid #D8CFBF"></span>
+      <span role="columnheader" style="padding: 12px 8px; border-bottom: 1px solid #D8CFBF">Default</span>
+      <span role="columnheader" style="padding: 12px 8px; border-bottom: 1px solid #D8CFBF">Hover</span>
+      <span role="columnheader" style="padding: 12px 8px; border-bottom: 1px solid #D8CFBF">Pressed</span>
+      <span role="columnheader" style="padding: 12px 8px; border-bottom: 1px solid #D8CFBF">Keyboard focus</span>
+      <span role="columnheader" style="padding: 12px 8px; border-bottom: 1px solid #D8CFBF">Working</span>
+      <span role="columnheader" style="padding: 12px 8px; border-bottom: 1px solid #D8CFBF">Done</span>
+      <span role="columnheader" style="padding: 12px 8px; border-bottom: 1px solid #D8CFBF">Not available</span>
+    </div>
+
+    <div role="row" style="display: contents">
+      <div role="rowheader" style="padding: 20px 8px 20px 0; border-bottom: 1px solid #D8CFBF"><b style="font-weight: 600">Main action</b><br><span style="font-size: 13px; color: #5C554B">Write brief, Ask, Start</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #1D1A16; color: #FBF8F2; font-weight: 600">Write brief</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #3A332B; color: #FBF8F2; font-weight: 600">Write brief</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #000000; color: #FBF8F2; font-weight: 600; transform: scale(0.97)">Write brief</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #1D1A16; color: #FBF8F2; font-weight: 600; outline: 3px solid #234A7A; outline-offset: 2px">Write brief</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #3A332B; color: #FBF8F2; font-weight: 600"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(251,248,242,0.35); border-top-color: #FBF8F2; animation: ad-spin 0.8s linear infinite"></span>Writing…</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #2F5D3A; color: #FFFFFF; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Ready</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #DDD5C6; color: #6B6357; font-weight: 600">Write brief</span><div style="margin-top: 6px; font-size: 12px; color: #5C554B">Says why, under it</div></div>
+    </div>
+
+    <div role="row" style="display: contents">
+      <div role="rowheader" style="padding: 20px 8px 20px 0; border-bottom: 1px solid #D8CFBF"><b style="font-weight: 600">Second action</b><br><span style="font-size: 13px; color: #5C554B">Download, Print, Share</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #1D1A16; font-weight: 500">Download CSV</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #1D1A16; background: #EAE3D6; font-weight: 500">Download CSV</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #1D1A16; background: #DDD5C6; font-weight: 500; transform: scale(0.97)">Download CSV</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #1D1A16; font-weight: 500; outline: 3px solid #234A7A; outline-offset: 2px">Download CSV</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #1D1A16; font-weight: 500"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid #D8CFBF; border-top-color: #1D1A16; animation: ad-spin 0.8s linear infinite"></span>Preparing…</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #2F5D3A; color: #2F5D3A; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>735 rows saved</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px dashed #A89F90; color: #6B6357; font-weight: 500">Download CSV</span><div style="margin-top: 6px; font-size: 12px; color: #5C554B">Offline: retries itself</div></div>
+    </div>
+
+    <div role="row" style="display: contents">
+      <div role="rowheader" style="padding: 20px 8px 20px 0; border-bottom: 1px solid #D8CFBF"><b style="font-weight: 600">Track toggle</b><br><span style="font-size: 13px; color: #5C554B">On each action row</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; min-width: 112px; justify-content: center; border-radius: 8px; border: 1px solid #1D1A16; font-weight: 600">Track</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; min-width: 112px; justify-content: center; border-radius: 8px; border: 1px solid #1D1A16; background: #EAE3D6; font-weight: 600">Track</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; min-width: 112px; justify-content: center; border-radius: 8px; border: 1px solid #1D1A16; background: #1D1A16; color: #FBF8F2; font-weight: 600; transform: scale(0.97)">Track</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; min-width: 112px; justify-content: center; border-radius: 8px; border: 1px solid #1D1A16; font-weight: 600; outline: 3px solid #234A7A; outline-offset: 2px">Track</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 112px; justify-content: center; border-radius: 8px; background: #1D1A16; color: #FBF8F2; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Tracking</span><div style="margin-top: 6px; font-size: 12px; color: #5C554B">Instant; saves behind</div></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; min-width: 112px; justify-content: center; border-radius: 8px; background: #2F5D3A; color: #FFFFFF; font-weight: 600">Done 14 Nov</span><div style="margin-top: 6px; font-size: 12px; color: #5C554B">Marked in tracker</div></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 44px; min-width: 112px; justify-content: center; border-radius: 8px; border: 1px dashed #A89F90; color: #6B6357; font-weight: 600">Track</span><div style="margin-top: 6px; font-size: 12px; color: #5C554B">History view: read only</div></div>
+    </div>
+
+    <div role="row" style="display: contents">
+      <div role="rowheader" style="padding: 20px 8px 20px 0; border-bottom: 1px solid #D8CFBF"><b style="font-weight: 600">Filter &amp; tab</b><br><span style="font-size: 13px; color: #5C554B">Department, season, map</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #A89F90; font-weight: 500">Health</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #1D1A16; background: #EAE3D6; font-weight: 500">Health</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #1D1A16; color: #FBF8F2; font-weight: 500; transform: scale(0.97)">Health</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #A89F90; font-weight: 500; outline: 3px solid #234A7A; outline-offset: 2px">Health</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #1D1A16; color: #FBF8F2; font-weight: 500">Health <span style="font-size: 13px; opacity: 0.8">1</span></span><div style="margin-top: 6px; font-size: 12px; color: #5C554B">List filters at once</div></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #1D1A16; color: #FBF8F2; font-weight: 500">Health</span><div style="margin-top: 6px; font-size: 12px; color: #5C554B">Kept in the URL</div></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px dashed #A89F90; color: #6B6357; font-weight: 500">Fodder</span><div style="margin-top: 6px; font-size: 12px; color: #5C554B">No action here: hidden</div></div>
+    </div>
+
+    <div role="row" style="display: contents">
+      <div role="rowheader" style="padding: 20px 8px 20px 0; border-bottom: 1px solid #D8CFBF"><b style="font-weight: 600">Text box</b><br><span style="font-size: 13px; color: #5C554B">Ask, district search</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #A89F90; background: #FBF8F2; color: #6B6357">Ask…</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #1D1A16; background: #FBF8F2; color: #6B6357">Ask…</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 2px solid #1D1A16; background: #FFFFFF">Kendu|</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 2px solid #1D1A16; background: #FFFFFF; outline: 3px solid #234A7A; outline-offset: 2px">Kendu|</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #A89F90; background: #EAE3D6; color: #3B352E">Locked while sending</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #A89F90; background: #FBF8F2; color: #6B6357">Ask a follow-up…</span></div>
+      <div style="padding: 20px 8px; border-bottom: 1px solid #D8CFBF"><span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 2px solid #9E3B1E; background: #FBF8F2">Kendujhar grain?</span><div style="margin-top: 6px; font-size: 12px; color: #9E3B1E">Not sent. Text kept.</div></div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px">
+    <section>
+      <h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 26px">Feedback rules</h2>
+      <ol style="margin: 12px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px">
+        <li>Every press changes something on screen within 0.1 s.</li>
+        <li>Over 1 s: say what it is doing, in words. “Reading 735 districts…”, not a bare spinner.</li>
+        <li>Over 10 s: offer Stop, and keep what has arrived.</li>
+        <li>Errors say what happened and the next step. Never clear what the person typed.</li>
+      </ol>
+    </section>
+    <section>
+      <h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 26px">Motion</h2>
+      <ol style="margin: 12px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px">
+        <li>Hover colour: 120 ms. Press: shrink to 97%, 80 ms.</li>
+        <li>Side panels and sheets slide in 240 ms, ease-out. No bounce.</li>
+        <li>Map recolour on a scenario switch: 400 ms crossfade, so the change is seen.</li>
+        <li>Reduced-motion setting: all of it becomes an instant swap.</li>
+      </ol>
+    </section>
+    <section>
+      <h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 26px">Messages</h2>
+      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px">
+        <div role="status" style="display: flex; align-items: center; gap: 12px; background: #1D1A16; color: #FBF8F2; border-radius: 10px; padding: 12px 16px"><span style="flex: 1">Tracking: 3,356 t pulses to ration shops</span><a href="#undo" style="color: #F2C98A; font-weight: 600">Undo</a></div>
+        <div role="alert" style="display: flex; align-items: center; gap: 12px; background: #FBF8F2; border: 1px solid #9E3B1E; border-radius: 10px; padding: 12px 16px"><span style="flex: 1">Couldn’t reach Gemini. Your question is kept.</span><a href="#retry" style="color: #9E3B1E; font-weight: 600">Try again</a></div>
+        <div role="status" style="display: flex; align-items: center; gap: 12px; background: #EAE3D6; border-radius: 10px; padding: 12px 16px"><span style="flex: 1">Offline. Showing data saved on 18 Oct.</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { s: 'idle' }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    var self = this;
+    var s = this.state.s;
+    var label = s === 'idle' ? 'Write my department’s brief' : s === 'working' ? 'Reading Kalaburagi’s data…' : 'Brief ready · press to reset';
+    return {
+      working: s === 'working', done: s === 'done', demoLabel: label,
+      demoBg: s === 'done' ? '#2F5D3A' : s === 'working' ? '#3A332B' : '#1D1A16',
+      run: function () {
+        if (self.state.s === 'working') return;
+        if (self.state.s === 'done') { self.setState({ s: 'idle' }); return; }
+        self.setState({ s: 'working' });
+        clearTimeout(self.t);
+        self.t = setTimeout(function () { self.setState({ s: 'done' }); }, 1800);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

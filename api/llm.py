@@ -404,10 +404,27 @@ def generate_advisory(d: dict, audience: str, language: str, scenario: str, prof
     return text, fields, model
 
 
+class ChatCancelled(Exception):
+    """Raised by an `on_event` callback to stop the chat loop (client disconnected / pressed Stop)."""
+
+
+def _traced_tool(on_event, name: str, args: dict) -> dict:
+    """tools.run_tool + optional step events. Events carry the raw result under "result" (the stream layer strips it)."""
+    if on_event:
+        on_event({"kind": "tool_call", "tool": name, "args": args})
+    result = tools.run_tool(name, args)
+    if on_event:
+        on_event({"kind": "tool_result", "tool": name, "args": args, "result": result})
+    return result
+
+
 def run_chat(messages: list[dict], scenario: str, lgd: int | None = None, role: str | None = None,
-             language: str | None = None, _forced_model: str | None = None) -> tuple[str, list[int]]:
+             language: str | None = None, _forced_model: str | None = None,
+             on_event=None) -> tuple[str, list[int]]:
+    """Gemini function-calling chat loop. `on_event(dict)` (optional) is called for each tool call/result and the
+    model step; it may raise ChatCancelled to stop the loop. Default None keeps the old behaviour."""
     if config.mock_llm():
-        return mock_chat(messages, scenario, lgd, role, language)
+        return mock_chat(messages, scenario, lgd, role, language, on_event=on_event)
     from google.genai import types
 
     client = get_client()
@@ -424,7 +441,11 @@ def run_chat(messages: list[dict], scenario: str, lgd: int | None = None, role: 
     max_rounds = 4
     resp = None
     model = _forced_model or preferred_model(model)
+    model_step_sent = False
     for rnd in range(max_rounds + 1):
+        if on_event and rnd > 0:
+            on_event({"kind": "model", "label": "Writing the answer"})
+            model_step_sent = True
         # after max_rounds tool rounds, force a plain-text answer
         try:
             resp, model = generate_with_fallback(client, model, allow_fallback=(rnd == 0), contents=contents,
@@ -434,7 +455,8 @@ def run_chat(messages: list[dict], scenario: str, lgd: int | None = None, role: 
             if rnd > 0 and fb and model != fb:
                 # restart the conversation on the fallback model (thought signatures are model-specific)
                 _cooldown_until[model] = __import__("time").monotonic() + float(config.env("GEMINI_COOLDOWN_S", "600"))
-                return run_chat(messages, scenario, lgd=lgd, role=role, language=language, _forced_model=fb)
+                return run_chat(messages, scenario, lgd=lgd, role=role, language=language, _forced_model=fb,
+                                on_event=on_event)
             raise
         calls = resp.function_calls if rnd < max_rounds else None
         if not calls:
@@ -452,10 +474,12 @@ def run_chat(messages: list[dict], scenario: str, lgd: int | None = None, role: 
                     args.setdefault("lgd", lgd)
                 if language:
                     args.setdefault("language", language)
-            result = tools.run_tool(c.name, args)
+            result = _traced_tool(on_event, c.name, args)
             tools.collect_lgds(result, lgds)
             parts.append(types.Part.from_function_response(name=c.name, response={"result": result}))
         contents.append(types.Content(role="user", parts=parts))
+    if on_event and not model_step_sent:
+        on_event({"kind": "model", "label": "Writing the answer"})
     reply = ((resp.text if resp else None) or "").strip() or \
         "I could not produce an answer for that question. Please try rephrasing."
     return reply, lgds[:15]
@@ -597,7 +621,7 @@ def is_farmer_question(text: str) -> bool:
 
 
 def mock_chat(messages: list[dict], scenario: str, lgd: int | None = None, role: str | None = None,
-              language: str | None = None) -> tuple[str, list[int]]:
+              language: str | None = None, on_event=None) -> tuple[str, list[int]]:
     q = (messages[-1]["content"] if messages else "").lower()
     districts, _ = data.get_districts()
     lgds: list[int] = []
@@ -609,17 +633,21 @@ def mock_chat(messages: list[dict], scenario: str, lgd: int | None = None, role:
         target = named["lgd"] if named else lgd
         if target is None:
             return CLARIFY_DISTRICT, []
-        res = tools.run_tool("farmer_advice", {"lgd": target, "season_scenario": scenario,
-                                               "language": language or "en"})
+        res = _traced_tool(on_event, "farmer_advice", {"lgd": target, "season_scenario": scenario,
+                                                       "language": language or "en"})
         tools.collect_lgds(res, lgds)
+        if on_event:
+            on_event({"kind": "model", "label": "Writing the answer"})
         if res.get("advisory_markdown"):
             return "*[MOCK_LLM]* " + res["advisory_markdown"].split("\n\n", 1)[-1], lgds
         return f"*[MOCK_LLM]* Farmer advice is not available right now ({res.get('error')}).", lgds
     # a specific district mentioned?
     if named:
         d = named
-        cmp = tools.compare_scenarios(d["lgd"])
+        cmp = _traced_tool(on_event, "compare_scenarios", {"lgd": d["lgd"]})
         tools.collect_lgds(cmp, lgds)
+        if on_event:
+            on_event({"kind": "model", "label": "Writing the answer"})
         sc = cmp.get("scenarios", {})
         lines = [f"- {s}: score {v.get('score')} ({v.get('band')}), yield shock {v.get('expected_yield_shock_pct')}%"
                  for s, v in sc.items()]
@@ -631,8 +659,11 @@ def mock_chat(messages: list[dict], scenario: str, lgd: int | None = None, role:
     state = next((s for s in {d.get("state") for d in districts if d.get("state")} if s.lower() in q), None)
     metric = next((m for w, m in _METRIC_WORDS if w in q), "risk_score")
     asc = any(w in q for w in ("lowest", "least", "best"))
-    res = tools.rank_districts(metric, scenario, state, 5, asc)
+    res = _traced_tool(on_event, "rank_districts", {"metric": metric, "scenario": scenario, "state": state,
+                                                    "top_n": 5, "ascending": asc})
     tools.collect_lgds(res, lgds)
+    if on_event:
+        on_event({"kind": "model", "label": "Writing the answer"})
     rows = "\n".join(f"{i+1}. **{r['district']}, {r['state']}**: {r['value']}"
                      for i, r in enumerate(res.get("results", [])))
     where = f" in {state}" if state else ""

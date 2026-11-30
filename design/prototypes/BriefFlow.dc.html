@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Department brief, tracking, share</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE4}
+a{color:#1D1A16}a:hover{color:#9E3B1E}
+@keyframes ad-blink{50%{opacity:0}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1160px; box-sizing: border-box; background: #F3EEE4; color: #1D1A16; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex">
+
+  <div style="flex: 1; min-width: 0; padding: 56px 48px 56px 64px; display: flex; flex-direction: column; gap: 36px">
+    <div>
+      <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9E3B1E">District brief · Kalaburagi</p>
+      <h1 style="margin: 6px 0 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 44px; line-height: 1.05">Track, write, share</h1>
+    </div>
+
+    <section aria-labelledby="a">
+      <h2 id="a" style="margin: 0 0 12px; font-size: 17px; font-weight: 600">A · Track an action</h2>
+      <div style="background: #FBF8F2; border: 1px solid #D8CFBF; border-radius: 12px; padding: 4px 18px 18px">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #D8CFBF">
+          <div><div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5C554B">Food &amp; Civil Supplies</div><div style="margin-top: 2px; font-size: 17px"><b style="font-weight: 600">3,356 t</b> of pulses moved to ration shops</div></div>
+          <span style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 112px; justify-content: center; border-radius: 8px; background: #1D1A16; color: #FBF8F2; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Tracking</span>
+        </div>
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 16px">
+          <div role="status" style="display: flex; align-items: center; gap: 14px; background: #1D1A16; color: #FBF8F2; border-radius: 10px; padding: 12px 16px; max-width: 440px"><span style="flex: 1">Added to your tracker. Due 15 Nov.</span><a href="#undo" style="color: #F2C98A; font-weight: 600">Undo</a></div>
+          <span style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid #A89F90; border-radius: 8px; font-size: 14px">Tracker <span style="display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; background: #9E3B1E; color: #FFFFFF; font-size: 12px; font-weight: 600">2</span></span>
+        </div>
+      </div>
+      <p style="margin: 10px 0 0; color: #3B352E">The button flips at once. A toast confirms for 5 s with Undo; the tracker count in the top bar ticks up. Tracked actions remind by SMS or email 3 days before the due date.</p>
+    </section>
+
+    <section aria-labelledby="b">
+      <h2 id="b" style="margin: 0 0 12px; font-size: 17px; font-weight: 600">B · “Write my department’s brief” while it writes</h2>
+      <div style="background: #FBF8F2; border: 1px solid #D8CFBF; border-radius: 12px; padding: 18px">
+        <div style="font-size: 13px; color: #5C554B">For: <b style="font-weight: 600; color: #1D1A16">Food &amp; Civil Supplies</b> · taken from the filter you had on · <a href="#change">change</a></div>
+        <p style="margin: 12px 0 0; font-family: Newsreader, Georgia, serif; font-size: 19px; line-height: 1.4">Kalaburagi is the highest-risk district in India this Rabi. Food stocks are not the main gap: the district grows more grain than it eats. The pressure is on pulses and on<span aria-hidden="true" style="display: inline-block; width: 2px; height: 20px; margin-left: 2px; vertical-align: -3px; background: #1D1A16; animation: ad-blink 1s step-end infinite"></span></p>
+        <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: #5C554B"><span>Writing · about 10 s</span><span style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid #A89F90; border-radius: 8px; color: #1D1A16">Stop</span></div>
+      </div>
+      <p style="margin: 10px 0 0; color: #3B352E">The panel slides in from the right (240 ms) and text appears as it is written, so nobody stares at a spinner. Numbers in it are filled from the data, not from the model.</p>
+    </section>
+
+    <section aria-labelledby="c">
+      <h2 id="c" style="margin: 0 0 12px; font-size: 17px; font-weight: 600">C · “Print or share” menu</h2>
+      <div style="display: flex; gap: 24px; align-items: flex-start">
+        <div role="menu" aria-label="Print or share" style="width: 320px; background: #FBF8F2; border: 1px solid #D8CFBF; border-radius: 12px; padding: 6px; box-shadow: 0 10px 30px rgba(29,26,22,0.12)">
+          <span role="menuitem" style="display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 4px 12px; border-radius: 8px; background: #EAE3D6"><b style="font-weight: 600">Print</b><span style="font-size: 13px; color: #5C554B">One A4 page, black and white safe</span></span>
+          <span role="menuitem" style="display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 4px 12px"><b style="font-weight: 600">Download PDF</b><span style="font-size: 13px; color: #5C554B">For email and files</span></span>
+          <span role="menuitem" style="display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 4px 12px"><b style="font-weight: 600">Send on WhatsApp</b><span style="font-size: 13px; color: #5C554B">Summary text and a link</span></span>
+          <span role="menuitem" style="display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 4px 12px"><b style="font-weight: 600">Copy link</b><span style="font-size: 13px; color: #5C554B">Opens this district, season and filter</span></span>
+        </div>
+        <p style="margin: 0; flex: 1; color: #3B352E">Copy link turns into “Link copied” for 2 s. Print uses a print stylesheet: no map, no buttons, the date and data source in the footer.</p>
+      </div>
+    </section>
+  </div>
+
+  <aside aria-label="Department brief" style="width: 560px; flex-shrink: 0; background: #FBF8F2; border-left: 1px solid #D8CFBF; box-shadow: -16px 0 40px rgba(29,26,22,0.08); display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 18px 24px; border-bottom: 1px solid #D8CFBF">
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 13px; color: #5C554B">Brief · ready</div>
+        <div style="font-weight: 600">Food &amp; Civil Supplies, Kalaburagi</div>
+      </div>
+      <button type="button" aria-label="Close brief" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    <article style="flex: 1; overflow: auto; padding: 24px 28px">
+      <p style="margin: 0; font-size: 13px; color: #5C554B">Rabi 2026–27 · El Niño outlook · data of 18 Oct 2026</p>
+      <h2 style="margin: 10px 0 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 30px; line-height: 1.15">Pulses, not grain, are the gap this Rabi</h2>
+      <p style="margin: 14px 0 0; font-size: 17px; line-height: 1.55">Kalaburagi is the highest-risk district in India this season. The Rabi foodgrain harvest is likely to be 16% lower, but the district still grows more grain than its people need. The pressure is on pulses and on prices.</p>
+      <h3 style="margin: 24px 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5C554B">Your actions</h3>
+      <ol style="margin: 0; padding: 0; list-style: none; border-top: 1px solid #D8CFBF">
+        <li style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid #D8CFBF"><span style="font-family: Newsreader, Georgia, serif; font-size: 22px; color: #9E3B1E; line-height: 1.1">1</span><span><b style="font-weight: 600">Move 3,356 t of pulses</b> to ration shops by 15 November.</span></li>
+        <li style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid #D8CFBF"><span style="font-family: Newsreader, Georgia, serif; font-size: 22px; color: #9E3B1E; line-height: 1.1">2</span><span><b style="font-weight: 600">Watch tur prices.</b> In El Niño years the farm-gate price here rose about 9%.</span></li>
+        <li style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid #D8CFBF"><span style="font-family: Newsreader, Georgia, serif; font-size: 22px; color: #9E3B1E; line-height: 1.1">3</span><span><b style="font-weight: 600">No extra grain needed.</b> Keep normal ration supply running.</span></li>
+      </ol>
+      <h3 style="margin: 24px 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5C554B">Work with</h3>
+      <p style="margin: 0; font-size: 16px">Women &amp; Child Development, feeding 95,489 children at anganwadis, and Agriculture, holding seed for 17,322 ha.</p>
+      <p style="margin: 24px 0 0; padding: 12px 14px; background: #EAE3D6; border-radius: 8px; font-size: 13px; color: #3B352E">Written by Gemini from AnnaDrishti’s numbers. Read it before you send it.</p>
+    </article>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 24px; border-top: 1px solid #D8CFBF">
+      <span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #1D1A16; color: #FBF8F2; font-weight: 600">Print or share</span>
+      <span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #1D1A16; font-weight: 500">Copy text</span>
+      <span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #A89F90; font-weight: 500">Write again</span>
+      <span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin-left: auto; color: #5C554B; font-size: 14px">Hindi · Kannada</span>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

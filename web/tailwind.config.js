@@ -24,6 +24,9 @@ export default {
     extend: {
       colors: {
         ...Object.fromEntries(ROLES.map((r) => [r, c(r)])),
+        // Field report named tokens (design/theme): bg-ad-paper, text-ad-ink, border-ad-rule, bg-ad-model ...
+        ad: Object.fromEntries(['paper','card','band','rule','edge','ink','ink-2','muted','act','watch','watch-ink','low','nodata','model','done','highlight']
+          .map((n) => [n, `rgb(var(--ad-rgb-${n}) / <alpha-value>)`])),
         // ---- aliases (UX brief names) -> M3 roles
         bg: c('surface'),
         ink: c('on-surface'),
@@ -37,10 +40,9 @@ export default {
         accent: { DEFAULT: c('primary'), soft: c('primary-container'), ink: c('on-primary-container') },
       },
       fontFamily: {
-        sans: [
-          'Roboto Flex', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Bengali',
-          'Noto Sans Kannada', 'Noto Sans Gujarati', 'Noto Sans Oriya', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif',
-        ],
+        sans: ['Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Bengali',
+          'Noto Sans Kannada', 'Noto Sans Gujarati', 'Noto Sans Oriya', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        display: ['Newsreader', 'Georgia', 'serif'],
       },
       // M3 shape scale: extra-small 4, small 8, medium 12, large 16, extra-large 28
       borderRadius: { 'm3-xs': '4px', 'm3-sm': '8px', 'm3-md': '12px', 'm3-lg': '16px', 'm3-xl': '28px' },

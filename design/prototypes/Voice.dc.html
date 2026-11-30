@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>AnnaDrishti · बोलकर पूछिए</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Inter:wght@400;500;600&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE4}
+a{color:#1D1A16}
+@keyframes ad-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes ad-ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+@keyframes ad-dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3EEE4; color: #1D1A16; font-family: 'Noto Sans Devanagari', Inter, system-ui, sans-serif; font-size: 18px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #D8CFBF">
+    <div style="flex: 1; min-width: 0">
+      <div style="font-size: 24px; font-weight: 600; line-height: 1.2">गिरिडीह</div>
+      <div style="font-size: 14px; color: #5C554B">रबी 2026–27 · <span style="color: #9E3B1E; font-weight: 600">जोखिम ज़्यादा</span></div>
+    </div>
+    <span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #A89F90; border-radius: 999px; font-size: 16px">हिन्दी</span>
+  </header>
+
+  <main style="flex: 1; min-height: 0; padding: 24px 20px 12px; display: flex; flex-direction: column; gap: 16px">
+
+    <sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div>
+          <h1 style="margin: 0; font-size: 34px; font-weight: 600; line-height: 1.2">बोलकर पूछिए</h1>
+          <sc-if value="{{ gloss }}" hint-placeholder-val="{{ true }}"><div lang="en" style="font-family: Inter, sans-serif; font-size: 13px; color: #6B6357">Ask by speaking</div></sc-if>
+        </div>
+        <p style="margin: 0; color: #3B352E">नीचे का बटन दबाकर रखिए और बोलिए। या इनमें से कोई सवाल छूकर सुनिए:</p>
+        <sc-for list="{{ examples }}" as="e" hint-placeholder-count="3">
+          <button type="button" onClick="{{ e.go }}" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px; border: 1px solid #D8CFBF; border-radius: 12px; background: #FBF8F2; color: #1D1A16; font: inherit; text-align: left; cursor: pointer">
+            <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: #E8DDC7; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></span>
+            <span><span style="display: block; font-size: 19px; font-weight: 500">{{ e.hi }}</span><sc-if value="{{ gloss }}" hint-placeholder-val="{{ true }}"><span lang="en" style="display: block; font-family: Inter, sans-serif; font-size: 13px; color: #6B6357">{{ e.en }}</span></sc-if></span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isListening }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 20px; flex: 1">
+        <div style="font-size: 16px; font-weight: 600; color: #9E3B1E">सुन रहे हैं…<sc-if value="{{ gloss }}" hint-placeholder-val="{{ true }}"><span lang="en" style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 400; color: #6B6357"> Listening</span></sc-if></div>
+        <p style="margin: 0; font-size: 32px; font-weight: 500; line-height: 1.3">इस बार चना बोऊँ या<span style="color: #A89F90">…</span></p>
+        <div aria-hidden="true" style="margin-top: auto; height: 72px; display: flex; align-items: center; justify-content: center; gap: 6px">
+          <sc-for list="{{ wave }}" as="w" hint-placeholder-count="14">
+            <span style="width: 6px; height: 64px; border-radius: 3px; background: #9E3B1E; transform-origin: center; animation: ad-wave 0.9s ease-in-out infinite; animation-delay: {{ w.d }}s"></span>
+          </sc-for>
+        </div>
+        <p style="margin: 0; text-align: center; font-size: 15px; color: #5C554B">बोलकर बटन छोड़ दीजिए</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px; flex: 1">
+        <div style="font-size: 15px; color: #5C554B">आपने पूछा</div>
+        <p style="margin: 0; font-size: 30px; font-weight: 500; line-height: 1.3">गिरिडीह में <b style="font-weight: 700">चना</b> बोने की बात है, सही?</p>
+        <sc-if value="{{ gloss }}" hint-placeholder-val="{{ true }}"><div lang="en" style="font-family: Inter, sans-serif; font-size: 13px; color: #6B6357; margin-top: -10px">Sowing gram in Giridih, right? (spoken aloud too)</div></sc-if>
+        <div style="margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+          <button type="button" onClick="{{ yes }}" style="min-height: 72px; border: 0; border-radius: 14px; background: #2F5D3A; color: #FFFFFF; font: inherit; font-size: 24px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>हाँ</button>
+          <button type="button" onClick="{{ again }}" style="min-height: 72px; border: 2px solid #1D1A16; border-radius: 14px; background: transparent; color: #1D1A16; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer">नहीं, फिर से</button>
+        </div>
+        <p style="margin: 0; text-align: center; font-size: 15px; color: #5C554B">“हाँ” बोल भी सकते हैं</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isThinking }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px; flex: 1; justify-content: center; align-items: center; text-align: center">
+        <div aria-hidden="true" style="display: flex; gap: 10px">
+          <span style="width: 14px; height: 14px; border-radius: 50%; background: #1D1A16; animation: ad-dot 1.2s infinite"></span>
+          <span style="width: 14px; height: 14px; border-radius: 50%; background: #1D1A16; animation: ad-dot 1.2s 0.2s infinite"></span>
+          <span style="width: 14px; height: 14px; border-radius: 50%; background: #1D1A16; animation: ad-dot 1.2s 0.4s infinite"></span>
+        </div>
+        <p style="margin: 0; font-size: 26px; font-weight: 500">ठीक है, देख रहे हैं…</p>
+        <sc-if value="{{ gloss }}" hint-placeholder-val="{{ true }}"><div lang="en" style="font-family: Inter, sans-serif; font-size: 13px; color: #6B6357">“OK, let me check” is spoken at once, so there is no silence</div></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSpeaking }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px; flex: 1">
+        <div style="background: #FBF8F2; border: 1px solid #D8CFBF; border-radius: 14px; padding: 16px; display: flex; align-items: center; gap: 16px">
+          <span aria-hidden="true" style="width: 72px; height: 72px; flex-shrink: 0; border-radius: 14px; background: #E8DDC7; display: grid; place-items: center"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#1D1A16" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 44V20"></path><path d="M24 22c0-6 4-10 10-10 0 6-4 10-10 10z"></path><path d="M24 28c0-6-4-10-10-10 0 6 4 10 10 10z"></path><path d="M24 34c0-5 4-8 9-8 0 5-4 8-9 8z"></path><circle cx="38" cy="38" r="6"></circle><path d="M38 35v3l2 1.5"></path></svg></span>
+          <div><div style="font-size: 24px; font-weight: 700; line-height: 1.2">चना: जल्दी बोइए</div><div style="font-size: 15px; color: #3B352E">फूल पर एक सिंचाई बचाइए</div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 20px; line-height: 1.45">
+          <p style="margin: 0; color: #A89F90">बो सकते हैं, पर जल्दी बोइए।</p>
+          <p style="margin: 0; font-weight: 600; background: #F2E3C6; border-radius: 6px; padding: 2px 6px; margin-left: -6px">ऐसी दस में से चार सर्दियों में फरवरी-मार्च में गर्मी जल्दी आई थी।</p>
+          <p style="margin: 0; color: #3B352E">फूल आने पर एक सिंचाई के लिए पानी बचाकर रखिए।</p>
+        </div>
+        <sc-if value="{{ gloss }}" hint-placeholder-val="{{ true }}"><div lang="en" style="font-family: Inter, sans-serif; font-size: 13px; color: #6B6357">Captions follow the voice; the sentence being spoken is highlighted.</div></sc-if>
+        <div style="margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <button type="button" onClick="{{ next }}" style="min-height: 56px; border: 1px solid #A89F90; border-radius: 12px; background: #FBF8F2; color: #1D1A16; font: inherit; font-size: 16px; cursor: pointer">फिर सुनें</button>
+          <button type="button" onClick="{{ next }}" style="min-height: 56px; border: 1px solid #A89F90; border-radius: 12px; background: #FBF8F2; color: #1D1A16; font: inherit; font-size: 16px; cursor: pointer">धीरे बोलें</button>
+          <button type="button" onClick="{{ next }}" style="min-height: 56px; border: 1px solid #A89F90; border-radius: 12px; background: #FBF8F2; color: #1D1A16; font: inherit; font-size: 16px; cursor: pointer">भेजें</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isFollow }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
+        <p style="margin: 0; font-size: 28px; font-weight: 500; line-height: 1.3">और कुछ पूछना है?</p>
+        <sc-if value="{{ gloss }}" hint-placeholder-val="{{ true }}"><div lang="en" style="font-family: Inter, sans-serif; font-size: 13px; color: #6B6357; margin-top: -10px">Anything else? Each option is read out when touched.</div></sc-if>
+        <sc-for list="{{ follow }}" as="f" hint-placeholder-count="3">
+          <button type="button" onClick="{{ f.go }}" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px; border: 1px solid #D8CFBF; border-radius: 12px; background: #FBF8F2; color: #1D1A16; font: inherit; font-size: 20px; text-align: left; cursor: pointer">
+            <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: #E8DDC7; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1A16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></span>{{ f.hi }}
+          </button>
+        </sc-for>
+        <a href="tel:18001801551" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px; border-radius: 12px; background: #1D1A16; color: #FBF8F2; text-decoration: none; font-size: 20px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>
+          किसी व्यक्ति से बात करें
+        </a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isMissed }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px; flex: 1">
+        <p style="margin: 0; font-size: 28px; font-weight: 500; line-height: 1.3">माफ़ कीजिए, ठीक से सुनाई नहीं दिया।</p>
+        <sc-if value="{{ gloss }}" hint-placeholder-val="{{ true }}"><div lang="en" style="font-family: Inter, sans-serif; font-size: 13px; color: #6B6357; margin-top: -10px">Sorry, I didn’t catch that. (Second miss in a row: offers a person.)</div></sc-if>
+        <p style="margin: 0; color: #3B352E">फ़ोन मुँह के पास रखकर फिर बोलिए, या किसान कॉल सेंटर से बात कीजिए। कॉल मुफ़्त है।</p>
+        <a href="tel:18001801551" style="margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; border-radius: 12px; background: #1D1A16; color: #FBF8F2; text-decoration: none; font-size: 20px; font-weight: 600">किसान कॉल सेंटर · 1800-180-1551</a>
+      </div>
+    </sc-if>
+  </main>
+
+  <footer style="padding: 12px 20px 28px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+    <button type="button" onClick="{{ mic }}" aria-label="{{ micLabel }}" style="position: relative; width: 104px; height: 104px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: {{ micBg }}; color: #FFFFFF">
+      <sc-if value="{{ isListening }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; border: 3px solid #9E3B1E; animation: ad-ring 1.4s ease-out infinite"></span></sc-if>
+      <sc-if value="{{ showStop }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 6px; background: #FFFFFF"></span></sc-if>
+      <sc-if value="{{ showMic }}" hint-placeholder-val="{{ true }}"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></sc-if>
+    </button>
+    <div style="font-size: 16px; font-weight: 500; color: #3B352E">{{ micText }}</div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["idle","listening","confirm","thinking","speaking","followup","missed"],"default":"idle"},"gloss":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: null }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  go(s) {
+    var self = this;
+    clearTimeout(this.t);
+    this.setState({ step: s });
+    if (s === 'thinking') this.t = setTimeout(function () { self.setState({ step: 'speaking' }); }, 1600);
+  }
+  renderVals() {
+    var self = this;
+    var step = this.state.step || this.props.step || 'idle';
+    var flow = { idle: 'listening', listening: 'confirm', confirm: 'thinking', thinking: 'speaking', speaking: 'followup', followup: 'listening', missed: 'listening' };
+    var micBg = step === 'listening' ? '#9E3B1E' : step === 'speaking' ? '#3A332B' : '#1D1A16';
+    var micText = { idle: 'दबाकर बोलिए', listening: 'छोड़ें, भेज दें', confirm: 'या बोलकर जवाब दें', thinking: 'रुकिए…', speaking: 'रोकें', followup: 'दबाकर बोलिए', missed: 'फिर से बोलिए' }[step];
+    var wave = [];
+    for (var i = 0; i < 14; i++) wave.push({ d: ((i * 37) % 9) / 10 });
+    return {
+      gloss: this.props.gloss ?? true,
+      isIdle: step === 'idle', isListening: step === 'listening', isConfirm: step === 'confirm', isThinking: step === 'thinking',
+      isSpeaking: step === 'speaking', isFollow: step === 'followup', isMissed: step === 'missed',
+      showStop: step === 'speaking', showMic: step !== 'speaking',
+      micBg: micBg, micText: micText, micLabel: micText, wave: wave,
+      mic: function () { self.go(flow[step]); },
+      yes: function () { self.go('thinking'); },
+      again: function () { self.go('listening'); },
+      next: function () { self.go('followup'); },
+      examples: [
+        { hi: 'इस बार क्या बोऊँ?', en: 'What should I sow this time?', go: function () { self.go('listening'); } },
+        { hi: 'फसल बीमा कैसे करवाऊँ?', en: 'How do I insure my crop?', go: function () { self.go('listening'); } },
+        { hi: 'बारिश कैसी रहेगी?', en: 'How will the rain be?', go: function () { self.go('listening'); } }
+      ],
+      follow: [
+        { hi: 'बीज कहाँ मिलेगा?', go: function () { self.go('listening'); } },
+        { hi: 'फसल बीमा', go: function () { self.go('listening'); } }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-30T11:30:00Z"},
+  "title": "AnnaDrishti redesign",
+  "launch": {"view": "canvas", "page": "demo"},
+  "pages": [
+    {"id": "demo", "name": "Pitch demo"},
+    {"id": "style", "name": "Style sheet"},
+    {"id": "screens", "name": "Backup · more screens"},
+    {"id": "interactions", "name": "Backup · interactions"},
+    {"id": "voice", "name": "Backup · voice details"}
+  ],
+  "boards": {
+    "Story.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1000, "title": "1 · How it works: data + AI", "page": "demo", "is_interactive": true},
+    "Main.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1640, "title": "2 · India: where to act", "page": "demo", "expand": "fill", "is_interactive": true},
+    "Trace.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 1200, "title": "3 · Kalaburagi: behind every number", "page": "demo", "is_interactive": true},
+    "Voice.dc.html": {"x": 4560, "y": 0, "w": 390, "h": 844, "title": "4 · Farmer: ask by voice", "page": "demo", "is_interactive": true},
+    "Style.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 2140, "title": "Style sheet · colour, type, space", "page": "style"},
+    "District.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1900, "title": "District brief · Kalaburagi", "page": "screens", "expand": "fill", "is_interactive": true},
+    "FarmerStart.dc.html": {"x": 1520, "y": 0, "w": 390, "h": 844, "title": "Farmer · first open", "page": "screens", "is_interactive": true},
+    "Farmer.dc.html": {"x": 1990, "y": 0, "w": 390, "h": 1900, "title": "Farmer · my season", "page": "screens", "is_interactive": true},
+    "States.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1240, "title": "Component states", "page": "interactions", "is_interactive": true},
+    "AskFlow.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1240, "title": "Ask a question · response", "page": "interactions"},
+    "BriefFlow.dc.html": {"x": 0, "y": 1360, "w": 1440, "h": 1160, "title": "Department brief, tracking, share", "page": "interactions"},
+    "MapFlow.dc.html": {"x": 1520, "y": 1360, "w": 1440, "h": 1160, "title": "Map tap & scenario switch", "page": "interactions"},
+    "VoiceConcept.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1900, "title": "Voice: concept & channels", "page": "voice"},
+    "VoiceFlow.dc.html": {"x": 0, "y": 2020, "w": 3130, "h": 1200, "title": "Voice · every state", "page": "voice"}
+  },
+  "order": ["Story.dc.html", "Main.dc.html", "Trace.dc.html", "Voice.dc.html", "Style.dc.html", "District.dc.html", "FarmerStart.dc.html", "Farmer.dc.html", "States.dc.html", "AskFlow.dc.html", "BriefFlow.dc.html", "MapFlow.dc.html", "VoiceConcept.dc.html", "VoiceFlow.dc.html"],
+  "notes": {
+    "t_demo": {"x": 0, "y": -300, "text": "Pitch demo: four screens, in this order", "kind": "title1", "maxW": 4950, "page": "demo"},
+    "title": {"x": 0, "y": -300, "text": "AnnaDrishti · Field report redesign", "kind": "title1", "maxW": 2380, "page": "screens"},
+    "t_inter": {"x": 0, "y": -300, "text": "What happens when you press things", "kind": "title1", "maxW": 2960, "page": "interactions"},
+    "t_voice": {"x": 0, "y": -300, "text": "Voice for farmers: speak, listen, no reading needed", "kind": "title1", "maxW": 3130, "page": "voice"}
+  },
+  "designSystems": []
+}

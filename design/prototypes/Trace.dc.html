@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kalaburagi · behind every number</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE4}
+a{color:#1D1A16}a:hover{color:#9E3B1E}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1200px; box-sizing: border-box; background: #F3EEE4; color: #1D1A16; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.45; padding: 48px 64px; display: flex; flex-direction: column; gap: 32px">
+
+  <header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div>
+      <nav aria-label="Breadcrumb" style="font-size: 14px; color: #5C554B; display: flex; gap: 8px"><a href="Main.dc.html" style="color: #5C554B">India</a><span aria-hidden="true">/</span><span>Karnataka</span></nav>
+      <div style="margin-top: 10px; display: flex; align-items: center; gap: 16px">
+        <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 68px; line-height: 1; letter-spacing: -0.02em">Kalaburagi</h1>
+        <span style="background: #9E3B1E; color: #FFFFFF; font-weight: 600; font-size: 15px; padding: 8px 14px; border-radius: 999px">Act now · #1 in India</span>
+      </div>
+      <p style="margin: 12px 0 0; font-size: 18px; color: #3B352E">Rabi 2026–27 · El Niño outlook</p>
+    </div>
+    <button type="button" role="switch" aria-checked="{{ on }}" onClick="{{ toggle }}" style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 20px; border-radius: 12px; border: 2px solid #1D1A16; background: {{ btnBg }}; color: {{ btnFg }}">
+      <span style="font-weight: 600; font-size: 17px">Where does each number come from?</span>
+      <span aria-hidden="true" style="width: 48px; height: 28px; border-radius: 14px; padding: 3px; box-sizing: border-box; display: flex; transition: all 200ms; background: {{ trackBg }}; justify-content: {{ knobPos }}"><span style="width: 22px; height: 22px; border-radius: 50%; background: {{ knobBg }}"></span></span>
+    </button>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+    <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="6">
+      <article style="background: #FBF8F2; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; transition: all 200ms; border: 1px solid {{ t.border }}">
+        <div style="font-family: Newsreader, Georgia, serif; font-size: 46px; line-height: 1; font-weight: 500; color: {{ t.color }}">{{ t.big }}</div>
+        <div style="font-size: 17px; color: #3B352E">{{ t.caption }}</div>
+        <sc-if value="{{ on }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #A89F90; display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ t.chips }}" as="c" hint-placeholder-count="3">
+              <span style="display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 6px; font-size: 13px; font-weight: 500; border: 1px solid {{ c.border }}; background: {{ c.bg }}; color: {{ c.fg }}"><span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.8">{{ c.kind }}</span>{{ c.label }}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+      </article>
+    </sc-for>
+  </div>
+
+  <section aria-labelledby="brief" style="background: #FBF8F2; border: 1px solid {{ briefBorder }}; border-radius: 12px; padding: 26px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: start; transition: all 200ms">
+    <div>
+      <h2 id="brief" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5C554B">Brief for the food department</h2>
+      <p style="margin: 10px 0 0; font-family: Newsreader, Georgia, serif; font-size: 26px; line-height: 1.35">Pulses, not grain, are the gap this Rabi. The district still grows more grain than it eats, so move 3,356 t of pulses to ration shops by 15 November and watch tur prices.</p>
+    </div>
+    <button type="button" style="font: inherit; font-weight: 600; min-height: 52px; padding: 0 20px; border: 0; border-radius: 10px; background: #1D1A16; color: #FBF8F2; cursor: pointer; display: inline-flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"></path></svg>Listen</button>
+    <sc-if value="{{ on }}" hint-placeholder-val="{{ false }}">
+      <div style="grid-column: 1 / -1; padding-top: 12px; border-top: 1px dashed #A89F90; display: flex; flex-wrap: wrap; gap: 6px">
+        <span style="display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 6px; font-size: 13px; font-weight: 500; background: #234A7A; color: #FFFFFF"><span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.8">AI</span>Gemini wrote it, using only the numbers above</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 6px; font-size: 13px; font-weight: 500; background: #234A7A; color: #FFFFFF"><span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.8">AI</span>Gemini voice reads it aloud</span>
+      </div>
+    </sc-if>
+  </section>
+
+  <div style="margin-top: auto; display: flex; align-items: center; gap: 24px; font-size: 14px; color: #5C554B">
+    <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; border: 1px solid #1D1A16; background: #FBF8F2"></span>Public data</span>
+    <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #234A7A"></span>AI model</span>
+    <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: #EAE3D6; border: 1px solid #A89F90"></span>Formula</span>
+    <span style="margin-left: auto">Data as of 18 Oct 2026</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showSources":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: null }; }
+  renderVals() {
+    var self = this;
+    var on = this.state.on == null ? !!this.props.showSources : this.state.on;
+    function d(l) { return { kind: 'DATA', label: l, bg: '#FBF8F2', fg: '#1D1A16', border: '#1D1A16' }; }
+    function a(l) { return { kind: 'AI', label: l, bg: '#234A7A', fg: '#FFFFFF', border: '#234A7A' }; }
+    function f(l) { return { kind: 'FORMULA', label: l, bg: '#EAE3D6', fg: '#1D1A16', border: '#A89F90' }; }
+    var T = [
+      ['Act now', 'highest risk of 753 districts', '#9E3B1E', [d('All 14 sources, joined in BigQuery'), f('Exposure, sensitivity, ability to cope')]],
+      ['16% lower', 'expected Rabi harvest', '#9E3B1E', [a('Harvest model (LightGBM)'), d('IMD rainfall'), d('Crop yields'), d('El Niño outlook')]],
+      ['47% less', 'rain than normal, last 30 days', '#1D1A16', [d('Satellite rain, via Earth Engine')]],
+      ['1 mm · 33 °C', 'rain and heat, next 10 days', '#1D1A16', [a('WeatherNext 2')]],
+      ['40%', 'of young children are stunted', '#1D1A16', [d('Health survey (NFHS-6)'), d('Child growth, monthly')]],
+      ['3,356 t', 'pulses to move by 15 Nov', '#1D1A16', [a('Harvest model'), d('Population'), d('Crop yields')]]
+    ];
+    return {
+      on: on,
+      toggle: function () { self.setState({ on: !on }); },
+      btnBg: on ? '#1D1A16' : '#FBF8F2', btnFg: on ? '#FBF8F2' : '#1D1A16',
+      trackBg: on ? '#234A7A' : '#D8CFBF', knobPos: on ? 'flex-end' : 'flex-start', knobBg: '#FFFFFF',
+      briefBorder: on ? '#234A7A' : '#D8CFBF',
+      tiles: T.map(function (t) { return { big: t[0], caption: t[1], color: t[2], chips: t[3], border: on ? '#1D1A16' : '#D8CFBF' }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

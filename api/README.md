@@ -33,6 +33,8 @@ Frontend dev: `cd web && pnpm dev` (port 5173; CORS is open for it).
 | GET | `/api/actions` | `?scenario=<season-scenario key>&state=&band=low\|medium\|high&format=json\|csv`. Reads `artifacts/actions_<season>_<phase>.csv` (e.g. `actions_rabi_2026_27_elnino.csv`; legacy keys keep `actions_elnino.csv`); if absent, derives rows from `districts.json` `risk[key].actions` (alias-resolved); no data gives `rows: []`. JSON: `{scenario, n, actions_total, rows}` (ranked by score; `actions_total` from `kpis.actions_total[scenario]` when unfiltered, else summed). CSV: `Content-Disposition: attachment` |
 | POST | `/api/state_brief` | `{state (required), scenario}` → **422** `{error:"state is required: ..."}` if `state` is missing/blank; Gemini markdown state pre-positioning plan grounded on the state's action rows (top 10 by score, state totals, rabi 2026-27 / kharif 2027 timeline, per-department asks). Cached like advisories. 404 if the state has no rows. Totals use the label "NREGA person-days" |
 | POST | `/api/advisory/{lgd}/audio` | `{language, scenario, profile?}` (same `profile` as the advisory) → `audio/wav` narration of the cached farmer advisory for that profile (markdown stripped) via Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-3.8-flash-tts`; voice `TTS_VOICE`, default `Kore`; 24 kHz 16-bit mono PCM wrapped with `wave`). Cached in `ARTIFACTS_DIR/_audio_cache/{lgd}_{lang}_{scenario}[_{profile-hash}].wav` (no `profile` keeps the legacy file name). `MOCK_LLM=1` returns 1 s of silence (never cached). 503 without credentials |
+| POST | `/api/chat/stream` | Same body and limits as `/api/chat`; replies `text/event-stream`. See *Chat stream* below |
+| POST | `/api/voice/{lgd}` | Voice question flow (audio or text in, advice lines + TTS out). See *Voice* below |
 | GET | `/*` | `web/dist` static files, falls back to `index.html` |
 
 Every `/api` response carries `X-Data-Mode: mock|real`. If `artifacts/districts.json` is missing the API falls back to
@@ -139,7 +141,8 @@ budget unit are taken only on a cache miss, right before the Gemini call. Chat i
 | LLM text | 10/min and 60/hour | cache-miss `POST /api/advisory/{lgd}`, `POST /api/state_brief`, every `POST /api/chat` |
 | Audio | 3/min and 20/hour | audio-file cache miss on `POST /api/advisory/{lgd}/audio` (a missing farmer advisory also takes an LLM token) |
 | Global budget (instance) | `LLM_DAILY_CAP`/day, `TTS_DAILY_CAP`/day, `LLM_PER_MIN_CAP`/min | same cache-miss points; UTC-midnight reset |
-| Request body | 64 KB | all POST/PUT/PATCH (413 `payload_too_large`, also for chunked bodies) |
+| Request body | 64 KB (2 MB + 64 KB for `/api/voice/*`) | all POST/PUT/PATCH (413 `payload_too_large`, also for chunked bodies) |
+| Voice | 6 questions/min per IP (`stage=ask`); voice TTS 12/min and 60/hour (same global TTS budget); every `ask` also takes one LLM token | `POST /api/voice/{lgd}`; TTS is charged only on an audio cache miss |
 | Chat | <= 12 messages, <= 2,000 chars each, <= 12,000 total | `POST /api/chat` (413) |
 
 Responses: per-IP limit -> `429 {"error":"rate_limited","retry_after_s":N}` + `Retry-After`. Budget exhausted (and no cached
@@ -178,3 +181,58 @@ Pre-warming: `X-Admin-Token` skips only the per-IP limits; pace calls (~2 s) to 
   brief key, so cached output from the old prompts is not reused.
 - **Text**: "MGNREGA" is now "NREGA" in prompts, menus, mocks and the `/api/actions?format=csv` header
   (`nrega_persondays`); JSON keys keep `mgnrega_persondays` (the CSV reader accepts either header).
+
+## Chat stream (`POST /api/chat/stream`)
+
+Same request body, validation (413/422/404/503) and rate limit as `/api/chat` (checked before the stream opens, so those
+come back as ordinary JSON errors). The response is Server-Sent Events (`Content-Encoding: identity`, no buffering).
+Aborting the fetch stops the Gemini tool loop at its next round.
+
+| event | data |
+|---|---|
+| `step` | `{n, kind:"tool_call", tool, args, label}` then `{n, kind:"tool_result", tool, summary, lgds}`; one `{n, kind:"model", label:"Writing the answer"}` before the answer. `label` is plain words, e.g. `Ranking districts by pulses to move` |
+| `answer` | `{reply, citations:[lgd], model, memo:{sentence, table, source}}` |
+| `error` | `{error}` (runtime failure after the stream opened) |
+| `done` | `{}` (always last) |
+
+`memo` is built on the server from the tool results, never from model text: `sentence` = first sentence of `reply`;
+`table` = `{columns, rows, lgds}` from the LAST `rank_districts` (`District, State, <metric title>`, value with unit, e.g.
+`"7,685 t"`) or `compare_scenarios` (`Scenario, Risk score, Band, Yield shock`) call, else `null`; `source` =
+`"District data: rank_districts, ..."`. `MOCK_LLM=1` emits the same events from real tool calls over the real data.
+
+```bash
+curl -N -X POST localhost:8080/api/chat/stream -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Which districts need pulses first?"}],"scenario":"rabi_2026_27:current"}'
+```
+
+## Voice (`POST /api/voice/{lgd}`)
+
+Multipart (`audio` file: webm/ogg/wav, <= 2 MB, <= 60 s) or JSON/form (`text`). Fields: `language` (default `hi`;
+advice exists in `en|hi|mr|te`, other codes fall back to `hi`), `scenario` (default: the season whose sowing window is open
+now, `:current`), `stage` = `ask` (default) | `confirm_yes` | `confirm_no`, `session` (opaque id, echoed back; one is
+generated if absent), `misses` (0-9, the client's count), `tts` (default true; `false` skips audio), `duration_s` (optional
+hint for non-wav audio). Errors: 415 wrong audio type, 413 too big / too long, 422 bad field, 404 unknown district.
+
+Flow: `ask` -> Gemini transcribes and classifies `{crop, district, question_type: sowing|water|insurance|pest|price|other}`
+with a constrained JSON schema -> `stage:"confirm"` with a templated `confirm_prompt`. `confirm_yes` -> `stage:"answer"`:
+up to 4 lines from `api/advice_lines.py` (question_type x season kind x hazard x language; hazard = dry|heat|wet|normal from
+`season_outlook`), placeholders filled only from district data, plus `picture` and 2 `followups`. `confirm_no` or a
+low-confidence intent -> `stage:"missed"` (`misses`+1); the second miss -> `stage:"handoff"` with
+`handoff:{label:"Kisan Call Centre", phone:"1800-180-1551"}`. Gemini never writes advice or numbers.
+
+Response: `{session, stage, language, heard, intent:{crop, district_lgd, question_type}, confirm_prompt, answer_lines[],
+picture, followups[], audio_b64, handoff, misses, advice_version}`. `audio_b64` is a base64 WAV of `confirm_prompt` /
+`answer_lines` (cached by text, so repeats cost no TTS quota); `null` when `tts=false` or TTS is unavailable.
+Sessions live in memory for 15 minutes per instance. `MOCK_LLM=1`: transcript from `text` (keyword classifier) or a canned
+Hindi sentence for audio; real advice lines.
+
+```bash
+curl -X POST localhost:8080/api/voice/486 -H 'content-type: application/json' \
+  -d '{"text":"इस बार चना बोऊँ या नहीं?","language":"hi","session":"demo-sess-1"}'
+curl -X POST localhost:8080/api/voice/486 -H 'content-type: application/json' \
+  -d '{"stage":"confirm_yes","language":"hi","session":"demo-sess-1"}'
+curl -X POST localhost:8080/api/voice/486 -F audio=@question.webm\;type=audio/webm -F language=hi
+```
+
+The advice lines are a FIRST DRAFT (`ADVICE_VERSION` in `advice_lines.py`): have a KVK / state agriculture department
+review the agronomy, and native speakers review the Hindi, Marathi and Telugu, before public launch.

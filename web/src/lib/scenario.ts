@@ -48,6 +48,11 @@ export function defaultSeason(k: Kpis | null | undefined): string | null {
   const s = seasonsOf(k)
   return (s.find((x) => x.status === 'sowing_now') ?? s[0])?.id ?? null
 }
+/** The outlook's dominant phase: the ENSO-weighted `current` key when the data carries it, else the API's default_scenario. */
+export function dominantPhase(k: Kpis | null | undefined, season: string | null, districts: District[] = []): PhaseId {
+  if (season && districts.length && availablePhases(districts, season).includes('current')) return 'current'
+  return defaultPhase(k, season)
+}
 export function defaultPhase(k: Kpis | null | undefined, season: string | null): PhaseId {
   const v = season ? k?.outlook?.default_scenario?.[season] : undefined
   return v && isPhase(v) ? v : 'elnino'

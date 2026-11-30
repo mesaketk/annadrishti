@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AnnaDrishti style sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Inter:wght@400;500;600&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Sans+Kannada:wght@400;600&amp;family=Noto+Sans+Tamil:wght@400;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE4}
+a{color:#1D1A16}a:hover{color:#9E3B1E}
+</style>
+</helmet>
+<div style="width: 1440px; height: 2140px; box-sizing: border-box; background: #F3EEE4; color: #1D1A16; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; padding: 64px; display: flex; flex-direction: column; gap: 56px">
+
+  <header style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 64px; align-items: end">
+    <div>
+      <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5C554B">Style sheet · v1 · locked for the build</p>
+      <h1 style="margin: 8px 0 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 68px; line-height: 1; letter-spacing: -0.02em">Field report</h1>
+      <p style="margin: 14px 0 0; font-size: 19px; color: #3B352E; max-width: 640px">Warm paper, dark ink, one colour scale that only ever means risk. It should read like a briefing an officer trusts, not a template.</p>
+    </div>
+    <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; border-top: 2px solid #1D1A16; padding-top: 14px">
+      <li><b style="font-weight: 600">Brick, amber and sand mean risk.</b> Nothing else uses them.</li>
+      <li><b style="font-weight: 600">Blue means a model or a what-if.</b> AI tags, scenario bar, keyboard focus.</li>
+      <li><b style="font-weight: 600">Serif for what to read first.</b> Headlines and big numbers. Everything else is Inter.</li>
+      <li><b style="font-weight: 600">Lines, not boxes.</b> Rules and space separate things; cards only where something is tappable.</li>
+      <li><b style="font-weight: 600">No gradients, no emoji, no shadows</b> except on things that float.</li>
+    </ol>
+  </header>
+
+  <section aria-labelledby="col">
+    <h2 id="col" style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 36px">Colour</h2>
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+      <div style="margin-top: 24px">
+        <div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #D8CFBF; padding-bottom: 8px"><b style="font-weight: 600; font-size: 17px">{{ g.name }}</b><span style="color: #5C554B">{{ g.note }}</span></div>
+        <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{ g.items }}" as="c" hint-placeholder-count="4">
+            <div style="display: flex; gap: 14px; align-items: flex-start">
+              <span aria-hidden="true" style="width: 72px; height: 72px; flex-shrink: 0; border-radius: 10px; border: 1px solid #D8CFBF; display: grid; place-items: center; font-weight: 600; font-size: 14px; background: {{ c.hex }}; color: {{ c.on }}">{{ c.sample }}</span>
+              <div style="min-width: 0">
+                <div style="font-weight: 600">{{ c.name }}</div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #3B352E">{{ c.hex }} · {{ c.token }}</div>
+                <div style="font-size: 13px; color: #5C554B; margin-top: 2px">{{ c.use }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="type" style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px">
+    <div>
+      <h2 id="type" style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 36px">Type</h2>
+      <div style="margin-top: 16px; border-top: 1px solid #D8CFBF">
+        <sc-for list="{{ type }}" as="t" hint-placeholder-count="9">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 24px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #D8CFBF">
+            <span style="{{ t.css }}">{{ t.sample }}</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5C554B">{{ t.name }} · {{ t.spec }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 28px">
+      <div>
+        <h3 style="margin: 0; font-size: 17px; font-weight: 600">Families</h3>
+        <dl style="margin: 10px 0 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); border-top: 1px solid #D8CFBF">
+          <dt style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; font-weight: 600">Display</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #D8CFBF">Newsreader 500. Headlines, big numbers, district names</dd>
+          <dt style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; font-weight: 600">Text &amp; UI</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #D8CFBF">Inter 400 / 500 / 600. Replaces Roboto Flex</dd>
+          <dt style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; font-weight: 600">Indian scripts</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #D8CFBF">Noto Sans per script, already loaded. Headings use 600, not the serif</dd>
+        </dl>
+      </div>
+      <div>
+        <h3 style="margin: 0; font-size: 17px; font-weight: 600">Nine languages, same rhythm</h3>
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px; background: #FBF8F2; border: 1px solid #D8CFBF; border-radius: 12px; padding: 18px">
+          <div lang="hi" style="font-family: 'Noto Sans Devanagari', sans-serif; font-weight: 600; font-size: 26px; line-height: 1.3">इस बार चना जल्दी बोइए</div>
+          <div lang="kn" style="font-family: 'Noto Sans Kannada', sans-serif; font-size: 18px; line-height: 1.6">ಕಲಬುರಗಿ · ರಬಿ 2026–27</div>
+          <div lang="ta" style="font-family: 'Noto Sans Tamil', sans-serif; font-size: 18px; line-height: 1.6">தமிழ் · 18 px, line height 1.6</div>
+        </div>
+        <p style="margin: 10px 0 0; font-size: 14px; color: #3B352E">Indian scripts get line height 1.6 so matras don’t clip. The farmer screens start at 18 px instead of 16.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="shape" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px">
+    <div>
+      <h2 id="shape" style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 28px">Corners</h2>
+      <div style="margin-top: 16px; display: flex; gap: 14px; align-items: flex-end">
+        <div style="text-align: center"><span style="display: block; width: 64px; height: 40px; border: 2px solid #1D1A16; border-radius: 6px"></span><span style="font-size: 13px; color: #5C554B">6 · tag</span></div>
+        <div style="text-align: center"><span style="display: block; width: 64px; height: 44px; border: 2px solid #1D1A16; border-radius: 8px"></span><span style="font-size: 13px; color: #5C554B">8 · control</span></div>
+        <div style="text-align: center"><span style="display: block; width: 64px; height: 64px; border: 2px solid #1D1A16; border-radius: 12px"></span><span style="font-size: 13px; color: #5C554B">12 · card</span></div>
+        <div style="text-align: center"><span style="display: block; width: 64px; height: 36px; border: 2px solid #1D1A16; border-radius: 999px"></span><span style="font-size: 13px; color: #5C554B">pill · filter</span></div>
+      </div>
+    </div>
+    <div>
+      <h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 28px">Spacing</h2>
+      <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ space }}" as="s" hint-placeholder-count="8">
+          <div style="display: flex; align-items: center; gap: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; width: 28px; color: #5C554B">{{ s.v }}</span><span style="height: 10px; background: #1D1A16; border-radius: 2px; width: {{ s.v }}px"></span><span style="font-size: 13px; color: #5C554B">{{ s.use }}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div>
+      <h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 28px">Depth &amp; motion</h2>
+      <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="background: #FBF8F2; border-radius: 12px; padding: 14px 16px; box-shadow: 0 12px 32px rgba(29,26,22,0.16)">Floating only: menus, tooltips, side panel. <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5C554B">0 12 32 / 16%</span></div>
+        <p style="margin: 0; color: #3B352E">Hover 120 ms · press 80 ms · panels 240 ms ease-out · map recolour 400 ms. Off with reduced motion.</p>
+        <p style="margin: 0; color: #3B352E">Touch targets 44 px minimum, 56 px+ on farmer screens. Focus ring: 3 px blue, 2 px gap.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="code" style="background: #1D1A16; color: #FBF8F2; border-radius: 12px; padding: 24px 28px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px">
+    <div>
+      <h2 id="code" style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 28px">For the build</h2>
+      <p style="margin: 10px 0 0; color: #E3DACA">Three files map these values onto the Material 3 variable names the app already uses. Every component re-skins with no changes to its code.</p>
+    </div>
+    <pre style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; color: #E3DACA; white-space: pre-wrap">src/theme/annadrishti.css   replaces the m3.css import (colours, fonts, type classes)
+src/lib/theme.ts            hex mirror for the map and charts, still exported as M3
+tailwind.config.js          fontFamily: sans → Inter + Noto, display → Newsreader
+
+--ad-paper  #F3EEE4   --ad-ink   #1D1A16   --ad-act    #9E3B1E
+--ad-card   #FBF8F2   --ad-muted #5C554B   --ad-watch  #E1A23C
+--ad-rule   #D8CFBF   --ad-model #234A7A   --ad-low    #E8DDC7</pre>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    function c(name, hex, token, use, on, sample) { return { name: name, hex: hex, token: token, use: use, on: on || '#1D1A16', sample: sample || '' }; }
+    return {
+      groups: [
+        { name: 'Ground & ink', note: 'Every screen. Contrast is against Paper.', items: [
+          c('Paper', '#F3EEE4', 'paper', 'Page background'),
+          c('Card', '#FBF8F2', 'card', 'Panels, inputs, tappable cards'),
+          c('Band', '#EAE3D6', 'band', 'Scenario bar, hover, selected row'),
+          c('Rule', '#D8CFBF', 'rule', 'Dividers and card edges'),
+          c('Ink', '#1D1A16', 'ink', 'Text, main buttons · 15 : 1', '#FBF8F2', 'Aa'),
+          c('Ink 2', '#3B352E', 'ink-2', 'Body text under headlines · 10.5 : 1', '#FBF8F2', 'Aa'),
+          c('Muted', '#5C554B', 'muted', 'Labels, captions, sources · 6.4 : 1', '#FBF8F2', 'Aa'),
+          c('Control edge', '#8C8273', 'edge', 'Input and button borders · 3.6 : 1', '#FBF8F2')
+        ] },
+        { name: 'Risk', note: 'Only for risk. Differs by lightness, so it works for colour-blind viewers.', items: [
+          c('Act now', '#9E3B1E', 'act', 'White text 6.8 : 1. Also red text on paper', '#FFFFFF', 'Aa'),
+          c('Watch', '#E1A23C', 'watch', 'Fill only, ink text 7.8 : 1', '#1D1A16', 'Aa'),
+          c('Watch text', '#8A5A00', 'watch-ink', 'When “Watch” is written as text', '#FFFFFF', 'Aa'),
+          c('Low', '#E8DDC7', 'low', 'Map fill and badge, with an edge'),
+          c('No estimate', '#D3CABB', 'nodata', 'Map fill; card says why')
+        ] },
+        { name: 'Meaning', note: 'Small amounts, never decoration.', items: [
+          c('Model & what-if', '#234A7A', 'model', 'AI tags, what-if bar, focus ring · 9 : 1', '#FFFFFF', 'AI'),
+          c('Done', '#2F5D3A', 'done', 'Completed and tracked states only', '#FFFFFF', 'Aa'),
+          c('Highlight', '#F2C98A', 'highlight', 'Links on dark toasts; spoken-line highlight')
+        ] }
+      ],
+      type: [
+        { name: 'display', spec: 'Newsreader 500 · 68/1.0 · −2%', sample: 'Kalaburagi', css: 'font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 68px; line-height: 1; letter-spacing: -0.02em' },
+        { name: 'headline', spec: 'Newsreader 500 · 48/1.05', sample: '190 districts need to act', css: 'font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 48px; line-height: 1.05; letter-spacing: -0.01em' },
+        { name: 'section', spec: 'Newsreader 500 · 32/1.15', sample: 'What to do by 15 November', css: 'font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 32px; line-height: 1.15' },
+        { name: 'number', spec: 'Newsreader 500 · 44/1.0', sample: '16% lower', css: 'font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 44px; line-height: 1; color: #9E3B1E' },
+        { name: 'lead', spec: 'Inter 400 · 20/1.5', sample: '35.4 crore people live in them.', css: 'font-size: 20px; line-height: 1.5; color: #3B352E' },
+        { name: 'body', spec: 'Inter 400 · 16/1.5', sample: 'Move 3,356 t of pulses to ration shops.', css: 'font-size: 16px; line-height: 1.5' },
+        { name: 'label', spec: 'Inter 600 · 15/1.4', sample: 'Write my department’s brief', css: 'font-size: 15px; font-weight: 600' },
+        { name: 'caption', spec: 'Inter 400 · 13/1.45 · muted', sample: 'IMD gridded rainfall, 18 Oct 2026', css: 'font-size: 13px; color: #5C554B' },
+        { name: 'overline', spec: 'Inter 600 · 13 · caps +8%', sample: 'Rabi 2026–27 · all India', css: 'font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9E3B1E' }
+      ],
+      space: [{ v: 4, use: 'icon to label' }, { v: 8, use: 'inside chips' }, { v: 12, use: 'related items' }, { v: 16, use: 'card padding (phone)' }, { v: 24, use: 'card padding' }, { v: 32, use: 'between blocks' }, { v: 48, use: 'between sections' }, { v: 64, use: 'page margin' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

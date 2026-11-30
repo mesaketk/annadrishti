@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map tap and scenario switch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE4}
+a{color:#1D1A16}a:hover{color:#9E3B1E}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1160px; box-sizing: border-box; background: #F3EEE4; color: #1D1A16; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; padding: 56px 64px; display: grid; grid-template-columns: 600px minmax(0, 1fr); gap: 64px">
+
+  <section aria-labelledby="tap" style="display: flex; flex-direction: column; gap: 16px">
+    <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9E3B1E">India page · map</p>
+    <h1 id="tap" style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 40px; line-height: 1.05">Hover shows, tap opens</h1>
+    <div style="position: relative; width: 560px; height: 624px; background: #FBF8F2; border: 1px solid #D8CFBF; border-radius: 12px; overflow: hidden">
+      <img src="/_blob/2266eaea23f17eced38e82c913253098" alt="India risk map with Kalaburagi highlighted" style="position: absolute; left: 0; top: 0; width: 560px; height: auto; opacity: 0.55">
+      <span aria-hidden="true" style="position: absolute; left: 155px; top: 395px; width: 24px; height: 24px; border-radius: 50%; border: 3px solid #1D1A16; background: rgba(158,59,30,0.9)"></span>
+      <div role="tooltip" style="position: absolute; left: 196px; top: 300px; width: 300px; background: #FBF8F2; border: 1px solid #1D1A16; border-radius: 10px; padding: 14px 16px; box-shadow: 0 12px 32px rgba(29,26,22,0.18)">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><b style="font-family: Newsreader, Georgia, serif; font-weight: 600; font-size: 22px">Kalaburagi</b><span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #9E3B1E; border-radius: 999px; padding: 3px 10px">Act now</span></div>
+        <div style="font-size: 13px; color: #5C554B">Karnataka · #1 in India</div>
+        <p style="margin: 8px 0 0">Harvest likely <b style="font-weight: 600">16% lower</b>. 29 lakh people.</p>
+        <div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #1D1A16">Tap to open the brief →</div>
+      </div>
+    </div>
+    <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: #3B352E">
+      <li><b style="font-weight: 600; color: #1D1A16">Hover / first tap on phone:</b> district outline thickens, card shows name, band, one number.</li>
+      <li><b style="font-weight: 600; color: #1D1A16">Click / second tap:</b> opens the district brief. Back returns to the same zoom.</li>
+      <li><b style="font-weight: 600; color: #1D1A16">Keyboard:</b> the “Act first” list is the map’s keyboard route; arrow keys move, Enter opens.</li>
+      <li><b style="font-weight: 600; color: #1D1A16">No estimate:</b> grey with the card saying why, never a blank.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="sw" style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+    <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9E3B1E">Scenario line · “What if instead: a normal year”</p>
+    <h2 id="sw" style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 40px; line-height: 1.05">The whole page changes, and says so</h2>
+
+    <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; background: #234A7A; color: #FFFFFF; border-radius: 10px; padding: 14px 18px">
+      <span style="flex: 1 1 320px"><b style="font-weight: 600">Showing a normal year.</b> This is a what-if, not the forecast.</span>
+      <a href="#back" style="color: #FFFFFF; font-weight: 600">Back to the El Niño outlook</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+      <figure style="margin: 0">
+        <figcaption style="font-size: 13px; color: #5C554B; margin-bottom: 6px">Before · El Niño outlook</figcaption>
+        <div style="background: #FBF8F2; border: 1px solid #D8CFBF; border-radius: 12px; padding: 12px"><img src="/_blob/2266eaea23f17eced38e82c913253098" alt="Map, El Niño outlook: 190 Act-now districts" style="display: block; width: 100%; height: auto"></div>
+        <p style="margin: 10px 0 0; font-family: Newsreader, Georgia, serif; font-size: 26px; line-height: 1.15">190 districts need to act</p>
+      </figure>
+      <figure style="margin: 0">
+        <figcaption style="font-size: 13px; color: #5C554B; margin-bottom: 6px">After · normal year (400 ms crossfade)</figcaption>
+        <div style="background: #FBF8F2; border: 2px solid #234A7A; border-radius: 12px; padding: 11px"><img src="/_blob/b31d721e613609a01f31dfeca95eaac7" alt="Map, normal year: 35 Act-now districts" style="display: block; width: 100%; height: auto"></div>
+        <p style="margin: 10px 0 0; font-family: Newsreader, Georgia, serif; font-size: 26px; line-height: 1.15">35 districts need to act <span style="font-family: Inter, sans-serif; font-size: 14px; color: #234A7A; font-weight: 600; white-space: nowrap">155 fewer</span></p>
+      </figure>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; font-size: 15px">
+      <caption style="text-align: left; font-weight: 600; padding-bottom: 8px">Same comparison, as numbers</caption>
+      <thead><tr style="text-align: left; font-size: 13px; color: #5C554B"><th scope="col" style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #1D1A16">If the weather is…</th><th scope="col" style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #1D1A16; text-align: right">Act-now districts</th><th scope="col" style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #1D1A16; text-align: right">People in them</th><th scope="col" style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #1D1A16; text-align: right">Harvest, India</th></tr></thead>
+      <tbody>
+        <tr><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF">Normal year</td><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right; font-weight: 600">35</td><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right">6.4 crore</td><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right">no change</td></tr>
+        <tr style="background: #EAE3D6"><td style="padding: 10px 8px; border-bottom: 1px solid #D8CFBF"><b style="font-weight: 600">El Niño (expected)</b></td><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right; font-weight: 600">190</td><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right">35.4 crore</td><td style="padding: 10px 8px 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right">1.4% lower</td></tr>
+        <tr><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF">Strong El Niño, like 2015</td><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right; font-weight: 600; color: #9E3B1E">378</td><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right">76 crore</td><td style="padding: 10px 0; border-bottom: 1px solid #D8CFBF; text-align: right">3.2% lower</td></tr>
+      </tbody>
+    </table>
+    <p style="margin: 0; color: #3B352E">The blue bar stays until they go back, so nobody screenshots a what-if as the forecast. The URL carries the scenario; a shared link opens with the same bar.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

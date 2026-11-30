@@ -194,3 +194,34 @@ Per district:
 Plain phrasing rule (farmer-facing): probability ≥ 0.8 → "very likely", 0.5–0.8 → "likely", else "possible"; El Niño + kharif → "weak monsoon", El Niño + rabi → "dry, warm winter", La Niña + kharif → "heavy rain / flooding", neutral → "near-normal season".
 Text: every "MGNREGA" becomes "NREGA" in labels, prompts, CSV headers (keep JSON field names).
 Action tracker (web, localStorage for the prototype): `annadrishti.tracker[lgd]` = list of {id, action, dept, due, status: planned|in_progress|done, note, updated_at}; seeded from the district's action card; CSV export; summary counts on the planner.
+
+## Addendum J — redesign endpoints (Nov 2026, additive; existing shapes unchanged)
+
+### `POST /api/chat/stream` (Server-Sent Events)
+Same request body as `/api/chat` (`messages, scenario, lgd?, role?, language?`). Response `text/event-stream`, events:
+```
+event: step   data: {"n":1,"kind":"tool_call","tool":"rank_districts","args":{"metric":"pulses_preposition_t","scenario":"rabi_2026_27:current","top_n":8},"label":"Ranking districts by pulses to move"}
+event: step   data: {"n":1,"kind":"tool_result","tool":"rank_districts","summary":"8 districts","lgds":[...]}
+event: step   data: {"n":2,"kind":"model","label":"Writing the answer"}
+event: answer data: {"reply":"<markdown>","citations":[lgd,...],"model":"gemini-3.8-flash","memo":{"sentence":"...","table":{"columns":[...],"rows":[[...]]} | null,"source":"District data: <tools used>"}}
+event: error  data: {"error":"..."}
+event: done   data: {}
+```
+`memo` is derived server-side from the tool results (table rows come from tool output, never from model text). The client can abort the fetch (Stop). Rate limiting identical to `/api/chat`.
+
+### `POST /api/voice/{lgd}` (multipart or JSON)
+Request: `audio` (webm/ogg/wav, ≤ 60 s, ≤ 2 MB) **or** `text` (typed fallback), plus `language` (default `hi`), `scenario` (default the season's `current`), `stage` = `ask` | `confirm_yes` | `confirm_no`, `session` (opaque id echoed back).
+Response JSON:
+```jsonc
+{ "session": "...", "stage": "confirm" | "answer" | "missed" | "handoff",
+  "heard": "मेरे गेहूँ के लिए क्या करूँ, कलबुर्गी",          // transcript of the audio
+  "intent": {"crop": "Wheat", "district_lgd": 571, "question_type": "sowing"},
+  "confirm_prompt": "आप कलबुर्गी में गेहूँ के बारे में पूछ रहे हैं, सही?",   // when stage=confirm
+  "answer_lines": ["...", "..."],      // ≤ 4 short lines, from the reviewed advice list + district data
+  "picture": "sow_on_time" | "save_water" | "insurance" | "dry_spell" | "heat" | null,
+  "followups": ["...", "..."],
+  "audio_b64": "<wav base64>" | null,  // TTS of confirm_prompt or answer_lines
+  "handoff": {"label": "Kisan Call Centre", "phone": "1800-180-1551"} | null,
+  "misses": 0 }
+```
+Advice lines come from `api/advice_lines.py` (a reviewed, versioned list keyed by crop × season × hazard × language) with numbers filled from the district data; Gemini only classifies intent, picks lines and phrases the confirm question. Second consecutive miss → `stage: "handoff"`.

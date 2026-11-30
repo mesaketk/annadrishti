@@ -1,4 +1,5 @@
 @import './m3.css';
+@import './theme/annadrishti.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

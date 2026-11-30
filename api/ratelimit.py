@@ -31,7 +31,10 @@ GENERAL_PER_MIN = 120          # sustained /api/* rate per IP
 GENERAL_BURST = 40             # bucket capacity
 LLM_WINDOWS = ((10, 60), (60, 3600))     # (max calls, window seconds) per IP, text LLM (advisory/brief/chat)
 TTS_WINDOWS = ((3, 60), (20, 3600))      # per IP, audio synthesis
+VOICE_WINDOWS = ((6, 60),)               # per IP, voice questions (stage=ask) per minute
+VOICE_TTS_WINDOWS = ((12, 60), (60, 3600))  # per IP, TTS inside the voice flow (2 clips per question)
 MAX_BODY_BYTES = 64 * 1024
+VOICE_MAX_BODY_BYTES = 2 * 1024 * 1024 + 64 * 1024   # POST /api/voice/*: 2 MB audio + form fields
 MAX_KEYS = 50_000              # hard cap per store (spoofed-IP floods); oldest entries are evicted
 PRUNE_EVERY_S = 60.0
 
@@ -183,8 +186,10 @@ class Limiter:
 
     # -- paid calls: per-IP windows + global budget. Call ONLY on a cache miss.
     def acquire(self, kind: str, who: Caller) -> None:
-        """kind: 'llm' (text generation, chat) or 'tts' (audio). Raises RateLimited / BudgetReached."""
-        windows = LLM_WINDOWS if kind == "llm" else TTS_WINDOWS
+        """kind: 'llm' (text generation, chat), 'tts' (audio), 'voice_tts' (audio inside the voice flow; same
+        global TTS budget, looser per-IP window) or 'voice' (per-IP only: one voice question). Raises
+        RateLimited / BudgetReached."""
+        windows = {"llm": LLM_WINDOWS, "voice": VOICE_WINDOWS, "voice_tts": VOICE_TTS_WINDOWS}.get(kind, TTS_WINDOWS)
         cap = caps()
         now = _time()
         with self._lock:
@@ -198,6 +203,9 @@ class Limiter:
                 if wait:
                     raise RateLimited(wait)
             to_midnight = int((self._day + 1) * 86400 - now) + 1
+            if kind == "voice":  # per-IP window only, no global counter
+                log.append(now)
+                return
             if kind == "llm":
                 if self._llm_today >= cap["llm_daily"]:
                     raise BudgetReached(DAILY_BUDGET_MESSAGE, to_midnight)
@@ -233,7 +241,8 @@ class BodyLimitMiddleware:
         self.max_bytes = max_bytes
 
     async def __call__(self, scope, receive, send):
-        limit = self.max_bytes or MAX_BODY_BYTES
+        limit = self.max_bytes or (VOICE_MAX_BODY_BYTES if scope.get("path", "").startswith("/api/voice/")
+                                   else MAX_BODY_BYTES)
         if scope["type"] != "http" or scope["method"] not in ("POST", "PUT", "PATCH"):
             return await self.app(scope, receive, send)
         too_big = JSONResponse({"error": "payload_too_large", "max_bytes": limit}, status_code=413)

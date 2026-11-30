@@ -20,13 +20,16 @@ export interface Scale {
   highLabel: string
 }
 
-export const NULL_COLOR: string = M3.outlineVariant
+export const NULL_COLOR: string = M3.nodata // no-data sand-grey (hatched on top)
 // Colour-blind-safe (Okabe-Ito style): orange = worse / drier, blue = better / wetter. Never red-green.
 // Sequential ramps are single-hue (orange for "more is worse", blue for "more rain").
 const ORANGE_SEQ = ['#FDF1E3', '#F9D2A6', '#F0A04B', '#D55E00', '#8A3B00']
 // Diverging: orange (worse / drier) - near-white - blue (better / wetter)
 const DIV = ['#A84A00', '#EE9B4F', '#F6F3EE', '#8DB6E2', '#1F5CA8']
 const RISK_STOPS = ['#2F6DB5', '#E8A317', '#D55E00', '#8A3B00']
+// Field-report map ramps (no risk colours): rain dry = plum, wet = teal; child nutrition = warm ink ramp.
+const RAIN_DIV = ['#6E4F7A', '#B7A0BF', '#F3EEE4', '#8FC1C0', '#2E7C80']
+const INK_SEQ = ['#E9E4DA', '#BDB4A4', '#8C8273', '#5C554B', '#1D1A16']
 const BLUE_SEQ = ['#EAF2FB', '#B3D0EE', '#6FA3D8', '#2F6DB5', '#163F7A']
 
 const ramp = (cols: string[], lo: number, hi: number): [number, string][] =>
@@ -88,13 +91,13 @@ export function getScale(layer: LayerId, nfhs: NfhsRound = 'nfhs5', thr: BandThr
     case 'self_suff':
       return { kind: 'diverging', stops: [[0.3, DIV[0]], [0.65, DIV[1]], [1, DIV[2]], [1.4, DIV[3]], [2, DIV[4]]], unit: 'x', label: 'Food grown vs food needed', format: (v) => v.toFixed(1) + 'x', lowLabel: 'Grows less than needed', highLabel: 'Grows more than needed' }
     case 'stunting':
-      return { kind: 'sequential', stops: ramp(ORANGE_SEQ, 10, 50), unit: '%', label: `Children too short for their age (${r})`, format: (v) => v.toFixed(0) + '%', lowLabel: 'Fewer children', highLabel: 'More children' }
+      return { kind: 'sequential', stops: ramp(INK_SEQ, 10, 50), unit: '%', label: `Children too short for their age (${r}${nfhs === 'nfhs6' ? ', NFHS-5 where missing' : ''})`, format: (v) => v.toFixed(0) + '%', lowLabel: 'Fewer children', highLabel: 'More children' }
     case 'anaemia':
       return { kind: 'sequential', stops: ramp(ORANGE_SEQ, 40, 80), unit: '%', label: `Children with anaemia (${r})`, format: (v) => v.toFixed(0) + '%', lowLabel: 'Fewer children', highLabel: 'More children' }
     case 'rain_anom':
-      return { kind: 'diverging', stops: ramp(DIV, -40, 40), unit: '%', label: 'Rain this season vs normal', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Drier than normal', highLabel: 'Wetter than normal' }
+      return { kind: 'diverging', stops: ramp(RAIN_DIV, -40, 40), unit: '%', label: 'Rain this season vs normal', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Drier than normal', highLabel: 'Wetter than normal' }
     case 'season_rain':
-      return { kind: 'diverging', stops: ramp(DIV, -30, 30), unit: '%', label: 'Upcoming season rain vs normal', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Drier', highLabel: 'Wetter' }
+      return { kind: 'diverging', stops: ramp(RAIN_DIV, -30, 30), unit: '%', label: 'Upcoming season rain vs normal', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Drier', highLabel: 'Wetter' }
     case 'elnino_sens':
       return { kind: 'diverging', stops: ramp(DIV, -35, 35), unit: '%', label: 'Rain change in past El Niño years', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Much drier', highLabel: 'Wetter' }
     case 'ndvi':
@@ -113,7 +116,7 @@ export function layerValue(d: District, layer: LayerId, scenario: ScenarioKey, n
     case 'risk': return d.risk[scenario]?.score ?? null
     case 'yield_shock': return d.risk[scenario]?.expected_yield_shock_pct ?? null
     case 'self_suff': return d.food_balance?.self_sufficiency ?? null
-    case 'stunting': return d.nutrition?.[nfhs]?.stunting ?? null
+    case 'stunting': return d.nutrition?.[nfhs]?.stunting ?? (nfhs === 'nfhs6' ? d.nutrition?.nfhs5?.stunting ?? null : null)
     case 'anaemia': return d.nutrition?.[nfhs]?.child_anaemia ?? null
     case 'rain_anom': { const y = latestYear(d); return y ? d.climate!.jjas_anomaly_pct[y] : null }
     case 'season_rain': return ctx ? outlookOf(d, ctx.season, ctx.phase)?.rain_anom_pct ?? null : null

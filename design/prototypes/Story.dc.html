@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How AnnaDrishti works</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE4}
+a{color:#1D1A16}a:hover{color:#9E3B1E}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1000px; box-sizing: border-box; background: #F3EEE4; color: #1D1A16; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; padding: 56px 64px; display: flex; flex-direction: column; gap: 36px">
+
+  <header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+    <div>
+      <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9E3B1E">How AnnaDrishti works</p>
+      <h1 style="margin: 8px 0 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 56px; line-height: 1.02; letter-spacing: -0.02em">14 public datasets. 5 AI models.<br>One clear answer for every district.</h1>
+    </div>
+    <p style="margin: 0; max-width: 360px; font-size: 17px; color: #3B352E">Tap a model to see what it reads and who it helps.</p>
+  </header>
+
+  <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: 420px 64px minmax(0, 1fr) 64px 300px; align-items: stretch">
+
+    <section aria-labelledby="data" style="display: flex; flex-direction: column; gap: 14px">
+      <h2 id="data" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5C554B">Data in</h2>
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+        <div>
+          <div style="font-weight: 600; margin-bottom: 6px">{{ g.name }}</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="5">
+              <span style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border-radius: 6px; font-size: 14px; transition: all 200ms; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: {{ s.fg }}; opacity: {{ s.op }}">{{ s.label }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <p style="margin: 4px 0 0; font-size: 13px; color: #5C554B">Satellite layers come through Google Earth Engine. Everything is public data.</p>
+    </section>
+
+    <div aria-hidden="true" style="display: grid; place-items: center; color: #A89F90; font-size: 28px">→</div>
+
+    <section aria-labelledby="ai" style="display: flex; flex-direction: column; gap: 10px">
+      <h2 id="ai" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5C554B">Joined, then read by AI</h2>
+      <button type="button" onClick="{{ bq.pick }}" aria-pressed="{{ bq.on }}" style="font: inherit; text-align: left; cursor: pointer; border-radius: 10px; padding: 12px 16px; border: 2px dashed {{ bq.border }}; background: {{ bq.bg }}; color: #1D1A16">
+        <b style="font-weight: 600">BigQuery joins all 14</b> <span style="color: #3B352E">into one table: 753 districts × 25 years.</span>
+      </button>
+      <sc-for list="{{ models }}" as="m" hint-placeholder-count="5">
+        <button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="font: inherit; text-align: left; cursor: pointer; border-radius: 10px; padding: 12px 16px; transition: all 200ms; border: 1px solid {{ m.border }}; background: {{ m.bg }}; color: {{ m.fg }}; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline">
+          <b style="font-weight: 600; font-size: 17px">{{ m.name }}</b>
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75">{{ m.maker }}</span>
+          <span style="grid-column: 1 / -1; font-size: 14px; opacity: 0.9">{{ m.what }}</span>
+        </button>
+      </sc-for>
+    </section>
+
+    <div aria-hidden="true" style="display: grid; place-items: center; color: #A89F90; font-size: 28px">→</div>
+
+    <section aria-labelledby="out" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="out" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5C554B">People get</h2>
+      <sc-for list="{{ outs }}" as="o" hint-placeholder-count="3">
+        <a href="{{ o.href }}" style="display: block; text-decoration: none; border-radius: 12px; padding: 16px 18px; transition: all 200ms; border: 1px solid {{ o.border }}; background: {{ o.bg }}; color: {{ o.fg }}; opacity: {{ o.op }}">
+          <span style="display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75">{{ o.who }}</span>
+          <span style="display: block; margin-top: 4px; font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 1.2">{{ o.name }}</span>
+          <span style="display: block; margin-top: 6px; font-size: 14px; font-weight: 600">Open →</span>
+        </a>
+      </sc-for>
+    </section>
+  </div>
+
+  <div role="status" aria-live="polite" style="display: flex; align-items: center; gap: 20px; background: #1D1A16; color: #FBF8F2; border-radius: 12px; padding: 18px 24px; min-height: 64px">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #F2C98A; white-space: nowrap">{{ factLabel }}</span>
+    <span style="font-size: 18px">{{ fact }}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 'lgbm' }; }
+  renderVals() {
+    var self = this;
+    var sel = this.state.sel;
+    var G = [
+      ['Weather & climate', [['imd', 'IMD rainfall, 25 yrs'], ['chirps', 'Satellite rain'], ['modis', 'Crop greenness'], ['era5', 'Soil moisture'], ['enso', 'El Niño outlook (NOAA)']]],
+      ['Farms & food', [['crops', 'Crop yields, 1997–2025'], ['icrisat', 'Farm prices (ICRISAT)'], ['cgwb', 'Groundwater'], ['pds', 'Ration offtake'], ['fci', 'Grain stocks (FCI)']]],
+      ['People', [['nfhs', 'Health survey (NFHS)'], ['poshan', 'Child growth, monthly'], ['census', 'Population'], ['dst', 'Climate vulnerability']]]
+    ];
+    var ALL = ['imd', 'chirps', 'modis', 'era5', 'enso', 'crops', 'icrisat', 'cgwb', 'pds', 'fci', 'nfhs', 'poshan', 'census', 'dst'];
+    var M = {
+      bq: { ins: ALL, outs: ['map', 'brief', 'farmer'], label: 'BigQuery', fact: 'Every source lines up by district and year, so one question can use rain, harvests, health and stocks together.' },
+      weathernext: { name: 'WeatherNext 2', maker: 'Google DeepMind', what: 'Rain and heat for the next 10–15 days, 64 possible futures', ins: [], outs: ['brief', 'farmer'], fact: 'Kalaburagi, next 10 days: about 1 mm of rain and 33 °C. That goes straight into the farmer’s advice.' },
+      lgbm: { name: 'Harvest model', maker: 'LightGBM', what: 'Learns how rain, heat and El Niño hit each district’s harvest', ins: ['imd', 'enso', 'crops', 'cgwb'], outs: ['map', 'brief', 'farmer'], fact: 'Trained on about 13,000 district-years and tested on 22 years it never saw. Kalaburagi this Rabi: harvest likely 16% lower.' },
+      timesfm: { name: 'TimesFM', maker: 'Google · in BigQuery', what: 'A second opinion on the 2027 monsoon from 25 years of rainfall', ins: ['imd', 'enso'], outs: ['map'], fact: 'Shown next to the main forecast as a second opinion. We keep it out of the risk score because it is not yet accurate at district level.' },
+      gemini: { name: 'Gemini', maker: 'Google', what: 'Reads the numbers and writes a brief for each department; answers questions', ins: ALL, outs: ['brief', 'farmer'], fact: 'Gemini looks every number up in the data instead of guessing, then writes it in plain words for the food, health, farming and other departments.' },
+      tts: { name: 'Gemini voice', maker: 'Google', what: 'Speaks the advice in 9 Indian languages', ins: [], outs: ['farmer'], fact: 'A farmer who cannot read hears the same advice an officer reads, in Hindi, Kannada, Tamil and 6 more languages.' }
+    };
+    var cur = M[sel];
+    var groups = G.map(function (g) {
+      return { name: g[0], items: g[1].map(function (s) {
+        var on = cur.ins.indexOf(s[0]) >= 0;
+        return { label: s[1], bg: on ? '#1D1A16' : '#FBF8F2', fg: on ? '#FBF8F2' : '#1D1A16', border: on ? '#1D1A16' : '#D8CFBF', op: on ? 1 : 0.45 };
+      }) };
+    });
+    var models = ['weathernext', 'lgbm', 'timesfm', 'gemini', 'tts'].map(function (id) {
+      var m = M[id]; var on = id === sel;
+      return { name: m.name, maker: m.maker, what: m.what, on: on, bg: on ? '#234A7A' : '#FBF8F2', fg: on ? '#FFFFFF' : '#1D1A16', border: on ? '#234A7A' : '#D8CFBF',
+        pick: function () { self.setState({ sel: id }); } };
+    });
+    var O = [['map', 'State planners', 'India risk map, 753 districts', 'Main.dc.html'], ['brief', 'District officers', 'A brief and actions for 7 departments', 'Trace.dc.html'], ['farmer', 'Farmers', 'Advice they can hear and ask about', 'Voice.dc.html']];
+    var outs = O.map(function (o) {
+      var on = cur.outs.indexOf(o[0]) >= 0;
+      return { who: o[1], name: o[2], href: o[3], bg: on ? '#FBF8F2' : 'transparent', fg: '#1D1A16', border: on ? '#1D1A16' : '#D8CFBF', op: on ? 1 : 0.45 };
+    });
+    var bqOn = sel === 'bq';
+    return {
+      groups: groups, models: models, outs: outs,
+      bq: { on: bqOn, bg: bqOn ? '#EAE3D6' : 'transparent', border: bqOn ? '#1D1A16' : '#A89F90', pick: function () { self.setState({ sel: 'bq' }); } },
+      factLabel: bqOn ? 'BigQuery' : cur.name, fact: cur.fact
+    };
+  }
+}
+</script>
+</body>
+</html>

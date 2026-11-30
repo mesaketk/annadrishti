@@ -3,6 +3,8 @@ import type { LayerId, Scale } from '../lib/scales'
 import { BAND_COLOR, HIT_COLOR } from '../lib/scales'
 import { Icon } from './ui'
 import type { HistoryLayerId } from '../lib/history'
+import type { Band } from '../types'
+import { fmtNum } from '../lib/format'
 import { useStore } from '../lib/store'
 
 const Swatch = ({ color, hatch, dotted }: { color?: string; hatch?: boolean; dotted?: boolean }) => (
@@ -16,8 +18,9 @@ const Item = ({ children, ...p }: { children: string; color?: string; hatch?: bo
 )
 
 /** Plain-word legend for the active map layer (now or history). */
-export default function Legend({ scale, layer, compact, window: win }: { scale: Scale; layer: LayerId | HistoryLayerId; compact?: boolean; window?: string }) {
+export default function Legend({ scale, layer, compact, window: win, inline, counts }: { scale: Scale; layer: LayerId | HistoryLayerId; compact?: boolean; window?: string; inline?: boolean; counts?: Partial<Record<Band, number>> }) {
   const mode = useStore((s) => s.mode)
+  if (inline) return <InlineLegend scale={scale} layer={layer} win={win} counts={counts} />
   const [open, setOpen] = useState(!compact)
   const bands = layer === 'risk' || layer === 'h_tool'
   const hit = layer === 'h_hit'
@@ -58,6 +61,44 @@ export default function Legend({ scale, layer, compact, window: win }: { scale: 
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+const N = ({ n }: { n?: number }) => (n == null ? null : <span className="tabular-nums text-ad-muted">{fmtNum(n)}</span>)
+
+/** Legend strip under the map (India page): swatches carry a 1 px outline; counts come from the data. */
+function InlineLegend({ scale, layer, win, counts }: { scale: Scale; layer: LayerId | HistoryLayerId; win?: string; counts?: Partial<Record<Band, number>> }) {
+  const bands = layer === 'risk' || layer === 'h_tool'
+  const hit = layer === 'h_hit'
+  const lo = scale.stops[0][0], hi = scale.stops[scale.stops.length - 1][0]
+  const grad = scale.stops.map(([v, c]) => `${c} ${(((v - lo) / (hi - lo)) * 100).toFixed(1)}%`).join(', ')
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ad-rule bg-ad-card px-4 py-3 text-[14px] text-ad-ink">
+      {bands && (
+        <>
+          <span className="flex items-center gap-2"><Swatch color={BAND_COLOR.high} /><b className="font-semibold">Act now</b><N n={layer === 'risk' ? counts?.high : undefined} /></span>
+          <span className="flex items-center gap-2"><Swatch color={BAND_COLOR.medium} /><b className="font-semibold">Watch</b><N n={layer === 'risk' ? counts?.medium : undefined} /></span>
+          <span className="flex items-center gap-2"><Swatch color={BAND_COLOR.low} /><b className="font-semibold">Low</b><N n={layer === 'risk' ? counts?.low : undefined} /></span>
+        </>
+      )}
+      {hit && (
+        <>
+          <span className="flex items-center gap-2"><Swatch color={HIT_COLOR.hit} />Warned and harvest fell</span>
+          <span className="flex items-center gap-2"><Swatch color={HIT_COLOR.miss} />Harvest fell, not warned</span>
+          <span className="flex items-center gap-2"><Swatch color={HIT_COLOR.noloss} />No harvest loss</span>
+        </>
+      )}
+      {!bands && !hit && (
+        <span className="flex min-w-[260px] flex-1 flex-col gap-1">
+          <span className="font-semibold">{scale.label}{layer === 'season_rain' ? ` · expected vs normal${win ? ` for ${win}` : ''}` : ''}</span>
+          <span className="h-3 rounded-m3-xs border border-ad-edge/40" style={{ background: `linear-gradient(90deg, ${grad})` }} aria-hidden />
+          <span className="flex justify-between gap-2 text-[13px] text-ad-muted"><span>{scale.lowLabel}</span><span>{scale.highLabel}</span></span>
+        </span>
+      )}
+      {layer === 'risk' && <span className="flex items-center gap-2 text-ad-muted"><Swatch dotted />Estimated from nearby data</span>}
+      <span className="flex items-center gap-2 text-ad-muted"><Swatch hatch />No estimate{bands && layer === 'risk' ? <N n={counts?.no_data} /> : null}</span>
+      <span className="ml-auto text-ad-muted">Click a district to open its brief</span>
     </div>
   )
 }

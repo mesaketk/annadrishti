@@ -1,0 +1,174 @@
+/* AnnaDrishti "Field report" theme. Import AFTER m3.css in src/index.css:
+ *   @import './m3.css';
+ *   @import './theme/annadrishti.css';
+ * Overrides the light Material 3 colour roles so every existing component re-skins without code changes.
+ * Rollback: delete the second @import line. Source of truth: the "Style sheet" page on the design canvas. */
+/* Fonts: add Inter + Newsreader to the existing Google Fonts <link> in index.html (see APPLY.md). */
+
+:root {
+  --md-sys-color-primary: #1D1A16;
+  --md-rgb-primary: 29 26 22;
+  --md-sys-color-on-primary: #FBF8F2;
+  --md-rgb-on-primary: 251 248 242;
+  --md-sys-color-primary-container: #EAE3D6;
+  --md-rgb-primary-container: 234 227 214;
+  --md-sys-color-on-primary-container: #1D1A16;
+  --md-rgb-on-primary-container: 29 26 22;
+  --md-sys-color-secondary: #5C554B;
+  --md-rgb-secondary: 92 85 75;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-rgb-on-secondary: 255 255 255;
+  --md-sys-color-secondary-container: #1D1A16;
+  --md-rgb-secondary-container: 29 26 22;
+  --md-sys-color-on-secondary-container: #FBF8F2;
+  --md-rgb-on-secondary-container: 251 248 242;
+  --md-sys-color-tertiary: #234A7A;
+  --md-rgb-tertiary: 35 74 122;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-rgb-on-tertiary: 255 255 255;
+  --md-sys-color-tertiary-container: #DCE5F0;
+  --md-rgb-tertiary-container: 220 229 240;
+  --md-sys-color-on-tertiary-container: #10284A;
+  --md-rgb-on-tertiary-container: 16 40 74;
+  --md-sys-color-error: #9E3B1E;
+  --md-rgb-error: 158 59 30;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-rgb-on-error: 255 255 255;
+  --md-sys-color-error-container: #F2D9CF;
+  --md-rgb-error-container: 242 217 207;
+  --md-sys-color-on-error-container: #6E2410;
+  --md-rgb-on-error-container: 110 36 16;
+  --md-sys-color-background: #F3EEE4;
+  --md-rgb-background: 243 238 228;
+  --md-sys-color-on-background: #1D1A16;
+  --md-rgb-on-background: 29 26 22;
+  --md-sys-color-surface: #F3EEE4;
+  --md-rgb-surface: 243 238 228;
+  --md-sys-color-surface-dim: #E3DACA;
+  --md-rgb-surface-dim: 227 218 202;
+  --md-sys-color-surface-bright: #FBF8F2;
+  --md-rgb-surface-bright: 251 248 242;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-rgb-surface-container-lowest: 255 255 255;
+  --md-sys-color-surface-container-low: #FBF8F2;
+  --md-rgb-surface-container-low: 251 248 242;
+  --md-sys-color-surface-container: #F3EEE4;
+  --md-rgb-surface-container: 243 238 228;
+  --md-sys-color-surface-container-high: #EAE3D6;
+  --md-rgb-surface-container-high: 234 227 214;
+  --md-sys-color-surface-container-highest: #E3DACA;
+  --md-rgb-surface-container-highest: 227 218 202;
+  --md-sys-color-on-surface: #1D1A16;
+  --md-rgb-on-surface: 29 26 22;
+  --md-sys-color-surface-variant: #EAE3D6;
+  --md-rgb-surface-variant: 234 227 214;
+  --md-sys-color-on-surface-variant: #5C554B;
+  --md-rgb-on-surface-variant: 92 85 75;
+  --md-sys-color-outline: #8C8273;
+  --md-rgb-outline: 140 130 115;
+  --md-sys-color-outline-variant: #D8CFBF;
+  --md-rgb-outline-variant: 216 207 191;
+  --md-sys-color-inverse-surface: #1D1A16;
+  --md-rgb-inverse-surface: 29 26 22;
+  --md-sys-color-inverse-on-surface: #FBF8F2;
+  --md-rgb-inverse-on-surface: 251 248 242;
+  --md-sys-color-inverse-primary: #F2C98A;
+  --md-rgb-inverse-primary: 242 201 138;
+  --md-sys-color-surface-tint: #1D1A16;
+  --md-rgb-surface-tint: 29 26 22;
+  --md-sys-color-shadow: #1D1A16;
+  --md-rgb-shadow: 29 26 22;
+  --md-sys-color-scrim: #1D1A16;
+  --md-rgb-scrim: 29 26 22;
+  --md-ext-color-low: #5C554B;
+  --md-rgb-low: 92 85 75;
+  --md-ext-color-on-low: #FFFFFF;
+  --md-rgb-on-low: 255 255 255;
+  --md-ext-color-low-container: #EFE9DD;
+  --md-rgb-low-container: 239 233 221;
+  --md-ext-color-on-low-container: #3B352E;
+  --md-rgb-on-low-container: 59 53 46;
+  --md-ext-color-low-fill: #E8DDC7;
+  --md-rgb-low-fill: 232 221 199;
+  --md-ext-color-watch: #8A5A00;
+  --md-rgb-watch: 138 90 0;
+  --md-ext-color-on-watch: #FFFFFF;
+  --md-rgb-on-watch: 255 255 255;
+  --md-ext-color-watch-container: #F6E3BF;
+  --md-rgb-watch-container: 246 227 191;
+  --md-ext-color-on-watch-container: #4A3000;
+  --md-rgb-on-watch-container: 74 48 0;
+  --md-ext-color-watch-fill: #E1A23C;
+  --md-rgb-watch-fill: 225 162 60;
+  --md-ext-color-act: #9E3B1E;
+  --md-rgb-act: 158 59 30;
+  --md-ext-color-on-act: #FFFFFF;
+  --md-rgb-on-act: 255 255 255;
+  --md-ext-color-act-container: #F2D9CF;
+  --md-rgb-act-container: 242 217 207;
+  --md-ext-color-on-act-container: #6E2410;
+  --md-rgb-on-act-container: 110 36 16;
+  --md-ext-color-act-fill: #9E3B1E;
+  --md-rgb-act-fill: 158 59 30;
+  --md-ext-color-elnino-shade: #F2D9CF;
+  --md-rgb-elnino-shade: 242 217 207;
+  --md-ext-color-nodata: #D3CABB;
+  --md-rgb-nodata: 211 202 187;
+  /* named design tokens (use these in new code) */
+  --ad-paper: #F3EEE4;
+  --ad-rgb-paper: 243 238 228;
+  --ad-card: #FBF8F2;
+  --ad-rgb-card: 251 248 242;
+  --ad-band: #EAE3D6;
+  --ad-rgb-band: 234 227 214;
+  --ad-rule: #D8CFBF;
+  --ad-rgb-rule: 216 207 191;
+  --ad-edge: #8C8273;
+  --ad-rgb-edge: 140 130 115;
+  --ad-ink: #1D1A16;
+  --ad-rgb-ink: 29 26 22;
+  --ad-ink-2: #3B352E;
+  --ad-rgb-ink-2: 59 53 46;
+  --ad-muted: #5C554B;
+  --ad-rgb-muted: 92 85 75;
+  --ad-act: #9E3B1E;
+  --ad-rgb-act: 158 59 30;
+  --ad-watch: #E1A23C;
+  --ad-rgb-watch: 225 162 60;
+  --ad-watch-ink: #8A5A00;
+  --ad-rgb-watch-ink: 138 90 0;
+  --ad-low: #E8DDC7;
+  --ad-rgb-low: 232 221 199;
+  --ad-nodata: #D3CABB;
+  --ad-rgb-nodata: 211 202 187;
+  --ad-model: #234A7A;
+  --ad-rgb-model: 35 74 122;
+  --ad-done: #2F5D3A;
+  --ad-rgb-done: 47 93 58;
+  --ad-highlight: #F2C98A;
+  --ad-rgb-highlight: 242 201 138;
+  --ad-font-display: "Newsreader", Georgia, "Noto Serif", serif;
+  --ad-font-text: "Inter", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Kannada", "Noto Sans Gujarati", "Noto Sans Oriya", system-ui, sans-serif;
+  --ad-shadow-float: 0 12px 32px rgb(29 26 22 / 0.16);
+  --md-sys-elevation-1: none;
+  --md-sys-elevation-2: var(--ad-shadow-float);
+  --md-sys-elevation-3: var(--ad-shadow-float);
+}
+
+/* focus: blue ring, 3 px, 2 px gap */
+:focus-visible { outline-color: var(--ad-model); }
+
+/* type: serif for what to read first; Indian scripts keep Noto Sans (no serif cut) */
+.md-display-small, .md-headline-medium, .md-headline-small, .ad-display {
+  font-family: var(--ad-font-display); font-weight: 500; letter-spacing: -0.01em;
+}
+:is(:lang(hi), :lang(mr), :lang(te), :lang(ta), :lang(bn), :lang(kn), :lang(gu), :lang(or)) :is(.md-display-small, .md-headline-medium, .md-headline-small, .ad-display) {
+  font-family: var(--ad-font-text); font-weight: 600; letter-spacing: 0;
+}
+.ad-display  { font-size: 4.25rem; line-height: 1;    letter-spacing: -0.02em; }
+.ad-headline { font-family: var(--ad-font-display); font-weight: 500; font-size: 3rem;    line-height: 1.05; }
+.ad-section  { font-family: var(--ad-font-display); font-weight: 500; font-size: 2rem;    line-height: 1.15; }
+.ad-number   { font-family: var(--ad-font-display); font-weight: 500; font-size: 2.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ad-lead     { font-size: 1.25rem;  line-height: 1.5; color: var(--ad-ink-2); }
+.ad-overline { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+

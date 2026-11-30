@@ -14,14 +14,15 @@ from typing import Annotated, Literal
 
 import orjson
 from fastapi import FastAPI, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi import Query
-from fastapi.responses import FileResponse, JSONResponse, ORJSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, ORJSONResponse, Response, StreamingResponse
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, ValidationError
 
 from . import actions as actions_mod
-from . import config, data, llm, personalize, ratelimit, seasons, tools
+from . import chat_stream, config, data, llm, personalize, ratelimit, seasons, tools, voice
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("annadrishti.api")
@@ -421,8 +422,7 @@ def _chat_too_large(msg: str) -> HTTPException:
     return HTTPException(status_code=413, detail={"error": "payload_too_large", "message": msg})
 
 
-@app.post("/api/chat")
-def chat(body: ChatRequest, request: Request):
+def _validate_chat(body: ChatRequest) -> None:
     if len(body.messages) > CHAT_MAX_MESSAGES:
         raise _chat_too_large(f"at most {CHAT_MAX_MESSAGES} messages per request")
     if any(len(m.content) > CHAT_MAX_MESSAGE_CHARS for m in body.messages):
@@ -435,6 +435,11 @@ def chat(body: ChatRequest, request: Request):
         raise llm.LLMUnavailable("GEMINI_API_KEY not set")
     if body.lgd is not None and data.district_by_lgd(body.lgd) is None:
         raise HTTPException(status_code=404, detail=f"unknown district lgd {body.lgd}")
+
+
+@app.post("/api/chat")
+def chat(body: ChatRequest, request: Request):
+    _validate_chat(body)
     who = ratelimit.caller(request)
     ratelimit.limiter.acquire("llm", who)  # chat is never cached: always counts
     token = _chat_caller.set(who)  # lets the farmer_advice tool bill its cache misses to this caller
@@ -448,6 +453,80 @@ def chat(body: ChatRequest, request: Request):
     finally:
         _chat_caller.reset(token)
     return {"reply": reply, "citations": lgds, "model": llm.effective_model()}
+
+
+@app.post("/api/chat/stream")
+async def chat_stream_endpoint(body: ChatRequest, request: Request):
+    """Same request/limits as /api/chat; replies with Server-Sent Events (docs/SCHEMA.md Addendum J)."""
+    _validate_chat(body)
+    who = ratelimit.caller(request)
+    ratelimit.limiter.acquire("llm", who)
+    _chat_caller.set(who)  # copied into the worker thread's context by chat_stream.stream_chat
+    msgs = [m.model_dump() for m in body.messages]
+
+    def run(on_event):
+        return llm.run_chat(msgs, body.scenario, body.lgd, body.role, body.language, on_event=on_event)
+
+    gen = chat_stream.stream_chat(request.is_disconnected, run, llm.effective_model(),
+                                  ctx=contextvars.copy_context())
+    return StreamingResponse(gen, media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no",
+                                      "Content-Encoding": "identity"})
+
+
+@app.post("/api/voice/{lgd}")
+async def voice_endpoint(lgd: int, request: Request):
+    """Voice question flow (docs/SCHEMA.md Addendum J). multipart (`audio` file) or JSON/form (`text`)."""
+    ctype = (request.headers.get("content-type") or "").lower()
+    audio = None
+    try:
+        if ctype.startswith("application/json"):
+            f = await request.json()
+            if not isinstance(f, dict):
+                raise ValueError
+            upload = None
+        else:
+            f = await request.form()
+            upload = f.get("audio")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=422, detail="body must be JSON, multipart or form data")
+
+    def field(name: str, default=None):
+        v = f.get(name)
+        return default if v in (None, "") else v
+
+    stage = str(field("stage", "ask"))
+    if stage not in voice.STAGES:
+        raise HTTPException(status_code=422, detail=f"stage must be one of {list(voice.STAGES)}")
+    language = str(field("language", "hi"))
+    if language not in voice.LANGUAGES:
+        raise HTTPException(status_code=422, detail=f"language must be one of {list(voice.LANGUAGES)}")
+    scenario = field("scenario")
+    if scenario is not None:
+        try:
+            scenario = seasons.validate(str(scenario)[:48])
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e))
+    try:
+        misses = max(0, min(9, int(field("misses", 0))))
+        duration = float(field("duration_s")) if field("duration_s") is not None else None
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=422, detail="misses must be an integer and duration_s a number")
+    text = field("text")
+    if text is not None:
+        text = str(text).strip()
+        if len(text) > voice.MAX_TEXT_CHARS:
+            raise HTTPException(status_code=413, detail={"error": "payload_too_large",
+                                                         "message": f"text must be at most {voice.MAX_TEXT_CHARS} characters"})
+    if upload is not None and hasattr(upload, "read"):
+        audio = voice.validate_audio(await upload.read(voice.MAX_AUDIO_BYTES + 1), upload.content_type, duration)
+    tts = str(field("tts", "1")).lower() not in ("0", "false", "no")
+    who = ratelimit.caller(request)
+    return await run_in_threadpool(
+        voice.handle, lgd, stage=stage, text=text, audio=audio, language=language, scenario=scenario,
+        session=str(field("session", "")) or None, misses=misses, tts=tts, who=who)
 
 
 # ------------------------------------------------------------------ frontend (SPA)

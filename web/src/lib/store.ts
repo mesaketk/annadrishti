@@ -1,10 +1,13 @@
 import { create } from 'zustand'
 import type { Department, District, Kpis, Lang, PhaseId } from '../types'
 import { isDept, isLang } from './plain'
-import { isRole, type Role } from './route'
+import { isRole, uiVersion, type Role } from './route'
 import { HIST_MAX, type HistoryLayerId } from './history'
 import type { LayerId, NfhsRound } from './scales'
-import { availablePhases, defaultPhase, defaultSeason, isPhase } from './scenario'
+import { availablePhases, defaultPhase, defaultSeason, dominantPhase, isPhase, seasonsOf } from './scenario'
+
+// v2 defaults to the ENSO-weighted `current` key when the data has it; v1 keeps the old default.
+const startPhase = (k: Kpis | null, season: string | null, ds: District[]): PhaseId => (uiVersion() === 'v2' ? dominantPhase(k, season, ds) : defaultPhase(k, season))
 
 export type View = 'map' | 'planner'
 export type Mode = 'now' | 'history'
@@ -62,6 +65,9 @@ interface State {
   // ---- history mode (planner + officer)
   mode: Mode
   setMode: (m: Mode) => void
+  /** v2: boolean view of `mode` (kept in sync). The India page toggles History with setHistoryMode(true|false). */
+  historyMode: boolean
+  setHistoryMode: (on: boolean) => void
   year: number
   setYear: (y: number) => void
   historyLayer: HistoryLayerId
@@ -72,10 +78,12 @@ interface State {
 
 export const useStore = create<State>((set) => ({
   districts: [], byLgd: new Map(), kpis: null, mock: false, loading: true, error: null,
-  setData: (districts, kpis, mock) => {
-    const season = defaultSeason(kpis)
-    set({ districts, kpis, mock, loading: false, error: null, byLgd: new Map(districts.map((d) => [d.lgd, d])), season, phase: defaultPhase(kpis, season) })
-  },
+  setData: (districts, kpis, mock) => set((s) => {
+    // a repeat load (dev StrictMode, refresh) keeps a selection the user or the URL already made
+    const keep = s.season != null && seasonsOf(kpis).some((x) => x.id === s.season)
+    const season = keep ? s.season : defaultSeason(kpis)
+    return { districts, kpis, mock, loading: false, error: null, byLgd: new Map(districts.map((d) => [d.lgd, d])), season, phase: keep ? s.phase : startPhase(kpis, season, districts) }
+  }),
   setError: (error) => set({ error, loading: false }),
 
   view: 'map', setView: (view) => set({ view }),
@@ -83,7 +91,7 @@ export const useStore = create<State>((set) => ({
   setSeason: (season) => set((s) => {
     // keep the chosen phase if the new season has it, else fall back to that season's default
     const ok = availablePhases(s.districts, season).includes(s.phase)
-    return { season, phase: ok ? s.phase : defaultPhase(s.kpis, season) }
+    return { season, phase: ok ? s.phase : startPhase(s.kpis, season, s.districts) }
   }),
   phase: 'elnino', setPhase: (phase) => set({ phase: isPhase(phase) ? phase : 'elnino' }),
   layer: 'risk', setLayer: (layer) => set({ layer }),
@@ -101,7 +109,8 @@ export const useStore = create<State>((set) => ({
   department: initDept(), setDepartment: (department) => { write(LS.dept, department); set({ department }) },
   myLgd: initLgd(), setMyLgd: (myLgd) => { write(LS.district, myLgd == null ? null : String(myLgd)); set({ myLgd }) },
 
-  mode: 'now', setMode: (mode) => set({ mode, playing: false }),
+  mode: 'now', setMode: (mode) => set({ mode, historyMode: mode === 'history', playing: false }),
+  historyMode: false, setHistoryMode: (on) => set({ historyMode: on, mode: on ? 'history' : 'now', playing: false }),
   year: HIST_MAX, setYear: (year) => set({ year }),
   historyLayer: 'h_rain', setHistoryLayer: (historyLayer) => set({ historyLayer }),
   playing: false, setPlaying: (playing) => set({ playing }),
