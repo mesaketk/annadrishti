@@ -67,7 +67,7 @@ export default function MapCard({ tab, setTab, highlight, clearHighlight }: { ta
           </span>
         )}
       </div>
-      <div className="mt-3 h-[min(62vh,520px)] min-h-[340px] overflow-hidden rounded-lg border border-ad-rule" role="group" aria-label={historyMode ? 'Map of past years' : `Map of districts: ${cur.label}`}>
+      <div className="mt-3 h-[min(64vh,560px)] min-h-[360px] overflow-hidden rounded-lg border border-ad-rule lg:h-[min(80vh,780px)] lg:min-h-[560px]" role="group" aria-label={historyMode ? 'Map of past years' : `Map of districts: ${cur.label}`}>
         <MapView
           legendInline counts={counts} layer={cur.layer} nfhs={cur.nfhs} highlight={historyMode ? null : highlight}
           onSelect={(lgd) => navigate(districtHref(lgd, season, phase))}

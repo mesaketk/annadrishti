@@ -42,7 +42,7 @@ export default function IndiaPage() {
       <main className="mx-auto max-w-[1360px] px-5 pb-10 pt-10 sm:px-10 sm:pt-14">
         <Headline rows={rows} />
 
-        <div className="mt-12 grid items-start gap-12 [grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr))]">
+        <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(340px,1fr)] xl:gap-12">
           <MapCard tab={tab} setTab={setTab} highlight={highlight} clearHighlight={() => setHighlight(null)} />
 
           <section aria-labelledby="first">

@@ -140,10 +140,13 @@ export default function MapView({ compact = false, onSelect, layer: layerProp, n
         attributionControl: { compact: true }, minZoom: 3, maxZoom: 10, dragRotate: false, pitchWithRotate: false, cooperativeGestures: false,
       })
       mapRef.current = map
+      // a pan/zoom started by the user (not by fitBounds) stops automatic refits on resize
+      map.on('movestart', (e: any) => { if (e?.originalEvent) userMovedRef.current = true })
       map.touchZoomRotate.disableRotation()
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
       map.on('load', async () => {
         const m = map!
+        if (!userMovedRef.current && !stateFilterRef.current) { m.resize(); m.fitBounds(INDIA_BOUNDS, { padding: 12, duration: 0 }) }
         const states = await statesPromise
         const firstSymbol = m.getStyle().layers?.find((l) => l.type === 'symbol')?.id
         if (!m.hasImage('hatch')) m.addImage('hatch', hatchImage())
@@ -211,13 +214,26 @@ export default function MapView({ compact = false, onSelect, layer: layerProp, n
     }
   }, [])
 
-  // ---- keep the canvas in step with its container (sheets, column changes)
+  // ---- keep the canvas in step with its container (sheets, column changes). While the user hasn't moved the
+  // map and no state is focused, refit to India so the country fills the (possibly larger) box after layout settles.
+  const userMovedRef = useRef(false)
+  const stateFilterRef = useRef(stateFilter)
+  stateFilterRef.current = stateFilter
   useEffect(() => {
     const el = box.current
     if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => mapRef.current?.resize())
+    let raf = 0
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const m = mapRef.current
+        if (!m) return
+        m.resize()
+        if (!userMovedRef.current && !stateFilterRef.current) m.fitBounds(INDIA_BOUNDS, { padding: 12, duration: 0 })
+      })
+    })
     ro.observe(el)
-    return () => ro.disconnect()
+    return () => { cancelAnimationFrame(raf); ro.disconnect() }
   }, [])
 
   // ---- paint choropleth
