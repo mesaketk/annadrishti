@@ -5,7 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: true } },
+    // ws: true lets the dev server proxy the live voice WebSocket (/api/live/{lgd}) as well
+    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: true, ws: true } },
   },
   build: {
     chunkSizeWarningLimit: 1500,

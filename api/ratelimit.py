@@ -139,6 +139,85 @@ def _window_retry(stamps: deque, now: float, windows: tuple[tuple[int, int], ...
     return math.ceil(worst) if worst > 0 else 0
 
 
+# ------------------------------------------------------------------ live voice sessions (WS /api/live/{lgd})
+LIVE_MAX_SECONDS = 300          # hard cap per session
+LIVE_PER_HOUR = 6               # sessions per IP per hour
+LIVE_CONCURRENT_PER_IP = 1
+DEFAULT_LIVE_DAILY_MINUTES = 120
+
+
+def live_daily_minutes() -> float:
+    try:
+        v = float(config.env("LIVE_DAILY_MINUTES", str(DEFAULT_LIVE_DAILY_MINUTES)) or DEFAULT_LIVE_DAILY_MINUTES)
+        return v if v >= 0 else float(DEFAULT_LIVE_DAILY_MINUTES)
+    except ValueError:
+        return float(DEFAULT_LIVE_DAILY_MINUTES)
+
+
+class LiveRejected(Exception):
+    def __init__(self, reason: str, retry_after_s: int):
+        super().__init__(reason)
+        self.reason = reason            # 'concurrent' | 'hourly' | 'daily_minutes'
+        self.retry_after_s = max(1, int(retry_after_s))
+
+
+class LiveLimiter:
+    """1 concurrent session per IP, `LIVE_PER_HOUR` per IP per hour, a global per-day minutes budget (per instance)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.reset()
+
+    def reset(self) -> None:
+        with self._lock:
+            self._active: dict[str, int] = {}
+            self._starts: dict[str, deque] = {}
+            self._day = int(_time() // 86400)
+            self._seconds_today = 0.0
+
+    def _roll(self, now: float) -> None:
+        day = int(now // 86400)
+        if day != self._day:
+            self._day, self._seconds_today = day, 0.0
+
+    def acquire(self, ip: str, bypass: bool = False) -> None:
+        now = _time()
+        with self._lock:
+            self._roll(now)
+            if self._seconds_today / 60.0 >= live_daily_minutes():
+                raise LiveRejected("daily_minutes", int((self._day + 1) * 86400 - now) + 1)
+            if not bypass:
+                if self._active.get(ip, 0) >= LIVE_CONCURRENT_PER_IP:
+                    raise LiveRejected("concurrent", 30)
+                log = self._starts.setdefault(ip, deque())
+                while log and log[0] <= now - 3600:
+                    log.popleft()
+                if len(log) >= LIVE_PER_HOUR:
+                    raise LiveRejected("hourly", math.ceil(log[0] + 3600 - now))
+            self._active[ip] = self._active.get(ip, 0) + 1
+            self._starts.setdefault(ip, deque()).append(now)
+            while len(self._starts) > MAX_KEYS:
+                del self._starts[next(iter(self._starts))]
+
+    def release(self, ip: str, seconds: float) -> None:
+        with self._lock:
+            self._roll(_time())
+            n = self._active.get(ip, 0) - 1
+            if n > 0:
+                self._active[ip] = n
+            else:
+                self._active.pop(ip, None)
+            self._seconds_today += max(0.0, float(seconds))
+
+    def minutes_today(self) -> float:
+        with self._lock:
+            self._roll(_time())
+            return round(self._seconds_today / 60.0, 2)
+
+
+live_limiter = LiveLimiter()
+
+
 class Limiter:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -153,6 +232,7 @@ class Limiter:
             self._tts_today = 0
             self._llm_minute: deque = deque()
             self._last_prune = _time()
+            live_limiter.reset()
 
     # -- housekeeping (caller holds the lock)
     def _maybe_prune(self, now: float) -> None:

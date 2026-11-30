@@ -94,15 +94,15 @@ if [ "${LOCAL_BUILD:-0}" = "1" ]; then
   gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
   docker build --platform linux/amd64 -f deploy/Dockerfile -t "$IMAGE:$TAG" -t "$IMAGE:latest" .
   docker push "$IMAGE:$TAG" && docker push "$IMAGE:latest"
-  ENVVARS="GEMINI_MODEL=$GEMINI_MODEL,VERTEX_LOCATION=${VERTEX_LOCATION:-global},XFF_POSITION=last"
+  ENVVARS="GEMINI_MODEL=$GEMINI_MODEL,VERTEX_LOCATION=${VERTEX_LOCATION:-global},XFF_POSITION=last,LIVE_LOCATION=us-central1,GOOGLE_CLOUD_PROJECT=$PROJECT"
   SECRET_LIST=""
-  if [ "$USE_VERTEX" = "1" ]; then ENVVARS="$ENVVARS,USE_VERTEX=1,GOOGLE_CLOUD_PROJECT=$PROJECT"; else SECRET_LIST="GEMINI_API_KEY=GEMINI_API_KEY:latest"; fi
+  if [ "$USE_VERTEX" = "1" ]; then ENVVARS="$ENVVARS,USE_VERTEX=1"; else SECRET_LIST="GEMINI_API_KEY=GEMINI_API_KEY:latest"; fi
   [ "$HAVE_BYPASS_SECRET" = "1" ] && SECRET_LIST="${SECRET_LIST:+$SECRET_LIST,}RATE_LIMIT_BYPASS_TOKEN=RATE_LIMIT_BYPASS_TOKEN:latest"
   SECRETS=()
   [ -n "$SECRET_LIST" ] && SECRETS=(--set-secrets "$SECRET_LIST")
   [ -n "$ARTIFACTS_GCS_URI" ] && ENVVARS="$ENVVARS,ARTIFACTS_GCS_URI=$ARTIFACTS_GCS_URI"
   gcloud run deploy "$SERVICE" --image "$IMAGE:$TAG" --region "$REGION" --project "$PROJECT" --platform managed \
-    --allow-unauthenticated --min-instances 0 --max-instances 5 --memory 1Gi --cpu 1 --concurrency 40 --timeout 120 \
+    --allow-unauthenticated --min-instances 0 --max-instances 5 --memory 1Gi --cpu 1 --concurrency 40 --timeout 600 --session-affinity \
     --port 8080 --set-env-vars "$ENVVARS" "${SECRETS[@]}"
 else
   echo "==> Cloud Build (tag $TAG) - this takes ~5-8 minutes"

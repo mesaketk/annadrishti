@@ -3,8 +3,10 @@ import DistrictCombobox from '../../components/DistrictCombobox'
 import { useStore } from '../../lib/store'
 import { useScenario } from '../../lib/useScenario'
 import { askVoice, isVoiceMock, playB64, startRecording, VoiceError, type Player, type Recorder, type VoiceLang, type VoiceResponse } from '../../lib/voice'
+import { liveSupported } from '../../lib/live'
+import LiveCallScreen from './LiveCall'
 import Pictogram from './Pictogram'
-import { LANGS, STR } from './strings'
+import { LANGS, LIVE, STR } from './strings'
 
 type Phase = 'idle' | 'listening' | 'confirm' | 'thinking' | 'speaking' | 'followup' | 'missed'
 
@@ -29,7 +31,7 @@ const Speaker = () => (
   </span>
 )
 
-export default function VoicePage({ lgd: lgdProp }: { lgd?: number }) {
+export function PushToTalk({ lgd: lgdProp, langInit }: { lgd?: number; langInit?: VoiceLang }) {
   const storeLang = useStore((s) => s.language)
   const setLanguage = useStore((s) => s.setLanguage)
   const myLgd = useStore((s) => s.myLgd)
@@ -44,7 +46,7 @@ export default function VoicePage({ lgd: lgdProp }: { lgd?: number }) {
   const district = lgd != null ? byLgd.get(lgd) : undefined
 
   const [hasSaved] = useState(() => { try { return localStorage.getItem('annadrishti.language') != null } catch { return false } })
-  const [chosen, setChosen] = useState<VoiceLang | null>(null)
+  const [chosen, setChosen] = useState<VoiceLang | null>(langInit ?? null)
   const lang: VoiceLang = chosen ?? (hasSaved ? readLang(storeLang) : 'hi') // app default for this screen is Hindi
   const t = STR[lang]
 
@@ -397,6 +399,57 @@ export default function VoicePage({ lgd: lgdProp }: { lgd?: number }) {
           <p className="m-0 text-xs text-ad-muted text-center">{STR.en.scenarios}{lang !== 'en' && <><br />{t.scenarios}</>}{isVoiceMock() && <><br />MOCK data (voice endpoint not deployed)</>}</p>
         </footer>
       </div>
+    </div>
+  )
+}
+
+const MODE_KEY = 'annadrishti.voiceMode'
+type Mode = 'live' | 'hold'
+
+/** /farmer/ask: native "Talk" call by default where supported; "Press and hold" is the fallback flow. */
+export default function VoicePage({ lgd: lgdProp }: { lgd?: number }) {
+  const supported = useMemo(() => liveSupported(), [])
+  const storeLang = useStore((s) => s.language)
+  const myLgd = useStore((s) => s.myLgd)
+  const setMyLgd = useStore((s) => s.setMyLgd)
+  const [hasSaved] = useState(() => { try { return localStorage.getItem('annadrishti.language') != null } catch { return false } })
+  const [lang, setLang] = useState<VoiceLang>(hasSaved ? readLang(storeLang) : 'hi')
+  const [mode, setMode] = useState<Mode>(() => {
+    if (!supported) return 'hold'
+    try { return localStorage.getItem(MODE_KEY) === 'hold' ? 'hold' : 'live' } catch { return 'live' }
+  })
+  const [notice, setNotice] = useState('')
+  const [picked, setPicked] = useState<number | null>(null)
+  const urlLgd = useMemo(() => { const v = Number(new URLSearchParams(window.location.search).get('lgd')); return Number.isFinite(v) && v > 0 ? v : undefined }, [])
+  const lgd = picked ?? lgdProp ?? urlLgd ?? myLgd ?? null
+  const t = LIVE[lang]
+
+  const choose = (m: Mode) => {
+    setNotice('')
+    try { if (localStorage.getItem('annadrishti.language') != null) setLang(readLang(useStore.getState().language)) } catch { /* private mode */ } // the other mode may have changed it
+    try { localStorage.setItem(MODE_KEY, m) } catch { /* private mode */ }
+    setMode(m)
+  }
+
+  const seg = (m: Mode, label: string) => (
+    <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => choose(m)}
+      className={`flex-1 min-h-[56px] rounded-full text-base font-semibold ${mode === m ? 'bg-ad-ink text-ad-card' : 'text-ad-ink-2'} ${FOCUS}`}>{label}</button>
+  )
+
+  return (
+    <div className="bg-ad-paper">
+      {supported && (
+        <div className="mx-auto w-full max-w-[430px] px-5 pt-3">
+          <div role="radiogroup" aria-label={t.modeLabel} className="flex gap-1 p-1 rounded-full border border-ad-edge bg-ad-card">
+            {seg('live', t.modeTalk)}{seg('hold', t.modeHold)}
+          </div>
+          {notice && <div role="alert" className="mt-3 rounded-xl border border-ad-ink bg-ad-card p-3 text-base">{notice}</div>}
+        </div>
+      )}
+      {mode === 'live' && supported
+        ? <LiveCallScreen lgd={lgd} lang={lang} onLang={setLang} onLgd={(l) => { setPicked(l); setMyLgd(l) }}
+            onFallback={(n) => { setNotice(n); setMode('hold') }} />
+        : <PushToTalk key={lang} lgd={lgd ?? undefined} langInit={supported || hasSaved ? lang : undefined} />}
     </div>
   )
 }

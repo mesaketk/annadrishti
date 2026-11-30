@@ -40,3 +40,11 @@ def mock_llm() -> bool:
 
 def use_vertex() -> bool:
     return env("USE_VERTEX", "0") in ("1", "true", "True", "yes")
+
+
+def live_model() -> str:
+    return env("LIVE_MODEL", "gemini-live-2.5-flash-native-audio")  # type: ignore[return-value]
+
+
+def live_location() -> str:
+    return env("LIVE_LOCATION", "us-central1")  # type: ignore[return-value]

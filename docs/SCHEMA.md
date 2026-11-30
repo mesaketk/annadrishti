@@ -225,3 +225,28 @@ Response JSON:
   "misses": 0 }
 ```
 Advice lines come from `api/advice_lines.py` (a reviewed, versioned list keyed by crop × season × hazard × language) with numbers filled from the district data; Gemini only classifies intent, picks lines and phrases the confirm question. Second consecutive miss → `stage: "handoff"`.
+
+## Addendum K — live voice conversation (Gemini Live, native audio)
+Model: `gemini-live-2.5-flash-native-audio` on Vertex AI, location **us-central1** (env `LIVE_MODEL`, `LIVE_LOCATION`; `global`/`asia-south1` return 1008 for this project). Verified 2026-11-30: tool calling + native speech in hi-IN / mr-IN / te-IN, ~4 s to first audio including one tool round trip.
+
+### `WS /api/live/{lgd}?language=hi&scenario=<key>`
+Browser never talks to Gemini directly; the server proxies (credentials stay server-side).
+Client → server (JSON text frames unless noted):
+- binary frame: 16-bit PCM mono **16 kHz** little-endian mic audio, ~40–100 ms per frame
+- `{"type":"text","text":"..."}` typed turn (fallback)
+- `{"type":"end"}` hang up
+Server → client:
+- `{"type":"ready","session":"...","language":"hi","district":"Kalaburagi","max_seconds":300}`
+- binary frame: 16-bit PCM mono **24 kHz** model speech
+- `{"type":"heard","text":"...","final":bool}` farmer's words (input transcription)
+- `{"type":"said","text":"...","final":bool}` agent's words (output transcription, for captions)
+- `{"type":"step","tool":"farmer_advice","label":"Looking up advice for gram in Kalaburagi"}` when a tool runs
+- `{"type":"interrupted"}` farmer barged in → client must stop playback immediately and flush its queue
+- `{"type":"turn_done","grounded":true|false,"unverified_numbers":["40"]}` after each agent turn: every number in the agent's transcript is checked against the tool results of the session; any number not found is listed (UI shows "Please verify: this number was not from the data")
+- `{"type":"handoff","label":"Kisan Call Centre","phone":"1800-180-1551"}` when the model calls `handoff` or the session ends abnormally
+- `{"type":"error","error":"...","fallback":"push_to_talk"}` then close (quota 429/1008, auth, timeout) → UI switches to the existing `/api/voice` flow
+- `{"type":"ended","reason":"user"|"timeout"|"limit"}`
+
+Tools available to the live model (server executes, results sent back as tool responses): `get_outlook(lgd?, season?)` (season_outlook plain + rain/heat numbers), `farmer_advice(crop?, question_type, holding?, water?)` → **reviewed lines from `api/advice_lines.py`** filled from district data (the model must speak only these lines, paraphrasing allowed, no new numbers), `get_district_summary(lgd?)` (band, rank, harvest change, stunting), `handoff(reason)`.
+System instruction: plain, warm, short (≤ 2 sentences per turn), the farmer's language, ask one clarifying question at a time (crop, district), never invent numbers or advice not returned by a tool, offer the Kisan Call Centre for anything outside farming advice or after two misunderstandings, always end with a short safety line ("This is an early warning from past years, not a certain forecast").
+Limits: max 5 min per session, 1 concurrent session per IP, 6 sessions/hour per IP, global `LIVE_DAILY_MINUTES` (default 120). Counted in `/api/health` (`live_minutes_today`). MOCK_LLM: server plays a canned scripted exchange (no Gemini) with real tool results so the UI can be built offline.

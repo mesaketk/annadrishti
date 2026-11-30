@@ -36,10 +36,10 @@ steps:
     args:
       - -ceu
       - |
-        ENVVARS="GEMINI_MODEL=${_GEMINI_MODEL},VERTEX_LOCATION=${_VERTEX_LOCATION},XFF_POSITION=last"
+        ENVVARS="GEMINI_MODEL=${_GEMINI_MODEL},VERTEX_LOCATION=${_VERTEX_LOCATION},XFF_POSITION=last,LIVE_LOCATION=us-central1,GOOGLE_CLOUD_PROJECT=$PROJECT_ID"
         SECRET_LIST=""
         if [ "${_USE_VERTEX}" = "1" ]; then
-          ENVVARS="$$ENVVARS,USE_VERTEX=1,GOOGLE_CLOUD_PROJECT=$PROJECT_ID"
+          ENVVARS="$$ENVVARS,USE_VERTEX=1"
         else
           SECRET_LIST="GEMINI_API_KEY=GEMINI_API_KEY:latest"
         fi
@@ -59,7 +59,7 @@ steps:
           --allow-unauthenticated \
           --min-instances 0 --max-instances 5 \
           --memory 1Gi --cpu 1 \
-          --concurrency 40 --timeout 120 \
+          --concurrency 40 --timeout 600 --session-affinity \
           --port 8080 \
           --set-env-vars "$$ENVVARS" \
           "$${SECRETS[@]}"

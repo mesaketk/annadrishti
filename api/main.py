@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import orjson
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, WebSocket
 from starlette.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, ORJSONResponse, Respon
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, ValidationError
 
 from . import actions as actions_mod
-from . import chat_stream, config, data, llm, personalize, ratelimit, seasons, tools, voice
+from . import chat_stream, config, data, live, llm, personalize, ratelimit, seasons, tools, voice
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("annadrishti.api")
@@ -174,6 +174,11 @@ def health():
     districts, mock = data.get_districts()
     return {"status": "ok", "data_mode": "mock" if mock else "real", "n_districts": len(districts),
             **ratelimit.limiter.snapshot(),
+            "live_minutes_today": ratelimit.live_limiter.minutes_today(),
+            "live": {"ready": live.live_ready(), "mock": config.mock_llm(), "model": config.live_model(),
+                     "location": config.live_location(), "daily_minutes_cap": ratelimit.live_daily_minutes(),
+                     "max_seconds": ratelimit.LIVE_MAX_SECONDS, "per_ip_per_hour": ratelimit.LIVE_PER_HOUR,
+                     "concurrent_per_ip": ratelimit.LIVE_CONCURRENT_PER_IP},
             "llm": {"ready": llm.llm_ready(), "mock": config.mock_llm(), "model": llm.effective_model(),
                     "backend": "vertex-ai" if config.use_vertex() else "gemini-api" if config.env("GEMINI_API_KEY")
                     else "vertex" if config.use_vertex() else "none"}}
@@ -530,6 +535,11 @@ async def voice_endpoint(lgd: int, request: Request):
 
 
 # ------------------------------------------------------------------ frontend (SPA)
+@app.websocket("/api/live/{lgd}")
+async def live_endpoint(websocket: WebSocket, lgd: int):
+    await live.endpoint(websocket, lgd)
+
+
 @app.get("/{full_path:path}", include_in_schema=False)
 def spa(full_path: str):
     if full_path == "api" or full_path.startswith("api/"):

@@ -236,3 +236,30 @@ curl -X POST localhost:8080/api/voice/486 -F audio=@question.webm\;type=audio/we
 
 The advice lines are a FIRST DRAFT (`ADVICE_VERSION` in `advice_lines.py`): have a KVK / state agriculture department
 review the agronomy, and native speakers review the Hindi, Marathi and Telugu, before public launch.
+
+## Live voice conversation (`WS /api/live/{lgd}`, docs/SCHEMA.md Addendum K)
+
+`ws(s)://HOST/api/live/{lgd}?language=hi&scenario=<key>` proxies the browser to Gemini Live (native audio, Vertex AI, model
+`gemini-live-2.5-flash-native-audio` in **us-central1**). Defaults: `language=hi` (en, hi, mr, te, bn, ta, kn, gu, or),
+`scenario` = the sowing-now season `:current`. Credentials stay on the server (ADC locally via `GOOGLE_APPLICATION_CREDENTIALS`,
+the runtime service account on Cloud Run; needs `GOOGLE_CLOUD_PROJECT`).
+
+Client -> server: binary = 16 kHz mono PCM16 mic audio; `{"type":"text","text":"..."}`; `{"type":"end"}`.
+Server -> client: `ready` `{session, language, district, max_seconds}`; binary = 24 kHz mono PCM16 speech;
+`heard` / `said` `{text, final}`; `step` `{tool, label}`; `interrupted` (stop playback and flush); `turn_done`
+`{grounded, unverified_numbers[]}` (every number the agent said is checked against this session's tool results);
+`handoff` `{label, phone}`; `error` `{error, fallback:"push_to_talk"[, retry_after_s]}` then close; `ended` `{reason}`.
+Tools run server-side: `get_outlook`, `farmer_advice` (reviewed lines from `advice_lines.py` only), `get_district_summary`, `handoff`.
+
+Limits (per instance): 1 concurrent session per IP, 6 per hour per IP, 300 s per session, `LIVE_DAILY_MINUTES` global per day.
+Over a limit the socket sends `error` (`rate_limited` / `budget_reached`, with `fallback`) and closes. `/api/health` adds
+`live_minutes_today` and `live` (caps). `MOCK_LLM=1` plays a scripted exchange (real tool results, silent PCM) without Gemini.
+
+| Env | Default | |
+|---|---|---|
+| `LIVE_MODEL` | `gemini-live-2.5-flash-native-audio` | Live model id |
+| `LIVE_LOCATION` | `us-central1` | Vertex location (global / asia-south1 return 1008) |
+| `LIVE_DAILY_MINUTES` | `120` | global minutes per day (per instance) |
+
+Cloud Run needs `--timeout 600 --session-affinity` for WebSockets (set in `deploy/`). Deploy check:
+`python3 api/scripts/live_smoke.py --url wss://HOST --lgd 538 --text "कलबुर्गी में इस बार बारिश कैसी रहेगी?"`.

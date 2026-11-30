@@ -96,3 +96,85 @@ export const STR: Record<VoiceLang, Strings> = {
     pictures: { sow_on_time: 'Sow on time', save_water: 'Save water', insurance: 'Crop insurance', dry_spell: 'Dry spell risk', heat: 'Heat risk' },
   },
 }
+
+// ---- live (voice-to-voice) mode copy
+export interface LiveStrings {
+  modeTalk: string; modeHold: string; modeLabel: string
+  title: string; intro: string; start: string; connecting: string; connectingWords: string
+  listening: string; speaking: string; mute: string; unmute: string; muted: string; end: string
+  left: string; typeInstead: string; typeLabel: string; typePlaceholder: string; send: string
+  you: string; advisor: string; fromData: string; checkNumber: (n: string) => string
+  handoff: string; busy: string; micDenied: string; micUnsupported: string; lost: string
+  endedTitle: string; endedLimit: string; adviceHead: string; noAdvice: string; share: string; copied: string; again: string
+  pickDistrict: string; language: string; shareHead: string; step: string
+  pictures: Record<string, string>
+}
+
+// needs native-speaker review (all hi/mr/te strings below)
+export const LIVE: Record<VoiceLang, LiveStrings> = {
+  hi: {
+    modeTalk: 'बात करें', modeHold: 'दबाकर बोलें', modeLabel: 'पूछने का तरीका',
+    title: 'सलाहकार से बात करें', intro: 'बटन दबाइए और सीधे बोलिए। सलाहकार आपके ज़िले के आँकड़ों से जवाब देगा।',
+    start: 'बात शुरू करें', connecting: 'जुड़ रहे हैं', connectingWords: 'जुड़ रहे हैं…',
+    listening: 'सुन रहे हैं', speaking: 'सलाहकार बोल रहा है', mute: 'माइक बंद', unmute: 'माइक चालू', muted: 'माइक बंद है', end: 'बात ख़त्म करें',
+    left: 'बाकी', typeInstead: 'लिखकर पूछें', typeLabel: 'अपना सवाल लिखिए', typePlaceholder: 'जैसे: इस बार क्या बोऊँ?', send: 'भेजें',
+    you: 'आप', advisor: 'सलाहकार', fromData: 'ज़िले के आँकड़ों से', checkNumber: (n) => `कृपया जाँच लें: ${n} आँकड़ों से नहीं था`,
+    handoff: 'किसान कॉल सेंटर को फ़ोन करें', busy: 'अभी बात करने की सेवा व्यस्त है। आप दबाकर बोलकर पूछ सकते हैं।',
+    micDenied: 'माइक की अनुमति बंद है। फ़ोन की सेटिंग में चालू कीजिए, या दबाकर बोलने वाला तरीका चुनिए।', micUnsupported: 'यह फ़ोन सीधी बात नहीं कर सकता। दबाकर बोलिए।',
+    lost: 'कनेक्शन टूट गया।',
+    endedTitle: 'बात पूरी हुई', endedLimit: 'समय पूरा हो गया।', adviceHead: 'सलाह', noAdvice: 'कोई सलाह दर्ज नहीं हुई।', share: 'भेजें', copied: 'नक़ल हो गया', again: 'फिर बात करें',
+    pickDistrict: 'अपना ज़िला चुनिए', language: 'भाषा', shareHead: 'अन्नदृष्टि', step: 'देख रहे हैं',
+    pictures: { sow_on_time: 'समय पर बोइए', save_water: 'पानी बचाइए', insurance: 'फसल बीमा', dry_spell: 'सूखे का ख़तरा', heat: 'गर्मी का ख़तरा' },
+  },
+  mr: {
+    modeTalk: 'बोला', modeHold: 'दाबून बोला', modeLabel: 'विचारण्याची पद्धत',
+    title: 'सल्लागाराशी बोला', intro: 'बटण दाबा आणि थेट बोला. सल्लागार तुमच्या जिल्ह्याच्या आकडेवारीतून उत्तर देईल.',
+    start: 'बोलणे सुरू करा', connecting: 'जोडत आहोत', connectingWords: 'जोडत आहोत…',
+    listening: 'ऐकत आहोत', speaking: 'सल्लागार बोलत आहे', mute: 'माइक बंद', unmute: 'माइक चालू', muted: 'माइक बंद आहे', end: 'बोलणे संपवा',
+    left: 'उरले', typeInstead: 'लिहून विचारा', typeLabel: 'तुमचा प्रश्न लिहा', typePlaceholder: 'उदा. यंदा काय पेरू?', send: 'पाठवा',
+    you: 'तुम्ही', advisor: 'सल्लागार', fromData: 'जिल्ह्याच्या आकडेवारीतून', checkNumber: (n) => `कृपया तपासा: ${n} आकडेवारीतून नव्हता`,
+    handoff: 'किसान कॉल सेंटरला फोन करा', busy: 'थेट बोलण्याची सेवा सध्या व्यस्त आहे. तुम्ही दाबून बोलून विचारू शकता.',
+    micDenied: 'मायक्रोफोनची परवानगी बंद आहे. फोनच्या सेटिंगमध्ये चालू करा, किंवा दाबून बोलण्याची पद्धत निवडा.', micUnsupported: 'हा फोन थेट संभाषण करू शकत नाही. दाबून बोला.',
+    lost: 'कनेक्शन तुटले.',
+    endedTitle: 'बोलणे पूर्ण झाले', endedLimit: 'वेळ संपली.', adviceHead: 'सल्ला', noAdvice: 'कोणताही सल्ला नोंदवला नाही.', share: 'पाठवा', copied: 'कॉपी झाले', again: 'पुन्हा बोला',
+    pickDistrict: 'तुमचा जिल्हा निवडा', language: 'भाषा', shareHead: 'अन्नदृष्टी', step: 'पाहत आहोत',
+    pictures: { sow_on_time: 'वेळेवर पेरा', save_water: 'पाणी वाचवा', insurance: 'पीक विमा', dry_spell: 'कोरड्या काळाचा धोका', heat: 'उष्णतेचा धोका' },
+  },
+  te: {
+    modeTalk: 'మాట్లాడండి', modeHold: 'నొక్కి పట్టండి', modeLabel: 'అడిగే పద్ధతి',
+    title: 'సలహాదారుతో మాట్లాడండి', intro: 'బటన్ నొక్కి నేరుగా మాట్లాడండి. సలహాదారు మీ జిల్లా లెక్కల ఆధారంగా చెబుతారు.',
+    start: 'మాట్లాడటం మొదలుపెట్టండి', connecting: 'కలుపుతున్నాం', connectingWords: 'కలుపుతున్నాం…',
+    listening: 'వింటున్నాం', speaking: 'సలహాదారు మాట్లాడుతున్నారు', mute: 'మైక్ ఆఫ్', unmute: 'మైక్ ఆన్', muted: 'మైక్ ఆఫ్‌లో ఉంది', end: 'కాల్ ముగించండి',
+    left: 'మిగిలింది', typeInstead: 'టైప్ చేసి అడగండి', typeLabel: 'మీ ప్రశ్న రాయండి', typePlaceholder: 'ఉదా: ఈసారి ఏం విత్తాలి?', send: 'పంపండి',
+    you: 'మీరు', advisor: 'సలహాదారు', fromData: 'జిల్లా లెక్కల నుండి', checkNumber: (n) => `దయచేసి చూడండి: ${n} లెక్కల నుండి కాదు`,
+    handoff: 'కిసాన్ కాల్ సెంటర్‌కు ఫోన్ చేయండి', busy: 'ప్రత్యక్ష సంభాషణ ఇప్పుడు బిజీగా ఉంది. మీరు నొక్కి పట్టి మాట్లాడి అడగవచ్చు.',
+    micDenied: 'మైక్ అనుమతి ఆఫ్‌లో ఉంది. ఫోన్ సెట్టింగ్స్‌లో ఆన్ చేయండి, లేదా నొక్కి పట్టే పద్ధతి ఎంచుకోండి.', micUnsupported: 'ఈ ఫోన్‌లో ప్రత్యక్ష సంభాషణ కుదరదు. నొక్కి పట్టి మాట్లాడండి.',
+    lost: 'కనెక్షన్ తెగిపోయింది.',
+    endedTitle: 'కాల్ ముగిసింది', endedLimit: 'సమయం అయిపోయింది.', adviceHead: 'సలహా', noAdvice: 'సలహా ఏదీ నమోదు కాలేదు.', share: 'పంపండి', copied: 'కాపీ అయింది', again: 'మళ్లీ మాట్లాడండి',
+    pickDistrict: 'మీ జిల్లాను ఎంచుకోండి', language: 'భాష', shareHead: 'అన్నదృష్టి', step: 'చూస్తున్నాం',
+    pictures: { sow_on_time: 'సమయానికి విత్తండి', save_water: 'నీటిని ఆదా చేయండి', insurance: 'పంట బీమా', dry_spell: 'పొడి వాతావరణ ముప్పు', heat: 'వేడి ముప్పు' },
+  },
+  en: {
+    modeTalk: 'Talk', modeHold: 'Press and hold', modeLabel: 'How to ask',
+    title: 'Talk to the advisor', intro: 'Tap the button and speak. The advisor answers from your district data.',
+    start: 'Start talking', connecting: 'Connecting', connectingWords: 'Connecting…',
+    listening: 'Listening', speaking: 'Advisor is speaking', mute: 'Mute', unmute: 'Unmute', muted: 'Microphone is off', end: 'End call',
+    left: 'left', typeInstead: 'Type instead', typeLabel: 'Type your question', typePlaceholder: 'e.g. What should I sow this time?', send: 'Send',
+    you: 'You', advisor: 'Advisor', fromData: 'From the district data', checkNumber: (n) => `Please check: ${n} was not from the data`,
+    handoff: 'Call Kisan Call Centre 1800-180-1551', busy: 'Live talk is busy right now — you can still ask by pressing and holding.',
+    micDenied: 'Microphone access is blocked. Turn it on in your phone settings, or use Press and hold.', micUnsupported: 'This phone cannot do live talk. Please use Press and hold.',
+    lost: 'The connection dropped.',
+    endedTitle: 'Call ended', endedLimit: 'Time limit reached.', adviceHead: 'Advice', noAdvice: 'No advice was recorded.', share: 'Share', copied: 'Copied', again: 'Talk again',
+    pickDistrict: 'Choose your district', language: 'Language', shareHead: 'AnnaDrishti', step: 'Looking up',
+    pictures: { sow_on_time: 'Sow on time', save_water: 'Save water', insurance: 'Crop insurance', dry_spell: 'Dry spell risk', heat: 'Heat risk' },
+  },
+}
+
+/** Keyword -> pictogram, matched on the agent's words. First match wins. */
+export const PICTURE_WORDS: [string, RegExp][] = [
+  ['insurance', /insur|बीमा|विमा|బీమా/i],
+  ['dry_spell', /dry|drought|सूख|कोरड|పొడి|కరువు/i],
+  ['heat', /heat|hot|गर्मी|उष्ण|वेड|వేడి/i],
+  ['save_water', /water|irrigat|पानी|सिंचाई|पाणी|नీరు|నీటి/i],
+  ['sow_on_time', /sow|बो[ईऊएओ]|बुवाई|पेर|पेरणी|విత్త/i],
+]
