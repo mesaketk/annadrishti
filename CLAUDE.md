@@ -2,11 +2,11 @@
 
 A climate-informed early-warning system for food security across India's 753 districts. It was built for the Google Cloud AI Builder Cup 2026. See `README.md` for the full overview.
 
-## Current task: UI redesign for the pitch
+## Current task: evaluation, method fixes and benchmark slide (resume)
 
-**Read `design/HANDOFF.md` first.** It has the prioritised plan, the field mappings, and acceptance checks.
-- Phase 0: apply the theme in `design/theme/APPLY.md`.
-- Phase 1: build the four pitch screens. The specs are in `design/prototypes/`: `Story`, `Main`, `Trace` and `Voice` (`.dc.html`).
+**Read `docs/HANDOFF_EVAL.md` first and continue from its "What to do now" list.** It is the complete brief for
+this run (the earlier conversation did not move with the project). The plan with pre-registered gates is
+`docs/EVAL_PLAN.md`. The UI redesign is done (`design/HANDOFF.md` is background only).
 
 ## Layout
 
