@@ -14,7 +14,7 @@ export interface SourceGroup { name: string; items: { id: SourceId; label: strin
 
 export const SOURCE_GROUPS: SourceGroup[] = [
   { name: 'Weather & climate', items: [
-    { id: 'imd', label: 'IMD rainfall, 25 yrs' }, { id: 'chirps', label: 'Satellite rain' },
+    { id: 'imd', label: 'IMD daily rainfall' }, { id: 'chirps', label: 'Satellite rain' },
     { id: 'modis', label: 'Crop greenness' }, { id: 'era5', label: 'Soil moisture' },
     { id: 'enso', label: 'El Niño outlook (NOAA)' }] },
   { name: 'Farms & food', items: [
@@ -118,7 +118,7 @@ export const TILE_LINEAGE: Record<TileId, LineageChip[]> = {
     { kind: 'data', label: 'Population (Census)', source: 'census' }, { kind: 'data', label: 'Crop yields', source: 'crops' },
     { kind: 'formula', label: 'Shortfall × pulses share' }],
   rainshift: [
-    { kind: 'data', label: 'IMD rainfall 1990–2025', source: 'imd' },
+    { kind: 'data', label: 'IMD rainfall 1990–2026', source: 'imd' },
     { kind: 'formula', label: 'Trend (Theil–Sen) + regional pooling' }],
 }
 
