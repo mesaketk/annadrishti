@@ -451,7 +451,9 @@ def sanity(season, S, E, D, m12, BW, W):
             s1["pass"] = bool(s1["mean_abs_change_pp"] <= 1.0)
             s2 = dict(mean_change_pp_per_plus1C=float(g2.d.mean()), share_rows_negative=float((g2.d < 0).mean()), n=int(len(g2)))
             s2["pass"] = bool(s2["mean_change_pp_per_plus1C"] < 0)
-            out[m] = dict(S1=s1, S2=s2)
+            gl = S[(S.cwx_wheat_irr_share >= 0.8) & (S.model == m)]          # literal plan group (no wheat-share restriction), reported for transparency
+            l1 = gl[gl.scenario == "rain_m10"].d; l2 = gl[gl.scenario == "tmax_p1"].d
+            out[m] = dict(S1=s1, S2=s2, literal_group_no_share_filter=dict(n_rows=int(len(l1)), S1_mean_abs_pp=float(l1.abs().mean()), S2_mean_pp=float(l2.mean())))
     else:
         grp = S[(S.cwx_irr_share <= 0.3)]            # rainfed share = 1 - crop-area-weighted irrigated share >= 0.7
         out["n_districts_S3_group"] = int(grp.lgd.nunique())
@@ -504,6 +506,52 @@ def explanation(season, S, D, m12, Wt, cns):
                 row[f"{m}_{lab}"] = float(v.iloc[0]) if len(v) else None
         rows.append(row)
     return rows
+
+
+# ── what the crop-level data say about irrigated wheat (empirical, no model) ─────────────────────────────────────────────
+def _dm(v, codes, k):
+    return v - (np.bincount(codes, v, k) / np.maximum(np.bincount(codes, minlength=k), 1))[codes]
+
+
+def _fe_slopes(y, X, lg, yr, twfe=False):
+    """OLS of wheat yield deviation (pp) on [OND rain anomaly per +10 pp, Feb-Mar degree-days above 34 C] with district fixed effects (+ year fixed effects if twfe)"""
+    kl, ky = lg.max() + 1, yr.max() + 1
+    cols = [y, X[:, 0], X[:, 1]]
+    for _ in range(6 if twfe else 1):
+        if twfe:
+            cols = [_dm(c, yr, ky) for c in cols]
+        cols = [_dm(c, lg, kl) for c in cols]
+    return np.linalg.lstsq(np.column_stack(cols[1:]), cols[0], rcond=None)[0]
+
+
+def wheat_empirical(n_boot=1000, seed=11):
+    """Does irrigated wheat respond to Oct-Dec rain and Feb-Mar heat in the data? crop-level wheat yield deviation (APY, trailing-trend based, 04b definition) vs the shipped OND rain
+    anomaly and CropWX wheat heat degree-days (district-level, window = grain fill). District fixed effects remove the geography confound (hot districts differ in yield growth)."""
+    CYR = pd.read_parquet(ART / "cropwx_crop_year.parquet")
+    w = CYR[CYR.cname == "Wheat_rabi"]
+    pan = pd.read_parquet(ART / "_ml_panel_rabi_v7.parquet")[["lgd", "year", "ond_anomaly_pct", "tmax_febmar_anom"]]
+    d = w.merge(pan, on=["lgd", "year"]).dropna(subset=["ydev_crop", "ond_anomaly_pct", "heat_dd", "irr_share"]).copy()
+    rng = np.random.default_rng(seed); out = {}
+    for nm, g in (("irrigated_ge_0.8", d[d.irr_share >= 0.8]), ("rainfed_le_0.3", d[d.irr_share <= 0.3]), ("irrigated_ge_0.8_since_2010", d[(d.irr_share >= 0.8) & (d.year >= 2010)])):
+        g = g.reset_index(drop=True)
+        y = g.ydev_crop.values; X = np.column_stack([g.ond_anomaly_pct.values / 10.0, g.heat_dd.values])
+        lg = pd.factorize(g.lgd)[0]; yr = pd.factorize(g.year)[0]
+        r = dict(n=int(len(g)), n_districts=int(g.lgd.nunique()), sd_ydev_pp=float(g.ydev_crop.std()),
+                 mean_heat_dd=float(g.heat_dd.mean()), sd_heat_dd_within_district=float(np.std(_dm(g.heat_dd.values, lg, lg.max() + 1))))
+        r["spearman_raw"] = dict(ond_rain=rho_(y, g.ond_anomaly_pct.values), heat_dd=rho_(y, g.heat_dd.values))
+        yrs = np.unique(yr); idx = {k: np.where(yr == k)[0] for k in yrs}
+        for tag, tw in (("district_fe", False), ("district_and_year_fe", True)):
+            b = _fe_slopes(y, X, lg, yr, tw); bs = []
+            for _ in range(n_boot):
+                ii = np.concatenate([idx[k] for k in rng.choice(yrs, size=len(yrs), replace=True)])
+                bs.append(_fe_slopes(y[ii], X[ii], lg[ii], yr[ii], tw))
+            bs = np.array(bs)
+            r[tag] = dict(pp_per_plus10pp_ond_rain=float(b[0]), ci90_rain=[float(x) for x in np.percentile(bs[:, 0], [5, 95])],
+                          pp_per_extra_degree_day_gt34C=float(b[1]), ci90_heat=[float(x) for x in np.percentile(bs[:, 1], [5, 95])])
+        out[nm] = r
+    out["definition"] = "crop-level wheat ydev (pp) ~ OND anomaly/10 + wheat grain-fill degree-days>34C, district FE (+year FE); block bootstrap over years (1000, seed 11); irr_share uses years <= Y-1"
+    save_json(clean(out), BENCH / "cropwx_wheat_empirical.json")
+    return out
 
 
 # ── adoption gate (EVAL_PLAN section 3, literal) ────────────────────────────────────────────────────────────────────────
@@ -643,6 +691,36 @@ def report():
             L.append(f"| {x.get('district')} | {x.get('state')} | {f_(x.get('area_ha'), 0)} | {f_(x.get('irr_share'), 2)} | " + " | ".join(f_(x.get(f"{m}_{lab}"), 2) for lab in ("rain_minus10pct_pp", "heat_plus1C_pp") for m in MODELS) + " |")
         L += [""]
         L += ["Top gain features of (b): " + ", ".join(f"{k} {v}" for k, v in list(r["feature_importance_b_gain_pct"].items())[:8]), ""]
+    try:
+        cov = json.load(open(BENCH / "cropwx_coverage.json"))
+        L += ["## Crop coverage (check a)", "", "Share of national season foodgrain area (APY / UPAG harmonised, as 01_crops) covered by the chosen crops, by crop year; target >= 85 %.", ""]
+        for s_, c_ in cov.items():
+            L.append(f"- {s_}: min over 2000-2024 {c_['min']:.3f}, min over 2003-2024 {c_['min_year_from_2003']:.3f}, mean {c_['mean']:.3f}; crops {', '.join(c_['crops'])}; largest uncovered crops 2018 (ha): {c_['uncovered_top_crops_2018']}. "
+                     + "Years below 0.85: " + (", ".join(f"{k}={v:.3f}" for k, v in c_["by_year"].items() if v < 0.85) or "none"))
+        L.append("")
+    except FileNotFoundError:
+        pass
+    try:
+        we = json.load(open(BENCH / "cropwx_wheat_empirical.json"))
+        L += ["## Irrigated wheat: what the data show (crop-level wheat yield deviation, no model)", "", we["definition"], "",
+              "| group | n | districts | rain: pp per +10 pp OND rain (district FE) [90% CI] | heat: pp per extra degree-day >34 C (district FE) [90% CI] | rain (district+year FE) | heat (district+year FE) | raw Spearman rain / heat |", "|---|---|---|---|---|---|---|---|"]
+        for k, v in we.items():
+            if k == "definition":
+                continue
+            a_, b_ = v["district_fe"], v["district_and_year_fe"]
+            L.append(f"| {k} | {v['n']} | {v['n_districts']} | {a_['pp_per_plus10pp_ond_rain']:.3f} [{a_['ci90_rain'][0]:.3f}, {a_['ci90_rain'][1]:.3f}] | {a_['pp_per_extra_degree_day_gt34C']:.3f} [{a_['ci90_heat'][0]:.3f}, {a_['ci90_heat'][1]:.3f}] | "
+                     f"{b_['pp_per_plus10pp_ond_rain']:.3f} [{b_['ci90_rain'][0]:.3f}, {b_['ci90_rain'][1]:.3f}] | {b_['pp_per_extra_degree_day_gt34C']:.3f} [{b_['ci90_heat'][0]:.3f}, {b_['ci90_heat'][1]:.3f}] | {f_(v['spearman_raw']['ond_rain'])} / {f_(v['spearman_raw']['heat_dd'])} |")
+        L.append("")
+    except FileNotFoundError:
+        pass
+    L += ["## Leakage audit (S4), traced feature by feature", "",
+          "Verified by running code: `12_cropwx_features.py --selfcheck` recomputes sampled features with all daily weather after the crop-cycle end blanked and irrigated-share years >= Y blanked (126 comparisons, 0 differences); "
+          "the forward-vs-LOYO rho gap (table above) is far below 0.10. Read from code: wsi / wsi_rainfed / irr_share / excess_months / sm_anom / win_rain_anom / win_tmax_anom / heat_dd / cold_days use daily rain, tmax, tmin only inside the crop cycle (rabi cycles truncated at 31 March of Y+1, see fix below); "
+          "ICRISAT PET of the cycle months (2024-25 and holes = 2000-23 district-month mean, a mild look-ahead only for filled holes); effective rain is computed from in-cycle days only; irrigated share = ratio of the last <= 3 ICRISAT years <= min(Y-1, 2019); "
+          "area weights = mean of the 3 years before Y; rain / tmax baselines and `excess_months` normals use years <= Y-1 only; crop-level `prev_ydev_crop` uses year Y-1 (rabi: harvested before Y sowing). "
+          "FLAGGED, not fixed (shipped, identical in (a), (b), (c)): irrigated_share, small_marginal_share, gw_stress_idx, top_crop_share, simpson_div, lat/lon are whole-period values; "
+          "CropWX `wsi_rainfed` uses the same whole-period `gw_stress_idx` (weight 0.3). Fix applied in this run: rabi crop cycles ran past 31 March of Y+1 (the plan's season end) for default-belt wheat / maize (+3 d), east-India wheat (+28 d) and boro rice (+43 d); they are now truncated at 31 March (features then use no day after the season end). "
+          "The first Windows run (uncapped) is kept in `artifacts/_cropwx_mac_partial/win_run1_uncapped_*`.", ""]
     L += ["## Method notes and limitations", "",
           "- Crop calendars, FAO-56 Kc and heat thresholds are the documented constant table at the top of `12_cropwx_features.py`. PET = ICRISAT / TerraClimate monthly PET (2024-25 = 2000-23 district-month mean), effective rain = USDA-SCS monthly formula on IMD rain.",
           "- ICRISAT districts match 536 of 753 LGD districts by census code; the rest take the nearest ICRISAT district (same state preferred) for PET and irrigated shares. ICRISAT irrigated shares end in 2019/2020 and are carried forward.",
@@ -663,6 +741,7 @@ if __name__ == "__main__":
     ap.add_argument("--nj", type=int, default=8)
     A = ap.parse_args()
     if A.report:
+        wheat_empirical()
         report()
     elif A.season:
         run_season(A.season, [int(x) for x in A.seeds.split(",")], A.quick, A.nj)

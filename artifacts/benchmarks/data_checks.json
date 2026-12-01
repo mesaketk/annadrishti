@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-01T17:28:42",
+  "generated": "2026-12-01T23:41:46",
   "tolerance": 0.15,
   "n_districts": 753,
   "n_checks": 14,
@@ -9,7 +9,7 @@
   "versions": {
    "pandas": "2.0.3",
    "numpy": "1.26.4",
-   "python": "3.11.13"
+   "python": "3.11.9"
   },
   "web_references": [
    {
@@ -70,10 +70,10 @@
   {
    "id": "C2",
    "check": "Sum of population_2026 (753 districts) vs NCP/MoHFW projection for India, 1 March 2026",
-   "value": 1447.453,
+   "value": 1419.674,
    "reference": 1423.435,
    "unit": "million persons",
-   "ratio": 1.0169,
+   "ratio": 0.9974,
    "tolerance": 0.15,
    "rule": "|ratio-1| <= tol",
    "result": "PASS",
@@ -81,16 +81,16 @@
    "url": "data/raw/datasets/09_population_malnutrition/population_projections/Population_Projections_India_States_2011-2036_NCP_MoHFW_July2020.pdf",
    "reference_status": "local file",
    "reference_year": 2026,
-   "note": "RGI/Census 2011 total 1210.86 M; excluding split children ratio 0.997",
-   "diagnosis": "Not a failure but a +1.7% overshoot. Sum of district population_2011 = 1233.4 M vs Census 2011 1210.9 M (+1.9%). The 26 post-2011 split-child districts carry 26.1 M in districts.json, but social_district.parquet has 0.5 M for them: the children's population is added in the 03c/06 overlay while the 23 parent districts keep their full 2011 population, i.e. double counted. Excluding them the 2026 sum is 1419.0 M (ratio 0.997). Recommended fix: subtract each child's population from its parent (or take the child's population from the parent x area share and reduce the parent) in 03c; affects population-weighted KPIs (people_in_high_risk) by up to ~2 %."
+   "note": "RGI/Census 2011 total 1210.86 M; excluding split children ratio 0.977",
+   "diagnosis": "Fixed in v9 (03c_impute.py): the imputed population of post-2011 split children is now subtracted from the parent district. District sum 2026 = 1419.7 M vs 1423.4 M (-0.3%); 2011 = 1207.8 M vs 1210.9 M (-0.2%). Before the fix: see data_checks_pre_v9.json."
   },
   {
    "id": "C2b",
    "check": "Sum of population_2011 (753 districts) vs Census 2011 India total",
-   "value": 1233.392,
+   "value": 1207.838,
    "reference": 1210.855,
    "unit": "million persons",
-   "ratio": 1.0186,
+   "ratio": 0.9975,
    "tolerance": 0.15,
    "rule": "|ratio-1| <= tol",
    "result": "PASS",
@@ -98,8 +98,8 @@
    "url": "same file as C2",
    "reference_status": "local file",
    "reference_year": 2011,
-   "note": "excluding split children: 1207.3 M (ratio 0.997)",
-   "diagnosis": "Not a failure but a +1.7% overshoot. Sum of district population_2011 = 1233.4 M vs Census 2011 1210.9 M (+1.9%). The 26 post-2011 split-child districts carry 26.1 M in districts.json, but social_district.parquet has 0.5 M for them: the children's population is added in the 03c/06 overlay while the 23 parent districts keep their full 2011 population, i.e. double counted. Excluding them the 2026 sum is 1419.0 M (ratio 0.997). Recommended fix: subtract each child's population from its parent (or take the child's population from the parent x area share and reduce the parent) in 03c; affects population-weighted KPIs (people_in_high_risk) by up to ~2 %."
+   "note": "excluding split children: 1181.7 M (ratio 0.976)",
+   "diagnosis": null
   },
   {
    "id": "C3_2022-2023",
@@ -155,10 +155,10 @@
   {
    "id": "C4",
    "check": "children_u5_est total vs Census-2011 smoothed 0-4 population (NCP table, 113.2 M) - WEAK reference (15 years old; India's 0-4 cohort is flat/declining)",
-   "value": 114.802,
+   "value": 112.848,
    "reference": 113.227,
    "unit": "million children",
-   "ratio": 1.0139,
+   "ratio": 0.9967,
    "tolerance": 0.15,
    "rule": "|ratio-1| <= tol",
    "result": "PASS",
@@ -166,16 +166,16 @@
    "url": "same PDF as C2",
    "reference_status": "local file, weak (2011 level)",
    "reference_year": 2011,
-   "note": "implied u5 share of 2026 population = 7.93 % (Census 2011 0-4 share 9.4 %); no citable 2026 0-4 total found (UN WPP 0-4 not retrievable via search). u5 excluding split-child double count would be ~112.5 M.",
+   "note": "implied u5 share of 2026 population = 7.95 % (Census 2011 0-4 share 9.4 %); no citable 2026 0-4 total found (UN WPP 0-4 not retrievable via search). u5 excluding split-child double count would be ~110.6 M.",
    "diagnosis": null
   },
   {
    "id": "C5a",
    "check": "anganwadi_children total (u5 x district stunting %, 'target') vs Poshan Tracker children 0-6 enrolled in Anganwadis, Oct 2024 (8.83 crore): the target must not exceed enrolment",
-   "value": 3.352,
+   "value": 3.303,
    "reference": 8.829,
    "unit": "crore children",
-   "ratio": 0.3797,
+   "ratio": 0.3741,
    "tolerance": 0.15,
    "rule": "ratio <= 1+tol",
    "result": "PASS",
@@ -183,16 +183,16 @@
    "url": "https://pib.gov.in/FactsheetDetails.aspx?Id=150744 (search hit; figure from search-result summary)",
    "reference_status": "web (search summary, not opened)",
    "reference_year": "Oct 2024",
-   "note": "different scopes: product counts only stunted under-5s (u5 x stunting); ratio is expected well below 1. Rabi-current total 3.33 crore",
+   "note": "different scopes: product counts only stunted under-5s (u5 x stunting); ratio is expected well below 1. Rabi-current total 3.28 crore",
    "diagnosis": null
   },
   {
    "id": "C5b",
    "check": "Implied national stunting share (sum anganwadi_children / sum children_u5) vs NFHS-5 national under-5 stunting 35.5 %",
-   "value": 29.201,
+   "value": 29.268,
    "reference": 35.5,
    "unit": "per cent",
-   "ratio": 0.8226,
+   "ratio": 0.8244,
    "tolerance": 0.15,
    "rule": "|ratio-1| <= tol",
    "result": "FAIL",
@@ -201,15 +201,15 @@
    "reference_status": "recalled, not fetched (low confidence)",
    "reference_year": "2019-21",
    "note": "district values are NFHS-6 stunting where available (lower than NFHS-5), so a ratio below 1 is expected",
-   "diagnosis": "Population-weighted under-5 stunting over the districts' own fields is 35.6 % (NFHS-5, 2019-21) vs 29.2 % (NFHS-6, 2023-24, 753 districts); anganwadi_children uses NFHS-6 where present else NFHS-5, giving 29.2 %. So the shortfall against 35.5 % is the NFHS-5 to NFHS-6 decline (the NFHS-5 district values weighted by children reproduce the 35.5 % national figure), not a computation error: sum(u5 x stunting) is arithmetically right. The reference is also recalled, not fetched. Recommended fix: none to the formula; state in the UI that the target counts stunted under-5s on NFHS-6 where available, and cite the NFHS-6 national figure once its fact sheet is accessible (needs guest login per MANIFEST)."
+   "diagnosis": "Population-weighted under-5 stunting over the districts' own fields is 35.6 % (NFHS-5, 2019-21) vs 29.3 % (NFHS-6, 2023-24, 753 districts); anganwadi_children uses NFHS-6 where present else NFHS-5, giving 29.3 %. So the shortfall against 35.5 % is the NFHS-5 to NFHS-6 decline (the NFHS-5 district values weighted by children reproduce the 35.5 % national figure), not a computation error: sum(u5 x stunting) is arithmetically right. The reference is also recalled, not fetched. Recommended fix: none to the formula; state in the UI that the target counts stunted under-5s on NFHS-6 where available, and cite the NFHS-6 national figure once its fact sheet is accessible (needs guest login per MANIFEST)."
   },
   {
    "id": "C6",
    "check": "Sum of district PDS rice+wheat (latest 12 months, implied from pds_dependency x requirement) vs NFSA offtake of rice+wheat, FY2023-24 (5.15 crore t)",
-   "value": 51.871,
+   "value": 53.277,
    "reference": 51.5,
    "unit": "million tonnes",
-   "ratio": 1.0072,
+   "ratio": 1.0345,
    "tolerance": 0.15,
    "rule": "|ratio-1| <= tol",
    "result": "PASS",
@@ -218,15 +218,15 @@
    "reference_status": "web (PDF fetched and parsed)",
    "reference_year": "2023-24",
    "note": "districts with PDS value in districts.json: 753 (incl. imputed), raw non-null 672; sum of raw column = 48.86 Mt. 2025-26 TPDS allocation 554.99 lakh t per a search summary (not opened). NFSA offtake 2024-25 = 51.6 Mt",
-   "diagnosis": "Passes on the national total, with caveats. The district PDS source (PDS_District_Wise_Monthly_Wheat_and_Rice.csv, India Data Portal) reports only 672 of 753 districts; 4 states/UTs have no district reporting at all (Chandigarh, Ladakh, Puducherry, Punjab), so their pds_dependency is imputed from neighbours. The window used is {'2020-01..2020-12': 672} (calendar 2020, the PMGKAY/COVID year with doubled entitlements; the source stops at 2021), i.e. 5+ years old, and the 'passing' total (51.9 Mt incl. imputed; raw 48.9 Mt = rice 27.9 + wheat 21.0) agrees with 2023-24 offtake only by offsetting differences. Recommended fix: refresh the district series from DFPD/FCI or state portals; until then label the capacity term 'PDS 2020' and rescale to state offtake (PRS Table 10 is national only)."
+   "diagnosis": "Passes on the national total, with caveats. The district PDS source (PDS_District_Wise_Monthly_Wheat_and_Rice.csv, India Data Portal) reports only 672 of 753 districts; 4 states/UTs have no district reporting at all (Chandigarh, Ladakh, Puducherry, Punjab), so their pds_dependency is imputed from neighbours. The window used is {'2020-01..2020-12': 672} (calendar 2020, the PMGKAY/COVID year with doubled entitlements; the source stops at 2021), i.e. 5+ years old, and the 'passing' total (53.3 Mt incl. imputed; raw 48.9 Mt = rice 27.9 + wheat 21.0) agrees with 2023-24 offtake only by offsetting differences. Recommended fix: refresh the district series from DFPD/FCI or state portals; until then label the capacity term 'PDS 2020' and rescale to state offtake (PRS Table 10 is national only)."
   },
   {
    "id": "C7a",
    "check": "Action: MGNREGA person-days (Act-now districts, rabi 2026-27 current) vs official FY2023-24 national total (a single season must not exceed a full year)",
-   "value": 97.023,
+   "value": 103.538,
    "reference": 309.01,
    "unit": "crore person-days",
-   "ratio": 0.314,
+   "ratio": 0.3351,
    "tolerance": 0.15,
    "rule": "ratio <= 1+tol",
    "result": "PASS",
@@ -234,16 +234,16 @@
    "url": "PIB MoRD release PRID=2039105 https://pib.gov.in/PressReleasePage.aspx?PRID=2039105 ; https://theprint.in/india/over-309-crore-person-days-of-employment-generated-under-mgnregs-in-fy-2023-24/2199139/",
    "reference_status": "web",
    "reference_year": "2023-24",
-   "note": "kharif-current total 68.8 crore; share of national 0.31. Docs (RISK_MODEL v8) say ~97 crore for rabi current.",
+   "note": "kharif-current total 61.7 crore; share of national 0.34. Docs (RISK_MODEL v8) say ~97 crore for rabi current.",
    "diagnosis": null
   },
   {
    "id": "C7b",
    "check": "Action: grain pre-positioning (kharif 2027 current) vs NFSA annual rice+wheat offtake (should be a small fraction)",
-   "value": 3.001,
+   "value": 3.324,
    "reference": 51.5,
    "unit": "million tonnes",
-   "ratio": 0.0583,
+   "ratio": 0.0645,
    "tolerance": 0.15,
    "rule": "ratio <= 1+tol",
    "result": "PASS",
@@ -251,7 +251,7 @@
    "url": "https://prsindia.org/files/budget/budget_parliament/2026/DfG_Analysis_2026-27-Food.pdf",
    "reference_status": "web (PDF parsed)",
    "reference_year": "2023-24",
-   "note": "rabi current 0.70 Mt; strong El Nino kharif 7.68 Mt; Central pool stock per buffer_stocks.json is not compared here",
+   "note": "rabi current 0.36 Mt; strong El Nino kharif 8.01 Mt; Central pool stock per buffer_stocks.json is not compared here",
    "diagnosis": null
   },
   {
@@ -274,10 +274,10 @@
   {
    "id": "C7d",
    "check": "Food balance: national requirement (pop x 0.18 t) vs DES-reported per-capita net availability 2023 (207.6 kg/yr foodgrains) x NCP population",
-   "value": 260.542,
+   "value": 255.541,
    "reference": 295.505,
    "unit": "million tonnes",
-   "ratio": 0.8817,
+   "ratio": 0.8648,
    "tolerance": 0.15,
    "rule": "|ratio-1| <= tol",
    "result": "PASS",
@@ -293,23 +293,23 @@
   "population_2011": {
    "non_null": 753,
    "share": 1.0,
-   "imputed": 22,
-   "observed_only": 731,
-   "observed_share": 0.971
+   "imputed": 38,
+   "observed_only": 715,
+   "observed_share": 0.95
   },
   "population_2026": {
    "non_null": 753,
    "share": 1.0,
-   "imputed": 22,
-   "observed_only": 731,
-   "observed_share": 0.971
+   "imputed": 38,
+   "observed_only": 715,
+   "observed_share": 0.95
   },
   "children_u5_est": {
    "non_null": 753,
    "share": 1.0,
-   "imputed": 22,
-   "observed_only": 731,
-   "observed_share": 0.971
+   "imputed": 38,
+   "observed_only": 715,
+   "observed_share": 0.95
   },
   "crops.year": {
    "non_null": 738,
@@ -565,9 +565,9 @@
   }
  },
  "imputed": {
-  "districts_with_any_imputed_field": 459,
-  "share_of_districts": 0.61,
-  "imputed_entries": 2552,
+  "districts_with_any_imputed_field": 470,
+  "share_of_districts": 0.624,
+  "imputed_entries": 2600,
   "consumption_side_districts": 24,
   "split_child_districts": 26,
   "by_method": {
@@ -578,6 +578,7 @@
    "state_ratio_nfhs6": 85,
    "ee_worldpop": 66,
    "neighbours_2hop": 57,
+   "parent_minus_split_children": 48,
    "parent_split_area_share": 45,
    "ee_chirps": 44,
    "ee_rabi_ndvi": 28,

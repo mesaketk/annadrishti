@@ -265,6 +265,10 @@ def compute_window(IC, C, RM, cname, Y, shift, pet_clim=None, mask_after=None, h
     nd = len(KC[cname]); kc = KC[cname]
     start = pd.Timestamp(Y, cfg["sow"][0], cfg["sow"][1]) + pd.Timedelta(days=int(shift))
     days = start + pd.to_timedelta(np.arange(nd), "D")
+    if cfg["season"] == "rabi":
+        # LEAKAGE FIX (EVAL_PLAN s.2): the rabi season ends with the March harvest of Y+1; crops whose nominal cycle runs past 31 March (default-belt wheat / maize by 3 days, east-India
+        # wheat by 28 d, boro rice by 43 d) are truncated there, so no day after 31 March of Y+1 enters any feature (demand, effective rain, heat window all use the truncated cycle).
+        keep = np.asarray(days <= pd.Timestamp(Y + 1, 3, 31)); kc = kc[keep]; days = days[keep]; nd = len(kc)
     base = pd.Timestamp(Y, 1, 1)
     off = (days - base).days.values
     r2 = two_year(C, "rain", Y); tx2 = two_year(C, "tmax", Y); tn2 = two_year(C, "tmin", Y)
@@ -523,6 +527,19 @@ def main():
         ch = [CROPS[c]["apy"] for c in CROPS if CROPS[c]["season"] == season]
         for yr in (2010, 2018, 2022):
             t = fgs[fgs.cy == yr]; log(f"coverage {season} {yr}: chosen crops {t[t.crop.isin(ch)].area_ha.sum() / t.area_ha.sum():.3f} of national season foodgrain area")
+    # full-year coverage table (EVAL_PLAN s.3.1: chosen crops >= 85 % of national season foodgrain area), written for the report
+    import json
+    cov = {}
+    for season in ("kharif", "rabi"):
+        fgs = cl[cl.season_grp == season]; ch = [CROPS[c]["apy"] for c in CROPS if CROPS[c]["season"] == season]
+        tot = fgs.groupby("cy").area_ha.sum(); sel = fgs[fgs.crop.isin(ch)].groupby("cy").area_ha.sum()
+        by = (sel / tot).dropna()
+        cov[season] = dict(crops=ch, by_year={int(k): round(float(v), 4) for k, v in by.items() if 2000 <= k <= 2024},
+                           min=float(by[(by.index >= 2000) & (by.index <= 2024)].min()), mean=float(by[(by.index >= 2000) & (by.index <= 2024)].mean()),
+                           min_year_from_2003=float(by[(by.index >= 2003) & (by.index <= 2024)].min()),
+                           uncovered_top_crops_2018=fgs[(fgs.cy == 2018) & ~fgs.crop.isin(ch)].groupby("crop").area_ha.sum().sort_values(ascending=False).head(6).round(0).to_dict())
+    (ART / "benchmarks").mkdir(exist_ok=True)
+    (ART / "benchmarks" / "cropwx_coverage.json").write_text(json.dumps(cov, indent=1))
     selfcheck(IC, C, RM, GW, W)
     log("done")
 

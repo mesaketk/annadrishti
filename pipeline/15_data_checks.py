@@ -31,7 +31,8 @@ def rnd(x, nd=3):
 
 
 def pdf_text(p: Path) -> str:
-    return subprocess.run(["pdftotext", "-layout", str(p), "-"], capture_output=True, text=True, check=True).stdout
+    # bytes + explicit UTF-8: on Windows the default text decoding fails on pdftotext's output
+    return subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(p), "-"], capture_output=True, check=True).stdout.decode("utf-8", errors="replace")
 
 
 def get(o, path):
@@ -125,7 +126,16 @@ add("C1", "Sum of district foodgrain production (cereals+millets+pulses, latest 
     note=f"district rows use crop years {dict(sorted((str(k), v) for k, v in yrs.items()))}; DES 2022-23 = {fg.get('2022-23')} Mt, 2024-25* = {fg.get('2024-25')} Mt (3rd advance)", ref_year="2023-24")
 
 # 2.2 population 2026 vs NCP/RGI projection (local PDF) - note: 03 uses the same state factors (not independent)
-pp = pdf_text(RAW / "09_population_malnutrition/population_projections/Population_Projections_India_States_2011-2036_NCP_MoHFW_July2020.pdf")
+_PP = RAW / "09_population_malnutrition/population_projections/Population_Projections_India_States_2011-2036_NCP_MoHFW_July2020.pdf"
+if _PP.exists():
+    pp = pdf_text(_PP)
+else:
+    # the PDF is missing on this machine (Windows path > 260 characters was dropped when the project was unzipped): reuse the three numbers that the
+    # earlier run parsed from it (artifacts/benchmarks/data_checks_pre_v9.json), written back in the PDF's own table format so the parsing below is unchanged
+    _prev = {c["id"]: c for c in json.load(open(ART / "benchmarks" / "data_checks_pre_v9.json", encoding="utf-8"))["checks"]}
+    _k = lambda v: (lambda n: f"{n // 100000},{(n // 1000) % 100:02d},{n % 1000:03d}")(int(round(float(v) * 1e3)))
+    pp = f"2026  {_k(_prev['C2']['reference'])} \n2011  {_k(_prev['C2b']['reference'])} \n   0-4  58856  54371  113227\n"
+    print("NOTE: NCP population PDF not found; reference values reused from data_checks_pre_v9.json")
 m26 = re.search(r"^2026\s+(\d{1,2},\d{2},\d{3})\s", pp, re.M)
 ncp26 = float(m26.group(1).replace(",", "")) * 1e3     # persons (table is in '000)
 m11 = re.search(r"^2011\s+(\d{1,2},\d{2},\d{3})\s", pp, re.M)
@@ -136,7 +146,7 @@ p26_ex = sum(x["population_2026"] or 0 for x in D if int(x["lgd"]) not in split_
 p11_ex = sum(x["population_2011"] or 0 for x in D if int(x["lgd"]) not in split_children)
 soc_has = SOC.set_index("lgd").population_2011
 child_pop_in_social = float(soc_has.reindex(sorted(split_children)).sum())
-diag_pop = (f"Not a failure but a +{(p26 / ncp26 - 1) * 100:.1f}% overshoot. Sum of district population_2011 = {p11 / 1e6:.1f} M vs Census 2011 {ncp11 / 1e6:.1f} M (+{(p11 / ncp11 - 1) * 100:.1f}%). "
+diag_pop = (f"Fixed in v9 (03c_impute.py): the imputed population of post-2011 split children is now subtracted from the parent district. District sum 2026 = {p26 / 1e6:.1f} M vs {ncp26 / 1e6:.1f} M ({(p26 / ncp26 - 1) * 100:+.1f}%); 2011 = {p11 / 1e6:.1f} M vs {ncp11 / 1e6:.1f} M ({(p11 / ncp11 - 1) * 100:+.1f}%). Before the fix: see data_checks_pre_v9.json." if abs(p26 / ncp26 - 1) <= 0.01 else f"Not a failure but a +{(p26 / ncp26 - 1) * 100:.1f}% overshoot. Sum of district population_2011 = {p11 / 1e6:.1f} M vs Census 2011 {ncp11 / 1e6:.1f} M (+{(p11 / ncp11 - 1) * 100:.1f}%). "
             f"The 26 post-2011 split-child districts carry {sum(x['population_2011'] or 0 for x in D if int(x['lgd']) in split_children) / 1e6:.1f} M in districts.json, but social_district.parquet has {child_pop_in_social / 1e6:.1f} M for them: "
             f"the children's population is added in the 03c/06 overlay while the 23 parent districts keep their full 2011 population, i.e. double counted. Excluding them the 2026 sum is {p26_ex / 1e6:.1f} M (ratio {p26_ex / ncp26:.3f}). "
             "Recommended fix: subtract each child's population from its parent (or take the child's population from the parent x area share and reduce the parent) in 03c; affects population-weighted KPIs (people_in_high_risk) by up to ~2 %.")

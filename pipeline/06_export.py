@@ -101,6 +101,8 @@ def overlay(frame):
             m_ = v.notna() & clim_imp
         else:
             m_ = frame[c].isna() & v.notna()
+            if c + "__src" in IMPQ.columns:      # v9: corrected population of split parents overrides the pre-split census count (see 03c)
+                m_ = m_ | ((IMPQ[c + "__src"].reindex(frame.index) == "parent_minus_split_children") & v.notna())
         if not m_.any():
             continue
         try:

@@ -33,3 +33,9 @@ artifacts/_risk_v*_baseline.json
 .claude/launch.json
 
 *.whl
+
+.venv/
+artifacts/_v7_pre_eval/
+artifacts/_v6_baseline/
+artifacts/_cropwx_mac_partial/
+artifacts/_nrega_pages/

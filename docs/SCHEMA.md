@@ -325,3 +325,20 @@ dropped, harvest anomaly vs the district trend: 0.107 % more work per 1 % harves
 0.101; n = 2533 district-years) — not distinguishable from zero, consistent with budget-limited
 work provision; so the extra is small. Old v7 formula (pop × agri share × 0.4 × 50 × rainfed share) overstated need ~5×
 (254 crore for one Rabi season). Pipeline: `03d_nrega.py` → `04_risk.py` → `06_export.py`; report `artifacts/_nrega_report.json`.
+
+## Addendum P — evaluation fixes (v9, Dec 2026; no field added or removed)
+
+No response shape changes. Values change as follows (details: `docs/RISK_MODEL.md` §13, evidence: `docs/BENCHMARKS.md`).
+
+- `models.weights` / `models.weights_rabi` and `kpis.models.*.weights`: now stacked weights (non-negative least squares
+  on leave-one-year-out predictions) instead of 1/MAE. Current values: analog 0.0, lgbm 1.0. Clients must not assume
+  both weights are positive.
+- `risk.<key>.expected_yield_shock_pct` therefore equals the LightGBM member; `expected_yield_shock_analog_pct` is
+  unchanged in meaning and remains the "past El Niño years" explanation.
+- Rabi model features (`kpis.models.rabi.feature_importance_gain_pct`) may now include `cwx_*` names (crop-specific
+  water / heat features). The object is a name → percent map as before.
+- `data_quality.imputed` may carry a new source tag, `parent_minus_split_children`, on `population_2011`,
+  `population_2026` and `children_u5_est` for 16 districts that were split after 2011. The web app shows unknown tags as
+  plain words, so no client change is needed.
+- `ml_ensemble*.parquet` column `analog_weight_halved` is now always false; meta files gain `weights_method`,
+  `weights_inv_mae`, `weights_nested_analog_by_year` and (rabi) `cropwx`.

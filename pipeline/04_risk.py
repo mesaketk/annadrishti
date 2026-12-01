@@ -128,6 +128,8 @@ if USE_IMP:
             m_ = v.notna().values
             df[c] = np.where(m_, v.values, df[c].values); IMPM[c] = m_; continue
         m_ = df[c].isna().values & v.notna().values
+        if c + "__src" in _q.columns:      # v9: a split parent's census count is the pre-split district, not an observation of today's polygon -> corrected value wins
+            m_ = m_ | ((_q[c + "__src"].values == "parent_minus_split_children") & v.notna().values)
         if not m_.any():
             continue
         try:

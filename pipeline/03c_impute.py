@@ -414,6 +414,29 @@ for t in pop_targets:
     if t in SPLIT_PARENT and not pd.isna(pop11.get(SPLIT_PARENT[t])) and wp20.notna().get(t, False):
         pp = SPLIT_PARENT[t]
         pop_val_check.append((t, NAME[t], float(wp20[t] * (g26[t] ** (6 / 15)) if not pd.isna(g26[t]) else np.nan), float(pop26[pp] * SHARE[t])))
+# v9 (data check C2, Dec 2026): a parent's census count is the PRE-split district, and each post-2011 child now carries its own imputed population,
+# so the children were counted twice (+1.9 % on the national 2011 sum). Subtract the imputed children from the parent. Children that have their own
+# census count are not subtracted (the parent's census count already excludes them). Floor: a parent keeps at least 25 % of its census count.
+PARENT_POP_FLOOR = 0.25
+pop_parent_adj = []
+_kids_of: dict[int, list[int]] = {}
+for c_, p_ in SPLIT_PARENT.items():
+    if c_ in VAL.get("population_2026", {}) or c_ in VAL.get("population_2011", {}):
+        _kids_of.setdefault(p_, []).append(c_)
+for p_, ks in sorted(_kids_of.items()):
+    if pd.isna(pop11.get(p_)) or pd.isna(pop26.get(p_)) or p_ in VAL.get("population_2026", {}):
+        continue                                    # the parent's own population is not a pre-split census count: nothing to subtract
+    row = [p_, NAME[p_], ", ".join(NAME[k] for k in ks)]
+    for col, base in (("population_2011", pop11), ("population_2026", pop26)):
+        sub = float(sum(VAL.get(col, {}).get(k, 0.0) for k in ks))
+        new = max(float(base[p_]) - sub, PARENT_POP_FLOOR * float(base[p_]))
+        put(col, col, p_, float(round(new)), "parent_minus_split_children")
+        row += [float(base[p_]), sub, float(round(new))]
+    pop_parent_adj.append(row)
+STATS["pop_parent_adj"] = pd.DataFrame(pop_parent_adj, columns=["lgd", "district", "children", "census_2011", "children_2011", "adjusted_2011",
+                                                                "census_2026", "children_2026", "adjusted_2026"]) if pop_parent_adj else None
+log(f"population: {len(pop_parent_adj)} split parents reduced by their children's population "
+    f"({sum(r[7] for r in pop_parent_adj) / 1e6:.1f} M in 2026)")
 POP26 = pop26.copy()
 for t, v in VAL.get("population_2026", {}).items():
     POP26[t] = v
@@ -516,6 +539,10 @@ for t in [int(l) for l in LG if pd.isna(c_u5[l])]:
     if not pd.isna(POP26[t]):
         src = SRC.get("population_2026", {}).get(t) or SRC.get("u5_share", {}).get(t, "neighbours_knn")
         put("children_u5_est", "children_u5_est", t, float(round(POP26[t] * U5S[t])), src)
+# v9: split parents whose population was reduced above -> their under-5 count shrinks by the same ratio (it was pre-split population x share)
+for t, s_ in SRC.get("population_2026", {}).items():
+    if s_ == "parent_minus_split_children" and not pd.isna(c_u5[t]) and pop26[t] > 0:
+        put("children_u5_est", "children_u5_est", t, float(round(c_u5[t] * POP26[t] / pop26[t])), "parent_minus_split_children")
 # PDS rice+wheat tonnes (12 m): per-person ratio imputed, tonnes = ratio x population_2026
 pds = soc.pds_rice_wheat_t_latest12m.astype(float)
 pds_pc = (pds / POP26).where(pds.notna())
@@ -858,7 +885,14 @@ L += ["### 5. Parent inheritance (post-2011 splits; polygons are post-split, par
 for c_, p_ in SPLIT_PARENT.items():
     L.append(f"| {NAME[c_]} | {NAME[p_]} | {SHARE[c_]:.2f} |")
 L += ["", "Ratio fields (NFHS, shares, prices, groundwater) are inherited; absolute fields (foodgrain production / area, gross cropped area, rabi structure) = parent x area share and only for the split children that have no crop data of their own. "
-      "Parents are NOT reduced: their census population / crop totals remain the pre-split values (known caveat, unchanged).", "",
+      "Crop totals of parents are NOT reduced (known caveat, unchanged). **Population (v9):** a parent's census count is the pre-split district, so the "
+      "imputed population of its post-2011 children is subtracted from it (`parent_minus_split_children`, floor 25 % of the census count; under-5 children "
+      f"scaled by the same ratio): {len(pop_parent_adj)} parents, {sum(r[7] for r in pop_parent_adj) / 1e6:.1f} M people in 2026 no longer counted twice.", ""]
+if STATS.get("pop_parent_adj") is not None:
+    L += ["| parent | children | census 2026 | children 2026 | adjusted 2026 |", "|---|---|---|---|---|"]
+    for r_ in STATS["pop_parent_adj"].itertuples():
+        L.append(f"| {r_.district} | {r_.children} | {r_.census_2026:,.0f} | {r_.children_2026:,.0f} | {r_.adjusted_2026:,.0f} |")
+L += ["",
       "### 6. Consumption side (declared here, scored in 04_risk.py)", "",
       f"{len(cons)} districts: " + ", ".join(sorted(NAME[l] for l in cons)) + ". Crop-structure fields are NOT imputed for them (no cropping to describe); exposure comes from the surrounding districts, sensitivity from supply and PDS dependency only.", ""]
 (ART / "reports").mkdir(exist_ok=True)

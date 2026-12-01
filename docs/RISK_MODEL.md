@@ -110,3 +110,45 @@ Implements SCHEMA Addendum F. Supersedes §1's p(El Niño)-weighted `elnino` sce
   neutral (rabi loss × rabi share of foodgrain output). Rabi 2026-27 (current): about 97 crore work-days across the Act-now
   districts, of which about 21 lakh above normal (v7: 254 crore). Limitation: realised work is budget-capped, so true
   demand in a bad year is likely higher than the extra shown; unmet demand is not in the MIS.
+
+## 13. v9 — evaluation fixes: stacked ensemble, crop-specific water/heat for rabi, population of split districts (Dec 2026; SCHEMA Addendum P)
+
+Three changes, each adopted only after a pre-registered test (`docs/EVAL_PLAN.md`; results in `docs/BENCHMARKS.md`).
+
+**13.1 Stacked ensemble weights (both seasons).** The 1/MAE weights gave the ENSO-analog member about 0.47 although its rank
+skill is about zero, so the ensemble was worse than LightGBM alone. Weights are now non-negative least squares on the
+leave-one-year-out predictions, summing to 1 (`04b_ml_ensemble.py`, `nnls_w` / `stack_loyo`). Forward-chaining test
+2010-2024: kharif MAE 16.06 → 15.80 pp, rho 0.253 → 0.292; rabi MAE 17.84 → 17.68 pp, rho 0.225 → 0.271
+(`artifacts/benchmarks/yield_*.json`, key `stacking`). The production weights come out at analog 0.00, LightGBM 1.00 in both
+seasons, so `expected_yield_shock_pct` is now the LightGBM number. The analog stays in the product as the explanation
+("in past El Niño years this district lost X %": `expected_yield_shock_analog_pct`, `models.*.analog`), not in the number.
+The analog-halving rule of v7 is not applied under stacking (`analog_weight_halved` is false everywhere). The exported
+hindcast ensemble uses nested weights (the weight for year Y is fitted on the other years). `ENSEMBLE_WEIGHTS=inv_mae`
+restores the old weighting.
+
+**13.2 Crop-specific water and heat features, CropWX (rabi only).** `12_cropwx_features.py` builds, per crop × district ×
+year, a water-stress index (crop demand Σ Kc·PET over the crop's own months minus effective rain, scaled by the crop's
+irrigated share and groundwater stress), heat degree-days above the crop's threshold in its critical stage, cold days,
+excess-rain months and soil-moisture carry-over, then area-weights them over the district's crops of the season
+(`artifacts/cropwx_district_year.parquet`). `13_cropwx_model.py` tested them against the shipped LightGBM on identical rows.
+Rabi passed the gate: forward-chaining rho 0.287 → 0.316, MAE 17.60 → 17.46 pp (7,541 district-years; 90 % CI of the
+rho gain [0.013, 0.046]); the 15 `cwx_*` features are now in the rabi LightGBM (`RABI_CWX` in `04b`). Kharif did not pass
+(rho +0.008 against a required +0.02), so the kharif model is unchanged. Scenario rows use phase-year means of the CropWX
+features (`artifacts/cropwx_scenario_rows.parquet`). `CROPWX=0` restores the v8 feature set.
+What the data say about irrigated wheat: in districts with wheat irrigated share ≥ 0.8 the model's prediction moves by
+0.1 pp for a 10 % cut in Oct-Dec rain (rain barely matters, as expected); a heat effect is present in the model
+(-1.4 pp per +1 °C Feb-Mar) but is not detectable in the district-mean degree-day data on its own, so the product must
+not present heat as a measured cause.
+
+**13.3 Population of split districts.** A parent district's census count is the pre-split district, while each post-2011
+child district carried its own imputed population, so 27.8 M people were counted twice (national 2026 sum 1,447 M
+against the official projection of 1,423 M). `03c_impute.py` now subtracts the children's imputed population from the
+parent (source tag `parent_minus_split_children`, floor 25 % of the census count, under-5 children scaled by the same
+ratio); 16 parents change; the national sum is 1,419.7 M. `04_risk.py` and `06_export.py` let this corrected value
+override the census count (the only exception to "overlay, never overwrite").
+
+**Effect on the scores.** Kharif: rank correlation of new vs old scores 0.98-1.00 by scenario; Act-now (high) districts in
+the current outlook 144 → 131. Rabi changes more because the shock is no longer half analog: rank correlation 0.70-0.85;
+current outlook high 210 → 206, strong El Niño 405 → 480, La Niña 89 → 47. Risk-score hindcast AUC after the change:
+kharif 0.676 (before 0.679), rabi 0.607 (before 0.596) (`artifacts/benchmarks/risk_score.json`, `risk_score_pre_v9.json`).
+The state before the change is kept in `artifacts/_v7_pre_eval/`.

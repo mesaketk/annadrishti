@@ -134,6 +134,34 @@ def ens_halve(PA, PL, Wa, Wl, inc):
         return np.where(den > 0, num / den, np.nan)
 
 
+# ── v9 (EVAL_PLAN section 4, gate passed in both seasons, artifacts/benchmarks/yield_*.json): stacked ensemble weights ────────────────────────
+# The 1/MAE weights gave the analog ~0.47 although its rank skill is ~0, which made the ensemble worse than LightGBM alone. v9: non-negative
+# least squares on the leave-one-year-out predictions, weights summing to 1 (two members -> closed form). The analog-halving rule is not applied
+# under stacking (this is the candidate that was benchmarked). ENSEMBLE_WEIGHTS=inv_mae restores the v7/v8 weighting unchanged.
+STACK = os.environ.get("ENSEMBLE_WEIGHTS", "nnls").lower() != "inv_mae"
+
+
+def nnls_w(y, a, l):
+    """(w_analog, w_lgbm): argmin |y - (w a + (1-w) l)|^2 with 0 <= w <= 1 (same formula as 11_bench_yield.nnls_w)"""
+    ok = np.isfinite(y) & np.isfinite(a) & np.isfinite(l)
+    y, a, l = y[ok], a[ok], l[ok]
+    den = float(((a - l) ** 2).sum())
+    wa = 0.0 if den <= 0 else float(np.clip(((y - l) * (a - l)).sum() / den, 0.0, 1.0))
+    return wa, 1.0 - wa
+
+
+def stack_loyo(y, a, l, years):
+    """leave-one-year-out ensemble with NESTED weights: the weight used for year Y is fitted on the other years' out-of-sample predictions.
+    Rows without an analog use LightGBM. Returns (ensemble, {year: w_analog})."""
+    y, a, l, years = (np.asarray(v, float) for v in (y, a, l, years))
+    ens = np.full(len(y), np.nan); wy = {}
+    for Y in np.unique(years):
+        te = years == Y
+        wa, wl = nnls_w(y[~te], a[~te], l[~te]); wy[int(Y)] = round(wa, 4)
+        ens[te] = np.where(np.isfinite(a[te]), wa * a[te] + wl * l[te], l[te])
+    return ens, wy
+
+
 def skill_compare(v6: pd.DataFrame, v7: pd.DataFrame, eval_years):
     """v6 (snapshot _ml_loyo_preds*.parquet pred_ensemble) vs v7 on the SAME rows (both finite); pooled + per-year Spearman rho and MAE; plus the same for lgbm and analog members"""
     out = {}
@@ -301,6 +329,9 @@ RABI_FEATS = ["ond_anomaly_pct", "tmax_febmar_anom", "jjas_anomaly_pct", "oni_nd
               "gw_stress_idx", "small_marginal_share", "top_crop_share", "rabi_share", "state", "lat", "lon"]
 RABI_SCEN = ["neutral", "lanina", "elnino", "elnino_strong"]
 RABI_FEATS = RABI_FEATS + V7_FEATS
+# v9: CropWX district features of the adopted rabi model (identical to CFG["rabi"]["cwx"] in 13_cropwx_model.py)
+RABI_CWX = ["cwx_wsi", "cwx_wsi_rainfed", "cwx_irr_share", "cwx_heat_dd", "cwx_cold_days", "cwx_excess_months", "cwx_sm_anom", "cwx_win_rain_anom", "cwx_win_tmax_anom",
+            "cwx_wheat_share", "cwx_wheat_irr_share", "cwx_wheat_heat_dd", "cwx_wheat_wsi", "cwx_gram_share", "cwx_top_crop_share"]
 STRONG_YEARS = [2002, 2009, 2015]
 
 
@@ -348,9 +379,19 @@ def run_rabi():
     STS = sorted(PAN.state.unique())
     Dr = PAN.dropna(subset=["ydev_pct"]).reset_index(drop=True)
     log(f"[rabi] panel rows {len(PAN)}, with target {len(Dr)}, districts {Dr.lgd.nunique()}, years {Dr.year.min()}-{Dr.year.max()}")
+    # v9 (EVAL_PLAN section 3, gate passed for rabi: artifacts/benchmarks/cropwx_rabi.json): crop-specific water / heat features (CropWX, 12_cropwx_features.py)
+    # area-weighted over the district's rabi crops are added to the LightGBM member = model (b) of 13_cropwx_model.py. CROPWX=0 restores the v8 feature set.
+    CWX_PATH, CWX_SCN, CWX_GATE = ART / "cropwx_district_year.parquet", ART / "cropwx_scenario_rows.parquet", ART / "benchmarks" / "cropwx_rabi.json"
+    USE_CWX = (os.environ.get("CROPWX", "1") != "0" and CWX_PATH.exists() and CWX_SCN.exists() and CWX_GATE.exists()
+               and bool(json.load(open(CWX_GATE, encoding="utf-8")).get("gate", {}).get("adopted")))
+    FEATS_USED = RABI_FEATS + (RABI_CWX if USE_CWX else [])
+    if USE_CWX:
+        _dy = pd.read_parquet(CWX_PATH); _dy = _dy[_dy.season == "rabi"][["lgd", "year"] + RABI_CWX]
+        Dr = Dr.merge(_dy, on=["lgd", "year"], how="left")
+        log(f"[rabi] v9 CropWX features added ({len(RABI_CWX)}); rows with CropWX {Dr.cwx_wsi.notna().mean():.3f}")
 
     def to_X(df):
-        X = df[RABI_FEATS].copy(); X["state"] = pd.Categorical(X["state"], categories=STS); return X
+        X = df[FEATS_USED].copy(); X["state"] = pd.Categorical(X["state"], categories=STS); return X
 
     # ── analog (phase-year beta) ───────────────────────────────────────────────
     ph = enso_phase_by_monsoon_year()
@@ -444,6 +485,12 @@ def run_rabi():
         if ph_ in ("El Niño", "La Niña") and r_.any():
             inc_r[r_] = (r7_resp("ond", "elnino" if ph_ == "El Niño" else "lanina", Y_)["label"] == "inconsistent")[_ri_d[r_]]
     ens = pd.Series(ens_halve(preds["analog"].values, preds["lgbm"].values, W["analog"], W["lgbm"], inc_r), index=Dr.index)
+    W_INV = {k: W[k] for k in ("analog", "lgbm")}; W_NESTED = None
+    if STACK:                                                 # v9: stacked weights (nested per held-out year for the exported hindcast; all years for production)
+        _wa, _wl = nnls_w(Dr.ydev_pct.values, preds["analog"].values, preds["lgbm"].values)
+        W = {"analog": _wa, "lgbm": _wl, "tabfm": None}
+        _e, W_NESTED = stack_loyo(Dr.ydev_pct.values, preds["analog"].values, preds["lgbm"].values, Dr.year.values)
+        ens = pd.Series(_e, index=Dr.index)
     per_year["ensemble"] = {Y: metr(Dr.ydev_pct[Dr.year == Y].values, ens[Dr.year == Y].values) for Y in EVAL if (Dr.year == Y).any()}
     pm = metr(Dr.ydev_pct.values, ens.values); rh = [v["rho"] for v in per_year["ensemble"].values() if np.isfinite(v["rho"])]
     pm["mean_within_year_rho"] = float(np.mean(rh)); pm["mean_year_mae"] = float(np.mean([v["mae"] for v in per_year["ensemble"].values()])); pooled["ensemble"] = pm
@@ -498,6 +545,10 @@ def run_rabi():
                              gw_stress_idx=s.gw_stress_idx, small_marginal_share=s.small_marginal_share, top_crop_share=s.top_crop_share,
                              rabi_share=s.rabi_share, state=s.state, lat=s.lat, lon=s.lon, shock_analog_pct=float(np.clip(an, *SHOCK_CLIP))))
     SXr = pd.DataFrame(rows)
+    if USE_CWX:                                               # v9: phase-year-mean CropWX inputs per district x scenario (13_cropwx_model.write_scenario_rows); missing -> NaN (LightGBM handles it)
+        _sc = pd.read_parquet(CWX_SCN); _sc = _sc[_sc.season == "rabi_2026_27"][["lgd", "scenario"] + RABI_CWX]
+        SXr = SXr.merge(_sc, on=["lgd", "scenario"], how="left")
+        log(f"[rabi] v9 scenario rows with CropWX inputs: {SXr.cwx_wsi.notna().mean():.3f}")
     SXr["shock_lgbm_raw_pct"] = np.mean([m_.predict(to_X(SXr)) for m_ in final], 0)
     # RABI-SPECIFIC: LightGBM predicts the deviation from a lagged trailing trend (mean +5 pp: yields have risen faster than the trend, and prev_rabi_dev is
     # the strongest feature), so its absolute level is not a "shock". The scenario shock is expressed relative to the same district's NEUTRAL-winter prediction
@@ -506,7 +557,12 @@ def run_rabi():
     SXr["shock_lgbm_pct"] = SXr.shock_lgbm_raw_pct - SXr.lgd.map(neu)
     SXr["shock_tabfm_pct"] = np.nan
     SXr["analog_weight_halved"] = np.array([bool(_INC_R[sc][R_LI[l]]) if sc in _INC_R else False for l, sc in zip(SXr.lgd, SXr.scenario)])     # v7
+    if STACK:                                                 # v9: halving is not applied under stacking; a missing LightGBM row falls back to the analog (ens_halve drops NaN members)
+        SXr["analog_weight_halved"] = False
     SXr["shock_ensemble_pct"] = ens_halve(SXr.shock_analog_pct.values, SXr.shock_lgbm_pct.values, W["analog"], W["lgbm"], SXr.analog_weight_halved.values)
+    if STACK:
+        _m0 = ~np.isfinite(SXr.shock_ensemble_pct.values)     # w_analog = 0 and LightGBM missing -> use the member that exists
+        SXr.loc[_m0, "shock_ensemble_pct"] = SXr.shock_lgbm_pct.where(SXr.shock_lgbm_pct.notna(), SXr.shock_analog_pct)[_m0]
     SXr["spread_pct"] = (SXr.shock_analog_pct - SXr.shock_lgbm_pct).abs()
     SXr["n_members"] = 2
     OUT = SXr[["lgd", "scenario", "shock_analog_pct", "shock_lgbm_pct", "shock_tabfm_pct", "shock_ensemble_pct", "spread_pct", "n_members", "shock_lgbm_raw_pct", "analog_weight_halved"]].copy()
@@ -515,9 +571,10 @@ def run_rabi():
     log("[rabi] ml_ensemble_rabi.parquet", OUT.shape, "districts", OUT.lgd.nunique())
     cols_ = ["shock_analog_pct", "shock_lgbm_pct", "shock_lgbm_raw_pct", "shock_ensemble_pct", "spread_pct"]
     meta = dict(season="rabi", generated=pd.Timestamp.now().isoformat(timespec="seconds"), n_rows=int(len(Dr)), n_districts=int(Dr.lgd.nunique()), eval_years=EVAL,
-                hindcast_years=RABI_HIND_YEARS, features=RABI_FEATS,
+                hindcast_years=RABI_HIND_YEARS, features=FEATS_USED, cropwx=dict(used=bool(USE_CWX), features=RABI_CWX if USE_CWX else [], gate="artifacts/benchmarks/cropwx_rabi.json"),
                 target="rabi ydev_pct (trailing-10y Theil-Sen deviation of rabi_fg_yield_t_ha, crop year Y = rabi sown Oct Y, harvested Mar Y+1; >= 500 ha rabi foodgrain)",
-                weights=W, pooled=pooled, per_year={k: {str(y): v for y, v in d.items()} for k, d in per_year.items()},
+                weights=W, weights_method=("nnls_stack_v9" if STACK else "inv_mae"), weights_inv_mae=W_INV, weights_nested_analog_by_year=W_NESTED,
+                pooled=pooled, per_year={k: {str(y): v for y, v in d.items()} for k, d in per_year.items()},
                 feature_importance_gain_pct={k: round(float(v), 2) for k, v in imp.items()}, lgbm_params=LGB_P,
                 versions=dict(lightgbm=lgb.__version__, sklearn=sklearn.__version__, python=sys.version.split()[0]), tabfm={"ok": False, "reason": "not used for rabi (see kharif meta)"},
                 hindcast_level_shift_pct=round(loyo_shift, 3), eligibility=dict(min_area_ha=RABI_ELIG_AREA_HA, min_share=RABI_ELIG_SHARE, min_years=RABI_ELIG_YEARS, n_eligible_scored=int(OUT.lgd.nunique())),
@@ -531,7 +588,7 @@ def run_rabi():
     L = ["# 04b ML ensemble report - RABI", "",
          f"Target `ydev_pct`: **rabi-season foodgrain yield deviation** (%) from a Theil-Sen trend on the prior 10 crop years (>= 6 obs), clipped +/-100; crop year Y = rabi sown Oct Y, harvested Mar Y+1; "
          f"rabi yield = rabi_fg_yield_t_ha (01_crops: cereals + millets + pulses with season label Rabi, >= {RABI_MIN_AREA_HA} ha). Panel: **{len(Dr):,} district-years** ({Dr.lgd.nunique()} districts, {Dr.year.min()}-{Dr.year.max()}). "
-         f"Features ({len(RABI_FEATS)}): {', '.join(RABI_FEATS)}. Climate alignment: OND and JJAS anomalies of year Y, Feb-Mar tmax anomaly of Y+1, ONI NDJ of year Y.", "",
+         f"Features ({len(FEATS_USED)}): {', '.join(FEATS_USED)}." + (" v9: the `cwx_*` features are the crop-specific water / heat features (CropWX, adopted for rabi after the pre-registered gate)." if USE_CWX else "") + " Climate alignment: OND and JJAS anomalies of year Y, Feb-Mar tmax anomaly of Y+1, ONI NDJ of year Y.", "",
          "Caveat: season labels in APY/UPAG are unreliable in Bihar, Odisha, West Bengal, Assam and Jharkhand (see 01_crops report) - rabi deviations there include label-switch jumps.", "",
          "## Harness", "",
          "Leave-one-year-out 2003-2024 exactly as kharif (the following year is dropped from training because its `prev_rabi_dev` contains the held-out target). `analog` = phase beta: held-out El Nino year -> beta(El Nino) "
@@ -540,7 +597,8 @@ def run_rabi():
          f"## Pooled results ({len(Dr):,} held-out district-years)", "", "| model | MAE (pp) | pooled rho | mean within-year rho | mean per-year MAE |", "|---|---|---|---|---|"]
     for k in ("analog", "lgbm", "ensemble"):
         v = pooled[k]; L.append(f"| {k} | {f_(v['mae'])} | {f_(v['rho'], 3)} | {f_(v['mean_within_year_rho'], 3)} | {f_(v['mean_year_mae'])} |")
-    L += [f"| (predict 0) | {f_(pooled['zero_baseline_mae'])} | - | - | - |", "", f"Ensemble weights (1/MAE): analog {W['analog']:.3f}, lgbm {W['lgbm']:.3f}.", "",
+    L += [f"| (predict 0) | {f_(pooled['zero_baseline_mae'])} | - | - | - |", "", f"Ensemble weights ({'v9 stacked, non-negative least squares on the leave-one-year-out predictions' if STACK else '1/MAE'}): analog {W['analog']:.3f}, lgbm {W['lgbm']:.3f}"
+          + (f" (1/MAE weights before v9: analog {W_INV['analog']:.3f}, lgbm {W_INV['lgbm']:.3f}; the hindcast ensemble uses nested per-year weights)." if STACK else "."), "",
           "## Hindcast crop years", "", "| crop year | phase | n | analog MAE / rho / gap | lgbm MAE / rho / gap | ensemble MAE / rho / gap |", "|---|---|---|---|---|---|"]
     for Y in RABI_HIND_YEARS:
         cells = []
@@ -869,6 +927,14 @@ for Y_ in EVAL_YEARS:
         INC_D[r_] = inc_main("elnino" if ph_ == "El Niño" else "lanina", Y_)[_li_d[r_]]
 Wr = np.tile(Wm, (len(D), 1)); Wr[:, members.index("analog")] *= np.where(INC_D, 0.5, 1.0)
 ens = pd.Series((np.where(ok_, PM, 0) * Wr).sum(1) / np.where(ok_, Wr, 0).sum(1), index=D.index)
+WTS_INV = dict(WTS); WTS_NESTED = None
+STACK_ON = STACK and members == ["analog", "lgbm"]            # v9 stacking is defined (and was benchmarked) for the two-member ensemble
+if STACK_ON:
+    _wa, _wl = nnls_w(D.ydev_pct.values, preds["analog"].values, preds["lgbm"].values)
+    WTS = {"analog": _wa, "lgbm": _wl, "tabfm": None}
+    _e, WTS_NESTED = stack_loyo(D.ydev_pct.values, preds["analog"].values, preds["lgbm"].values, D.year.values)
+    ens = pd.Series(_e, index=D.index)
+    log("v9 stacked weights", WTS, "(1/MAE were", {k: round(v, 3) for k, v in WTS_INV.items() if v is not None}, ")")
 preds["ensemble"] = ens
 # export the leave-one-year-out predictions (consumed by 04_risk.py hindcast + 06_export.py)
 _loyo = pd.DataFrame({"lgd": D.lgd.astype(int).values, "year": D.year.astype(int).values, "pred_lgbm": preds["lgbm"].values,
@@ -1014,8 +1080,13 @@ W = np.array([WTS[k] for k in active]); W = W / W.sum()
 V = SX[[mem_cols[k] for k in active]].values
 wv = np.where(np.isfinite(V), W[None, :], 0.0)
 SX["analog_weight_halved"] = np.array([bool(_INC[sc][LI[l]]) if sc in _INC else False for l, sc in zip(SX.lgd, SX.scenario)])      # v7: "inconsistent" response -> analog weight x 0.5
+if STACK_ON:
+    SX["analog_weight_halved"] = False                         # v9: halving is not applied under stacking
 if "analog" in active:
     wv[:, active.index("analog")] *= np.where(SX.analog_weight_halved.values, 0.5, 1.0)
+_ws = wv.sum(1)
+if (_ws <= 0).any():                                           # v9: a member with weight 0 is the only one available for the row -> use the members that exist, equally
+    wv[_ws <= 0] = np.isfinite(V[_ws <= 0]).astype(float)
 SX["shock_ensemble_pct"] = np.nansum(np.where(np.isfinite(V), V, 0) * wv, 1) / wv.sum(1)
 SX["spread_pct"] = np.nanmax(V, 1) - np.nanmin(V, 1)
 SX["n_members"] = np.isfinite(V).sum(1)
@@ -1044,6 +1115,7 @@ meta = dict(generated=pd.Timestamp.now().isoformat(timespec="seconds"), n_rows=i
             scenario_summary={sc: {c: float(OUT[OUT.scenario == sc][c].mean()) for c in ["shock_analog_pct", "shock_lgbm_pct", "shock_tabfm_pct", "shock_ensemble_pct", "spread_pct"] if OUT[OUT.scenario == sc][c].notna().any()} for sc in SCEN_K},
             rank_corr_with_analog=corr, common_rows_for_pooled=int(common.sum()), runtime_s=round(time.time() - T0, 1))
 meta.update(version="v7", features_v7_added=V7_FEATS, baseline_note="rain anomalies vs moving baseline; pooled ENSO responses; analog weight halved where inconsistent")
+meta.update(weights_method=("nnls_stack_v9" if STACK_ON else "inv_mae"), weights_inv_mae=WTS_INV, weights_nested_analog_by_year=WTS_NESTED)
 save_json(meta, ART / "ml_ensemble_v7_meta.json")
 
 
@@ -1092,7 +1164,8 @@ for Y in EVAL_YEARS:
         L.append(f"| {Y} | " + " | ".join(f(per_year[k].get(Y, {}).get('mae')) for k in ["analog", "lgbm", "tabfm", "ensemble"]) + " |")
 L += ["", "## LightGBM feature importance (gain %, final model on all years, 3-seed sum)", "", "| feature | gain % |", "|---|---|"]
 L += [f"| {k} | {v:.1f} |" for k, v in imp.items()]
-L += ["", "## Ensemble weights", "", "| member | weight (proportional to 1/pooled MAE) |", "|---|---|"]
+L += ["", "## Ensemble weights", "", ("| member | weight (v9: stacked, non-negative least squares on the leave-one-year-out predictions; hindcast uses nested per-year weights) |" if STACK_ON
+                                                else "| member | weight (proportional to 1/pooled MAE) |"), "|---|---|"]
 L += [f"| {k} | {f(WTS[k], 3) if WTS.get(k) is not None else 'null (unavailable)'} |" for k in ["analog", "lgbm", "tabfm"]]
 L += ["", "## Scenario predictions (today)", "", f"{OUT.lgd.nunique()} scored districts x 4 scenarios (v4: analog member = pure phases, El Nino p = 1; `lanina` follows the flood rule: analog = beta_LaNina only where La Nina-year rain > +15 % and beta_LaNina < 0, "
       f"ensemble gated the same way - {int(np.nansum(OUT[OUT.scenario == 'lanina'].flood_flag))} flood-flagged districts). Mean shock % and member spread:", "",

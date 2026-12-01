@@ -149,7 +149,7 @@ export default function MethodsModal({ onClose }: { onClose: () => void }) {
           <>
             <p className="text-muted">
               The expected foodgrain yield shock is an ensemble of the ENSO-analog estimate and a LightGBM model
-              {w?.analog != null && w?.lgbm != null && <>, weighted analog <b className="text-on-surface">{w.analog.toFixed(2)}</b> / LightGBM <b className="text-on-surface">{w.lgbm.toFixed(2)}</b> (inverse to out-of-sample MAE)</>}.
+              {w?.analog != null && w?.lgbm != null && <>, weighted analog <b className="text-on-surface">{w.analog.toFixed(2)}</b> / LightGBM <b className="text-on-surface">{w.lgbm.toFixed(2)}</b> (stacked on out-of-sample predictions; the analog is kept as the explanation)</>}.
               The spread between the two is shown as ±spread in each district.
             </p>
             {sk && (
