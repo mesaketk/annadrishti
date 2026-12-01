@@ -58,8 +58,9 @@ Both fields are optional; old request bodies keep working. Bad enum values retur
   (`grounding.profile` is the resolved profile for farmers, `grounding.department` for officials; the other is `null`).
 - Prompts: farmer = PROFILE block (deterministic profile rules, crop playbook, crop economics when `crops.economics`
   exists), 220-word limit, title names the farmer type. Official = DEPARTMENT block (lens, named responsible units, action
-  menu with lead times); the five actions come from that menu; extra sections `What to tell the public` (all) and a
-  cross-department timeline table (collector). `markets`, `groundwater`, `nutrition.poshan_live`, `crops.economics` are used
+  menu with lead times). Short decision brief (≤230 words, prompt `p3`): `Top 3 areas to focus` → `Suggested actions`
+  (five, from the menu; quantities only from `risk.<scenario>.actions`) → `Tell the public`. No "why flagged" section
+  (the district tiles show it) and no timeline table (the page's action list carries the district's quantities/dates). `markets`, `groundwater`, `nutrition.poshan_live`, `crops.economics` are used
   only when present in the district JSON. Code: `api/personalize.py` (catalogue/rules) and `api/llm.py` (prompts, MOCK_LLM).
 - `MOCK_LLM=1` output differs per department and per holding/water/livestock/tenant/crop (Hindi mock for `language=hi`).
 

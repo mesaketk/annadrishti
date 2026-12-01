@@ -1,6 +1,7 @@
 // AnnaDrishti "Field report" palette, hex mirror for MapLibre paint and Recharts props.
 // Same keys as the generated lib/m3.ts, so `export { M3 } from './theme'` in m3.ts is a drop-in swap.
-export const M3 = {
+/** "Field report" palette (Nov 2026). Kept for rollback; see USE_KHET below. */
+export const M3_FIELD = {
   "primary": "#1D1A16",
   "onPrimary": "#FBF8F2",
   "primaryContainer": "#EAE3D6",
@@ -58,7 +59,7 @@ export const M3 = {
 } as const
 
 /** Named tokens for new code. Brick/amber/sand mean risk only; blue means a model or a what-if. */
-export const AD = {
+export const AD_FIELD = {
   "paper": "#F3EEE4",
   "card": "#FBF8F2",
   "band": "#EAE3D6",
@@ -76,3 +77,26 @@ export const AD = {
   "done": "#2F5D3A",
   "highlight": "#F2C98A"
 } as const
+
+// ---- "Khet" skin (Dec 2026), mirrors src/theme/khet.css. Set USE_KHET = false (and drop the css import) to roll back.
+export const USE_KHET = true
+const M3_KHET: Partial<Record<keyof typeof M3_FIELD, string>> = {
+  primary: '#13241A', primaryContainer: '#E7ECE2', onPrimaryContainer: '#13241A', secondary: '#55635A', secondaryContainer: '#13241A',
+  onSecondaryContainer: '#FFFFFF', tertiary: '#2C3E91', tertiaryContainer: '#E0E4F6', onTertiaryContainer: '#141E52',
+  error: '#B0361C', errorContainer: '#F7DCD2', onErrorContainer: '#6E1E0C', background: '#F4F6F1', onBackground: '#13241A',
+  surface: '#F4F6F1', surfaceDim: '#DCE2D6', surfaceBright: '#FFFFFF', surfaceContainerLowest: '#FFFFFF', surfaceContainerLow: '#FAFBF8',
+  surfaceContainer: '#F4F6F1', surfaceContainerHigh: '#E7ECE2', surfaceContainerHighest: '#DCE2D6', onSurface: '#13241A',
+  surfaceVariant: '#E7ECE2', onSurfaceVariant: '#55635A', outline: '#7D8A76', outlineVariant: '#D3DBCB', inverseSurface: '#13241A',
+  inversePrimary: '#F5D27A', surfaceTint: '#13241A', shadow: '#13241A', scrim: '#13241A',
+  low: '#55635A', lowContainer: '#E9EFE3', onLowContainer: '#28382C', lowFill: '#DCE6D3',
+  watch: '#7A5300', watchContainer: '#FAE9C2', watchFill: '#E3A21A',
+  act: '#B0361C', actContainer: '#F7DCD2', onActContainer: '#6E1E0C', actFill: '#B0361C', elninoShade: '#F7DCD2', nodata: '#D2D7CD',
+}
+const AD_KHET: Partial<Record<keyof typeof AD_FIELD, string>> = {
+  paper: '#F4F6F1', card: '#FFFFFF', band: '#E7ECE2', rule: '#D3DBCB', edge: '#7D8A76', ink: '#13241A', ink2: '#2D3D32',
+  muted: '#55635A', act: '#B0361C', watch: '#E3A21A', watchInk: '#7A5300', low: '#DCE6D3', nodata: '#D2D7CD',
+  model: '#2C3E91', done: '#1F6B3A', highlight: '#F5D27A',
+}
+export const M3: Record<keyof typeof M3_FIELD, string> = USE_KHET ? { ...M3_FIELD, ...M3_KHET } : M3_FIELD
+/** Named tokens for new code. Sindoor/turmeric/pale green mean risk only; indigo means a model or a what-if. */
+export const AD: Record<keyof typeof AD_FIELD, string> = USE_KHET ? { ...AD_FIELD, ...AD_KHET } : AD_FIELD

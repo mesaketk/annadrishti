@@ -1,0 +1,77 @@
+/* AnnaDrishti "Khet" (field) skin, Dec 2026. Imported AFTER theme/annadrishti.css in src/index.css.
+ * Why: the cream paper + serif headline + terracotta "field report" look read as a generic AI product. This skin
+ * moves to a field palette (green-black ink, cool off-white, turmeric watch, sindoor act, indigo for models) and an
+ * Indian-designed sans (Mukta, Ek Type) for headlines, which also has native Devanagari.
+ * Hex mirror for MapLibre/Recharts: src/lib/theme.ts (AD / M3). Rollback: remove the import line in index.css and set
+ * USE_KHET = false in src/lib/theme.ts. */
+
+:root {
+  /* named tokens */
+  --ad-paper: #F4F6F1;  --ad-rgb-paper: 244 246 241;
+  --ad-card: #FFFFFF;   --ad-rgb-card: 255 255 255;
+  --ad-band: #E7ECE2;   --ad-rgb-band: 231 236 226;
+  --ad-rule: #D3DBCB;   --ad-rgb-rule: 211 219 203;
+  --ad-edge: #7D8A76;   --ad-rgb-edge: 125 138 118;
+  --ad-ink: #13241A;    --ad-rgb-ink: 19 36 26;
+  --ad-ink-2: #2D3D32;  --ad-rgb-ink-2: 45 61 50;
+  --ad-muted: #55635A;  --ad-rgb-muted: 85 99 90;
+  --ad-act: #B0361C;    --ad-rgb-act: 176 54 28;
+  --ad-watch: #E3A21A;  --ad-rgb-watch: 227 162 26;
+  --ad-watch-ink: #7A5300; --ad-rgb-watch-ink: 122 83 0;
+  --ad-low: #DCE6D3;    --ad-rgb-low: 220 230 211;
+  --ad-nodata: #D2D7CD; --ad-rgb-nodata: 210 215 205;
+  --ad-model: #2C3E91;  --ad-rgb-model: 44 62 145;
+  --ad-done: #1F6B3A;   --ad-rgb-done: 31 107 58;
+  --ad-highlight: #F5D27A; --ad-rgb-highlight: 245 210 122;
+  --ad-brand: #1F5C38;  --ad-rgb-brand: 31 92 56;
+  --ad-font-display: "Mukta", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Kannada", "Noto Sans Gujarati", "Noto Sans Oriya", "Inter", system-ui, sans-serif;
+  --ad-shadow-float: 0 10px 28px rgb(19 36 26 / 0.14);
+
+  /* Material roles used by the farmer pages */
+  --md-sys-color-primary: #13241A;
+  --md-rgb-primary: 19 36 26;              --md-rgb-on-primary: 255 255 255;
+  --md-rgb-primary-container: 231 236 226; --md-rgb-on-primary-container: 19 36 26;
+  --md-rgb-secondary: 85 99 90;            --md-rgb-on-secondary: 255 255 255;
+  --md-rgb-secondary-container: 19 36 26;  --md-rgb-on-secondary-container: 255 255 255;
+  --md-rgb-tertiary: 44 62 145;            --md-rgb-on-tertiary: 255 255 255;
+  --md-rgb-tertiary-container: 224 228 246; --md-rgb-on-tertiary-container: 20 30 82;
+  --md-rgb-error: 176 54 28;               --md-rgb-on-error: 255 255 255;
+  --md-rgb-error-container: 247 220 210;   --md-rgb-on-error-container: 110 30 12;
+  --md-rgb-background: 244 246 241;        --md-rgb-on-background: 19 36 26;
+  --md-rgb-surface: 244 246 241;           --md-rgb-surface-dim: 220 226 214;
+  --md-rgb-surface-bright: 255 255 255;
+  --md-rgb-surface-container-lowest: 255 255 255; --md-rgb-surface-container-low: 250 251 248;
+  --md-rgb-surface-container: 244 246 241; --md-rgb-surface-container-high: 231 236 226;
+  --md-rgb-surface-container-highest: 220 226 214;
+  --md-rgb-on-surface: 19 36 26;           --md-rgb-surface-variant: 231 236 226;
+  --md-rgb-on-surface-variant: 85 99 90;
+  --md-rgb-outline: 125 138 118;           --md-rgb-outline-variant: 211 219 203;
+  --md-rgb-inverse-surface: 19 36 26;      --md-rgb-inverse-on-surface: 250 251 248;
+  --md-rgb-inverse-primary: 245 210 122;
+  --md-rgb-surface-tint: 19 36 26;         --md-rgb-shadow: 19 36 26;   --md-rgb-scrim: 19 36 26;
+  --md-rgb-low: 85 99 90;                  --md-rgb-on-low: 255 255 255;
+  --md-rgb-low-container: 233 239 227;     --md-rgb-on-low-container: 40 56 44;
+  --md-rgb-low-fill: 220 230 211;
+  --md-rgb-watch: 122 83 0;                --md-rgb-on-watch: 255 255 255;
+  --md-rgb-watch-container: 250 233 194;   --md-rgb-on-watch-container: 74 48 0;
+  --md-rgb-watch-fill: 227 162 26;
+  --md-rgb-act: 176 54 28;                 --md-rgb-on-act: 255 255 255;
+  --md-rgb-act-container: 247 220 210;     --md-rgb-on-act-container: 110 30 12;
+  --md-rgb-act-fill: 176 54 28;
+  --md-rgb-elnino-shade: 247 220 210;
+  --md-rgb-nodata: 210 215 205;
+}
+
+/* headlines: Mukta (same family covers Latin + Devanagari), a touch heavier than the old serif */
+.font-display, .md-display-small, .md-headline-medium, .md-headline-small, .ad-display, .ad-headline, .ad-section, .ad-number {
+  font-family: var(--ad-font-display) !important;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* AI features: a flat indigo chip instead of the gradient + sheen */
+.ai-gradient { background-image: none !important; background-color: rgb(var(--ad-rgb-model)); color: #fff; }
+.ai-sheen::after { display: none !important; }
+
+/* brand band under the app header: a thin field-green line with a turmeric tip */
+.ad-brandbar { height: 4px; background: linear-gradient(90deg, rgb(var(--ad-rgb-brand)) 0 88%, rgb(var(--ad-rgb-watch)) 88% 100%); }

@@ -186,3 +186,11 @@ export const AUTO: Record<VoiceLang, { label: string; note: string }> = {
   te: { label: 'ఆటోమేటిక్', note: 'ఏ భాషలోనైనా మాట్లాడండి, అదే భాషలో జవాబు వస్తుంది.' },
   en: { label: 'Auto', note: 'Speak in any language; the answer comes in the same language.' },
 }
+
+/** Distress support card (live frame `support`): call buttons for free national helplines. Machine-drafted hi/mr/te. */
+export const SUPPORT: Record<VoiceLang, { title: string; kcc: string; telemanas: string; emergency: string }> = {
+  en: { title: 'Free help, any time', kcc: 'Kisan Call Centre · crop loss, relief, district office', telemanas: 'Tele-MANAS · if you feel low or hopeless', emergency: 'Emergency · if someone is in danger' },
+  hi: { title: 'मुफ़्त मदद, कभी भी', kcc: 'किसान कॉल सेंटर · फसल नुकसान, राहत, ज़िला कार्यालय', telemanas: 'टेली-मानस · मन भारी या निराश लगे तो', emergency: 'आपातकाल · अगर किसी की जान को ख़तरा हो' },
+  mr: { title: 'मोफत मदत, कधीही', kcc: 'किसान कॉल सेंटर · पीक नुकसान, मदत, जिल्हा कार्यालय', telemanas: 'टेली-मानस · मन उदास किंवा निराश वाटल्यास', emergency: 'आपत्कालीन · कोणाच्या जीवाला धोका असल्यास' },
+  te: { title: 'ఉచిత సహాయం, ఎప్పుడైనా', kcc: 'కిసాన్ కాల్ సెంటర్ · పంట నష్టం, సహాయం, జిల్లా కార్యాలయం', telemanas: 'టెలి-మానస్ · మనసు బాగాలేకపోతే', emergency: 'అత్యవసరం · ఎవరికైనా ప్రాణాపాయం ఉంటే' },
+}

@@ -376,3 +376,33 @@ def test_auto_tool_results_restate_reply_language(client):
     assert r["reply_language"] == "English" and r["advice_lines"] and all(ch < "\u0900" for ch in " ".join(r["advice_lines"]))
     fixed = live.Session(486, d, "hi", "rabi_2026_27:current")
     assert "reply_language" not in live.run_tool(fixed, "farmer_advice", {"question_type": "water"})[0]
+
+
+def test_offer_support_tool_emits_helplines(client, real_mode):
+    f = real_mode([fc("offer_support", {"reason": "debt"}), audio_msg(b"\x01\x02"), sc(turn_complete=True)])
+    with client.websocket_connect("/api/live/486?language=hi") as ws:
+        ws.receive_text()
+        ws.send_bytes(b"\x00" * 64)
+        fs = frames(ws, "turn_done")
+    sup = next(x for x in fs if isinstance(x, dict) and x["type"] == "support")
+    phones = [x["phone"] for x in sup["items"]]
+    assert phones == ["1800-180-1551", "14416", "112"]
+    out = f.tool_responses[0].response["output"]
+    assert "14416" in out["say"] and "टेली-मानस" in out["say"]
+
+
+def test_mock_distress_words_offer_support(client):
+    with client.websocket_connect("/api/live/486?language=hi") as ws:
+        json.loads(ws.receive_text())
+        ws.send_text(json.dumps({"type": "text", "text": "कर्ज बहुत है, फसल खराब हो गई"}))
+        fs = frames(ws, "turn_done")
+        assert any(isinstance(x, dict) and x["type"] == "support" for x in fs)
+        ws.send_text(json.dumps({"type": "end"}))
+
+
+def test_prompt_checks_in_once_and_routes_distress():
+    s = live.Session.__new__(live.Session)
+    s.d, s.lang, s.auto, s.scenario = {"district": "Nandurbar", "state": "Maharashtra", "lgd": 486}, "hi", False, "rabi_2026_27:current"
+    s.ctx = {"label": "Rabi 2026-27"}
+    p = live.system_instruction(s)
+    assert "CHECK IN ONCE" in p and "offer_support" in p and "Distress always goes to offer_support" in p

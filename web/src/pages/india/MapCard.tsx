@@ -52,18 +52,18 @@ export default function MapCard({ tab, setTab, highlight, clearHighlight }: { ta
   }, [districts, key])
 
   return (
-    <section aria-labelledby="where" className="rounded-xl border border-ad-rule bg-ad-card p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <h2 id="where" className="font-display text-[28px] font-medium">Where</h2>
+    <section aria-labelledby="where" className="flex min-h-0 flex-col rounded-xl border border-ad-rule bg-ad-card p-4 sm:p-5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <h2 id="where" className="font-display text-[24px] font-medium">Where</h2>
         {historyMode
           ? <Tabs label="Past years show" items={HISTORY_LAYERS.map((l) => ({ id: l.id, label: l.name }))} value={historyLayer} onChange={setHistoryLayer} />
           : <Tabs label="Map shows" items={TABS} value={tab} onChange={setTab} />}
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           type="button" aria-pressed={historyMode} onClick={() => setHistoryMode(!historyMode)}
-          className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 text-[15px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ad-model ${historyMode ? 'border-ad-ink bg-ad-ink text-ad-card' : 'border-ad-ink bg-transparent text-ad-ink hover:bg-ad-band active:bg-ad-rule'}`}
-        >{historyMode ? 'Back to this season' : 'History: see past years'}</button>
+          className={`ml-auto inline-flex min-h-[40px] items-center rounded-lg border px-3.5 text-[14px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ad-model ${historyMode ? 'border-ad-ink bg-ad-ink text-ad-card' : 'border-ad-ink bg-transparent text-ad-ink hover:bg-ad-band active:bg-ad-rule'}`}
+        >{historyMode ? 'Back to this season' : 'Past years'}</button>
+      </div>
+      {(showShift || (highlight && highlight.length > 0 && !historyMode)) && <div className="mt-1 flex flex-wrap items-center gap-3">
         {showShift && (
           <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[15px] text-ad-ink">
             <input type="checkbox" checked={shift} onChange={(e) => setShift(e.target.checked)} className="h-5 w-5 accent-ad-model focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ad-model" />
@@ -76,8 +76,8 @@ export default function MapCard({ tab, setTab, highlight, clearHighlight }: { ta
             <button type="button" onClick={clearHighlight} className="min-h-[44px] font-semibold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ad-model">Clear</button>
           </span>
         )}
-      </div>
-      <div className="mt-3 h-[min(64vh,560px)] min-h-[360px] overflow-hidden rounded-lg border border-ad-rule lg:h-[min(80vh,780px)] lg:min-h-[560px]" role="group" aria-label={historyMode ? 'Map of past years' : `Map of districts: ${cur.label}`}>
+      </div>}
+      <div className="mt-3 h-[min(64vh,560px)] min-h-[360px] overflow-hidden rounded-lg border border-ad-rule lg:h-auto lg:min-h-[220px] lg:flex-1" role="group" aria-label={historyMode ? 'Map of past years' : `Map of districts: ${cur.label}`}>
         <MapView
           legendInline counts={counts} layer={cur.layer} nfhs={cur.nfhs} highlight={historyMode ? null : highlight}
           onSelect={(lgd) => navigate(districtHref(lgd, season, phase))}

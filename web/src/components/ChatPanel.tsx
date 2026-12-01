@@ -7,6 +7,7 @@ import { useScenario } from '../lib/useScenario'
 import { useMedia } from '../lib/useMedia'
 import type { ChatMsg } from '../types'
 import { AiBadge, Button, Chip, Icon, IconButton, LinearProgress, Sheet } from './ui'
+import { t as tr } from './drawer/i18n'
 
 /** Suggested questions per role. */
 const SUGGESTIONS: Record<'farmer' | 'officer' | 'planner', string[]> = {
@@ -16,13 +17,13 @@ const SUGGESTIONS: Record<'farmer' | 'officer' | 'planner', string[]> = {
 }
 
 /** Spark: gradient extended FAB with a slow sheen (the sheen is switched off by prefers-reduced-motion). */
-function SparkFab({ onClick, collapsed, className }: { onClick: () => void; collapsed?: boolean; className?: string }) {
+function SparkFab({ onClick, collapsed, className, label = 'Ask a question' }: { onClick: () => void; collapsed?: boolean; className?: string; label?: string }) {
   return (
     <button
-      type="button" onClick={onClick} aria-label={collapsed ? 'Spark: ask a question' : undefined} title={collapsed ? 'Spark · Ask a question (powered by Gemini)' : 'Powered by Gemini'}
+      type="button" onClick={onClick} aria-label={collapsed ? label : undefined} title={collapsed ? `${label} (powered by Gemini)` : 'Powered by Gemini'}
       className={`md-state ai-gradient ai-sheen inline-flex h-14 items-center justify-center gap-3 rounded-m3-lg md-label-large shadow-elev-3 transition-shadow hover:shadow-elev-3 ${collapsed ? 'w-14' : 'pl-3 pr-5'} ${className ?? ''}`}
     >
-      {collapsed ? <Icon name="auto_awesome" fill /> : <><AiBadge feature="spark" variant="glass" size="md" />Ask a question</>}
+      {collapsed ? <Icon name="forum" fill /> : <><Icon name="forum" fill />{label}</>}
     </button>
   )
 }
@@ -45,7 +46,10 @@ export default function ChatPanel() {
   const ctxDistrict = ctxLgd != null ? byLgd.get(ctxLgd) : undefined
   const [ctxOff, setCtxOff] = useState<number | null>(null) // district the user dismissed as context
   const about = ctxDistrict && ctxOff !== ctxDistrict.lgd ? ctxDistrict : undefined
-  const sugg = SUGGESTIONS[role]
+  const language = useStore((s) => s.language)
+  // the farmer page speaks the farmer's language; officer/planner pages stay in English
+  const L = (key: string, en: string) => (role === 'farmer' ? tr(language, key) : en)
+  const sugg = role === 'farmer' ? ['ask.s1', 'ask.s2', 'ask.s3'].map((k) => tr(language, k)) : SUGGESTIONS[role]
   const awaiting = msgs[msgs.length - 1]?.clarify === true
 
   const send = async (text: string) => {
@@ -104,16 +108,16 @@ export default function ChatPanel() {
             </div>
           </div>
         ))}
-        {busy && <div className="w-44 space-y-2 rounded-m3-lg rounded-bl-m3-xs bg-surface-container-high px-4 py-3 md-body-medium text-muted"><span>Thinking…</span><LinearProgress label="Thinking" /></div>}
+        {busy && <div className="w-44 space-y-2 rounded-m3-lg rounded-bl-m3-xs bg-surface-container-high px-4 py-3 md-body-medium text-muted"><span>{L('ask.thinking', 'Thinking…')}</span><LinearProgress label={L('ask.thinking', 'Thinking…')} /></div>}
         {err && <div role="alert" className="rounded-m3-md bg-error-container p-3 md-body-medium text-on-error-container">Could not answer: {err}</div>}
         <div ref={end} />
       </div>
       <form onSubmit={(e) => { e.preventDefault(); void send(input) }} className="flex items-center gap-2 p-3 pt-4">
         <label className="md-field min-w-0 flex-1" style={{ '--md-field-bg': 'rgb(var(--md-rgb-surface-container-high))' } as React.CSSProperties}>
-          <span className="md-field-label md-body-small">{awaiting ? 'Your answer' : 'Your question'}</span>
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={awaiting ? 'Type your answer…' : 'Type your question…'} className="md-control md-body-large" />
+          <span className="md-field-label md-body-small">{awaiting ? L('ask.answer', 'Your answer') : L('ask.label', 'Your question')}</span>
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={awaiting ? 'Type your answer…' : L('ask.input', 'Type your question…')} className="md-control md-body-large" />
         </label>
-        <Button variant="primary" type="submit" disabled={busy || !input.trim()} aria-label="Send" title="Send" className="w-12 shrink-0 !px-0"><Icon name="send" fill size={22} /></Button>
+        <Button variant="primary" type="submit" disabled={busy || !input.trim()} aria-label={L('ask.send', 'Send')} title={L('ask.send', 'Send')} className="w-12 shrink-0 !px-0"><Icon name="send" fill size={22} /></Button>
       </form>
     </>
   )
@@ -123,11 +127,11 @@ export default function ChatPanel() {
     return (
       <>
         {!chatOpen && (
-          <SparkFab collapsed={route !== 'farmer'} onClick={() => setChatOpen(true)} className={`fixed right-4 z-30 ${route === 'farmer' ? 'bottom-24' : 'bottom-4'}`} />
+          <SparkFab label={L('ask.fab', 'Ask a question')} collapsed={route !== 'farmer'} onClick={() => setChatOpen(true)} className={`fixed right-4 z-30 ${route === 'farmer' ? 'bottom-24' : 'bottom-4'}`} />
         )}
-        <Sheet open={chatOpen} onClose={() => setChatOpen(false)} side="bottom" title={<span className="inline-flex items-center gap-2"><AiBadge feature="spark" size="md" />Ask a question</span>} ariaLabel="Spark: ask a question" widthClass="">
+        <Sheet open={chatOpen} onClose={() => setChatOpen(false)} side="bottom" title={<span className="inline-flex items-center gap-2">{role !== 'farmer' && <AiBadge feature="spark" size="md" />}{L('ask.fab', 'Ask a question')}</span>} ariaLabel={L('ask.fab', 'Ask a question')} widthClass="">
           <div className="flex h-[70dvh] flex-col bg-surface-container-high">
-            <div className="px-4 pb-1 md-body-small text-muted">Answers use the district data · {scLabel}</div>
+            <div className="px-4 pb-1 md-body-small text-muted">{L('ask.note', 'Answers use the district data')} · {scLabel}</div>
             {body}
           </div>
         </Sheet>
@@ -136,15 +140,15 @@ export default function ChatPanel() {
   }
   if (!chatOpen) {
     return (
-      <SparkFab onClick={() => setChatOpen(true)} className={`fixed bottom-12 ${pos} z-30`} />
+      <SparkFab label={L('ask.fab', 'Ask a question')} onClick={() => setChatOpen(true)} className={`fixed bottom-12 ${pos} z-30`} />
     )
   }
   return (
     <div className={`fixed bottom-12 ${pos} z-30 flex h-[min(520px,66vh)] w-[380px] flex-col overflow-hidden rounded-m3-xl bg-surface-container-high shadow-elev-3`}>
       <div className="flex items-center justify-between px-4 pb-2 pt-3">
         <div>
-          <div className="flex items-center gap-2 md-title-large"><AiBadge feature="spark" size="md" />Ask a question</div>
-          <div className="md-body-small text-muted">Answers use the district data · {scLabel}</div>
+          <div className="flex items-center gap-2 md-title-large">{role !== 'farmer' && <AiBadge feature="spark" size="md" />}{L('ask.fab', 'Ask a question')}</div>
+          <div className="md-body-small text-muted">{L('ask.note', 'Answers use the district data')} · {scLabel}</div>
         </div>
         <IconButton icon="close" label="Close" onClick={() => setChatOpen(false)} />
       </div>

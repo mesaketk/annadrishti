@@ -53,7 +53,8 @@ export default function DistrictPage({ lgd }: { lgd?: number }) {
 
   const [lineage, setLineage] = useState(false)
   const [dept, setDept] = useState<Department>(department)
-  const ts = useTimeseries(d?.lgd ?? 0, !!d)
+  const [trendsOpen, setTrendsOpen] = useState(false)
+  const ts = useTimeseries(d?.lgd ?? 0, !!d && trendsOpen)
 
   const key = d ? sc.key(d) : sc.gkey
   const r: any = d ? riskAt(d, key) : null // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -107,13 +108,22 @@ export default function DistrictPage({ lgd }: { lgd?: number }) {
         </div>
       </section>
 
-      <section aria-labelledby="trends-h" className="mt-14">
-        <h2 id="trends-h" className="font-display text-[32px] font-medium leading-tight">Trends</h2>
-        <div className="mt-4 space-y-4">
-          <SeasonOutlookCard d={d} seasonId={sc.season} seasonLabel={seasonLabel || null} phase={sc.phase} />
-          <OfficerTrends d={d} s={ts} />
-        </div>
-      </section>
+      {/* Trends are reference material: collapsed by default so the decision content stays short. Charts load on open. */}
+      <details className="group mt-14 rounded-xl border border-ad-rule bg-ad-card" onToggle={(e) => setTrendsOpen((e.target as HTMLDetailsElement).open)}>
+        <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ad-model [&::-webkit-details-marker]:hidden">
+          <span>
+            <span id="trends-h" className="block font-display text-[28px] font-medium leading-tight">District trends</span>
+            <span className="block text-[15px] text-ad-muted">Season outlook, harvest, rain, nutrition and ration-shop history</span>
+          </span>
+          <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ad-ink text-[20px] transition-transform group-open:rotate-180 motion-reduce:transition-none">⌄</span>
+        </summary>
+        {trendsOpen && (
+          <div className="space-y-4 border-t border-ad-rule px-4 pb-6 pt-4 sm:px-6">
+            <SeasonOutlookCard d={d} seasonId={sc.season} seasonLabel={seasonLabel || null} phase={sc.phase} />
+            <OfficerTrends d={d} s={ts} />
+          </div>
+        )}
+      </details>
 
       <p className="mt-10 text-[14px] text-ad-muted">Scenarios built from past years, not exact forecasts.{kpis?.outlook?.as_of ? ` Data as of ${kpis.outlook.as_of}.` : ''}</p>
     </div>

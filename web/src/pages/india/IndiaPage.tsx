@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useStore } from '../../lib/store'
 import { useScenario } from '../../lib/useScenario'
 import ActFirst from './ActFirst'
@@ -9,7 +9,25 @@ import Prepare from './Prepare'
 import { useIndiaActions } from './useIndiaActions'
 import { signedPct } from './units'
 
+/** Pixels above `el` (app header + scenario line + page padding), kept current on resize, so the first screen can fill the rest. */
+function useTopOffset() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [top, setTop] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => setTop(Math.round(el.getBoundingClientRect().top + window.scrollY))
+    measure()
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+    ro?.observe(document.body)
+    window.addEventListener('resize', measure)
+    return () => { ro?.disconnect(); window.removeEventListener('resize', measure) }
+  }, [])
+  return { ref, top }
+}
+
 export default function IndiaPage() {
+  const fit = useTopOffset()
   const kpis = useStore((s) => s.kpis)
   const { season, phase, seasonObj } = useScenario()
   const { data, status, retry, sums, gkey } = useIndiaActions()
@@ -39,15 +57,17 @@ export default function IndiaPage() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-ad-paper text-ad-ink">
-      <main className="mx-auto max-w-[1360px] px-5 pb-10 pt-10 sm:px-10 sm:pt-14">
+      <main className="mx-auto max-w-[1360px] px-5 pb-10 pt-6 sm:px-10">
+        {/* First screen: headline + map + ranked list fit the viewport on laptops (lg+), so the whole map shows without scrolling. */}
+        <div ref={fit.ref} className="flex flex-col lg:h-[calc(100dvh-var(--ad-chrome))] lg:min-h-[500px]" style={{ '--ad-chrome': `${(fit.top ?? 166) + 16}px` } as CSSProperties}>
         <Headline rows={rows} />
 
-        <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(340px,1fr)] xl:gap-12">
+        <div className="mt-5 grid min-h-0 flex-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1.75fr)_minmax(340px,1fr)] xl:gap-8">
           <MapCard tab={tab} setTab={setTab} highlight={highlight} clearHighlight={() => setHighlight(null)} />
 
-          <section aria-labelledby="first">
+          <section aria-labelledby="first" className="min-h-0 lg:overflow-y-auto lg:pr-1">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 id="first" className="font-display text-[28px] font-medium">Act first</h2>
+              <h2 id="first" className="font-display text-[24px] font-medium">Act first</h2>
               <span className="text-[14px] text-ad-muted">Ranked by risk{seasonObj ? `, ${seasonObj.label}` : ', this season'}</span>
             </div>
             {status === 'loading' && !rows && (
@@ -64,6 +84,7 @@ export default function IndiaPage() {
             {rows && <ActFirst rows={rows} />}
             <AskBox suggestions={suggestions} onShowOnMap={showOnMap} shownCount={highlight?.length ?? 0} />
           </section>
+        </div>
         </div>
 
         {rows && <Prepare totals={totals} gkey={gkey} rows={rows} />}

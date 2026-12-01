@@ -510,6 +510,30 @@ HANDOFF = {"en": "Hold the phone near your mouth and try again, or talk to the K
            "te": "ఫోన్‌ను నోటి దగ్గర పెట్టి మళ్లీ చెప్పండి, లేదా కిసాన్ కాల్ సెంటర్‌తో మాట్లాడండి. కాల్ ఉచితం."}
 HANDOFF_INFO = {"label": KCC_LABEL, "phone": KCC_PHONE}
 
+# ---- distress support (voice agent tool `offer_support`). National, free helplines; no district directory in our data.
+TELEMANAS_PHONE = "14416"
+EMERGENCY_PHONE = "112"
+SUPPORT_CONTACTS = [
+    {"id": "kcc", "label": "Kisan Call Centre: help with crop loss, relief and your district agriculture office",
+     "phone": KCC_PHONE},
+    {"id": "telemanas", "label": "Tele-MANAS: free support any time if you feel low or hopeless", "phone": TELEMANAS_PHONE},
+    {"id": "emergency", "label": "Emergency (if someone is in danger now)", "phone": EMERGENCY_PHONE},
+]
+SUPPORT_SAY = {
+    "en": "I am sorry this season is so hard. You are not alone. The Kisan Call Centre on 1800-180-1551 can put you in "
+          "touch with the district agriculture office about losses and relief. If you feel low or hopeless, Tele-MANAS "
+          "on 14416 will listen, any time. Both calls are free.",
+    "hi": "मुझे दुख है कि यह मौसम इतना कठिन है। आप अकेले नहीं हैं। किसान कॉल सेंटर 1800-180-1551 नुकसान और राहत के लिए "
+          "आपकी बात ज़िला कृषि कार्यालय तक पहुँचा सकता है। मन बहुत भारी या निराश लगे तो टेली-मानस 14416 पर कभी भी बात "
+          "कीजिए। दोनों कॉल मुफ़्त हैं।",
+    "mr": "हा हंगाम इतका कठीण आहे याचे मला वाईट वाटते. तुम्ही एकटे नाही. किसान कॉल सेंटर 1800-180-1551 नुकसान आणि "
+          "मदतीसाठी तुमचे म्हणणे जिल्हा कृषी कार्यालयापर्यंत पोहोचवू शकते. मन खूप उदास किंवा निराश वाटले तर टेली-मानस "
+          "14416 वर कधीही बोला. दोन्ही कॉल मोफत आहेत.",
+    "te": "ఈ సీజన్ ఇంత కష్టంగా ఉన్నందుకు బాధగా ఉంది. మీరు ఒంటరి కాదు. నష్టం, సహాయం కోసం కిసాన్ కాల్ సెంటర్ 1800-180-1551 "
+          "మిమ్మల్ని జిల్లా వ్యవసాయ కార్యాలయంతో కలుపుతుంది. మనసు బాగాలేకపోయినా, నిరాశగా ఉన్నా టెలి-మానస్ 14416కి "
+          "ఎప్పుడైనా ఫోన్ చేయండి. రెండు కాల్స్ ఉచితం.",
+}
+
 
 def confirm_prompt(d: dict, question_type: str, lang: str, crop: str | None, scenario: str) -> str:
     lang = lang if lang in LANGS else "hi"

@@ -24,7 +24,7 @@ WATER_TEXT = {"rainfed": "fully rainfed (no assured irrigation)",
 
 
 # ------------------------------------------------------------------ profile
-PROMPT_VERSION = "p2"  # bump when advisory prompts change materially: part of every cache/audio variant key
+PROMPT_VERSION = "p3"  # bump when advisory prompts change materially: part of every cache/audio variant key
 
 
 def season_top(d: dict, kind: str | None) -> tuple[list[dict], str]:
@@ -274,10 +274,9 @@ DEPT_CATALOG: dict[str, dict[str, Any]] = {
         ],
         "public": "One line from the Collector: what will be done, where to go (ration shop, anganwadi, GP office, "
                   "KVK) and that this is an early precaution, not an emergency declaration.",
-        "extra": "Section 3 must pick five actions from at least four DIFFERENT departments, prioritised. After "
-                 "Section 3 add `## 4. Cross-department timeline` as a Markdown table with the columns "
-                 "`Action | Department | By when` (8-10 rows covering every department; dates anchored on the lead "
-                 "times in the evidence if present, else relative).",
+        "extra": "Suggested actions must come from at least four DIFFERENT departments, prioritised; put the "
+                 "department's unit in `who`. No timeline table (the action list on the page already carries the "
+                 "district's quantities and dates).",
     },
     "food_civil_supplies": {
         "reader": "the District Supply Officer (DSO), FCI/State Civil Supplies depot managers and FPS inspectors",
@@ -549,7 +548,7 @@ def department_block(department: str, ctx: dict, scenario: str, season_kind: str
     pres = ", ".join(f"{k}={'PRESENT' if v else 'absent'}" for k, v in present.items())
     ev = c["evidence"].replace("<scenario>", scenario)
     return (f"DEPARTMENT FOCUS: {department} ({DEPT_LABEL[department]})\n"
-            f"READER: {c['reader']}\nLENS: {c['lens']}\nSECTION FOCUS: {c['focus']}\n"
+            f"READER: {c['reader']}\nLENS: {c['lens']}\nSECTION FOCUS (pick the Top 3 areas from this; 'Section 1'/'Section 2' are older names for the same evidence): {c['focus']}\n"
             f"EVIDENCE TO LEAN ON (cite where present; 'data not available' where null/absent): {ev}\n"
             f"OPTIONAL EVIDENCE BLOCKS: {pres} (use a block only if PRESENT; never imply data that is absent)\n"
             f"RESPONSIBLE UNITS: {c['units']}\n"

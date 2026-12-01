@@ -7,7 +7,7 @@ import { signedPct } from './units'
 
 export const districtHref = (lgd: number, season: string | null, phase: string) => `/district/${lgd}${season ? `?season=${encodeURIComponent(season)}&phase=${encodeURIComponent(phase)}` : ''}`
 
-const BAR: Record<string, string> = { high: 'bg-ad-act', medium: 'bg-ad-watch', low: 'bg-ad-low shadow-[inset_0_0_0_1px_#CFC4AE]' }
+const BAR: Record<string, string> = { high: 'bg-ad-act', medium: 'bg-ad-watch', low: 'bg-ad-low shadow-[inset_0_0_0_1px_#C2CDB9]' }
 export const ScoreBar = ({ score, band }: { score: number | null; band: Band | null }) => (
   <span className="flex items-center gap-2">
     <span aria-hidden className="h-2 flex-1 overflow-hidden rounded bg-ad-low/60">

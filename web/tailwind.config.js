@@ -25,7 +25,7 @@ export default {
       colors: {
         ...Object.fromEntries(ROLES.map((r) => [r, c(r)])),
         // Field report named tokens (design/theme): bg-ad-paper, text-ad-ink, border-ad-rule, bg-ad-model ...
-        ad: Object.fromEntries(['paper','card','band','rule','edge','ink','ink-2','muted','act','watch','watch-ink','low','nodata','model','done','highlight']
+        ad: Object.fromEntries(['paper','card','band','rule','edge','ink','ink-2','muted','act','watch','watch-ink','low','nodata','model','done','highlight','brand']
           .map((n) => [n, `rgb(var(--ad-rgb-${n}) / <alpha-value>)`])),
         // ---- aliases (UX brief names) -> M3 roles
         bg: c('surface'),
@@ -42,7 +42,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Bengali',
           'Noto Sans Kannada', 'Noto Sans Gujarati', 'Noto Sans Oriya', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        display: ['Newsreader', 'Georgia', 'serif'],
+        display: ['Mukta', 'Noto Sans Devanagari', 'Inter', 'system-ui', 'sans-serif'], // was Newsreader (Field report theme)
       },
       // M3 shape scale: extra-small 4, small 8, medium 12, large 16, extra-large 28
       borderRadius: { 'm3-xs': '4px', 'm3-sm': '8px', 'm3-md': '12px', 'm3-lg': '16px', 'm3-xl': '28px' },

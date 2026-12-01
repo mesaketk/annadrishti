@@ -9,6 +9,8 @@ const ITEMS: { k: string; icon: IconName; href: string }[] = [
   { k: 'office', icon: 'account_balance', href: 'https://www.farmer.gov.in/' },
   { k: 'pmfby', icon: 'shield', href: 'https://pmfby.gov.in/' },
   { k: 'pds', icon: 'restaurant', href: 'https://nfsa.gov.in/' },
+  // free national mental-health helpline (Tele-MANAS): farmer distress is real; keep it one tap away
+  { k: 'mind', icon: 'forum', href: 'tel:14416' },
 ]
 export default function HelpList({ lang }: { lang: Lang }) {
   return (
@@ -17,7 +19,7 @@ export default function HelpList({ lang }: { lang: Lang }) {
       <ul className="divide-y divide-outline-variant">
         {ITEMS.map((i) => (
           <li key={i.k}>
-            <a href={i.href} target="_blank" rel="noopener noreferrer" className="md-state flex min-h-16 items-center gap-4 py-3 text-on-surface">
+            <a href={i.href} {...(i.href.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })} className="md-state flex min-h-16 items-center gap-4 py-3 text-on-surface">
               <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container"><Icon name={i.icon} size={22} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block md-title-medium">{t(lang, `help.${i.k}`)}</span>

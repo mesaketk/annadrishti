@@ -5,7 +5,7 @@ import { useStore } from '../../lib/store'
 import { useScenario } from '../../lib/useScenario'
 import { isVoiceLang, type PictureId, type VoiceLang } from '../../lib/voice'
 import Pictogram from './Pictogram'
-import { AUTO, LANGS, LIVE, PICTURE_WORDS, STR } from './strings'
+import { AUTO, LANGS, LIVE, PICTURE_WORDS, STR, SUPPORT } from './strings'
 
 const ACCENT = '#234A7A'
 const FOCUS = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ad-model'
@@ -58,6 +58,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
   const [elapsed, setElapsed] = useState(0)
   const [maxS, setMaxS] = useState(300)
   const [handoff, setHandoff] = useState<Handoff | null>(null)
+  const [support, setSupport] = useState<{ id: string; label: string; phone: string }[]>([])
   const [issue, setIssue] = useState('')
   const [reason, setReason] = useState('')
   const [typing, setTyping] = useState(false)
@@ -73,7 +74,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
   const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => () => { call.current?.destroy(); call.current = null }, [])
-  useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }) }, [msgs, step, handoff])
+  useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }) }, [msgs, step, handoff, support])
 
   useEffect(() => {
     if (phase !== 'connecting') { setWords(false); return }
@@ -121,6 +122,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
         })
         break
       case 'handoff': setHandoff({ label: e.label, phone: e.phone }); break
+      case 'support': setSupport((e.items ?? []).filter((x) => x && typeof x.phone === 'string')); break
       case 'error':
         if (e.fallback === 'push_to_talk' || phaseRef.current !== 'incall') onFallback(t.busy)
         else { setIssue(t.lost); setPhase('ended'); setReason('error') }
@@ -132,7 +134,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
 
   const start = () => {
     if (lgd == null || call.current) return
-    setMsgs([]); setSugs([]); setStep(''); setHandoff(null); setIssue(''); setReason(''); setMuted(false); setSpeaking(false); setNote('')
+    setMsgs([]); setSugs([]); setStep(''); setHandoff(null); setSupport([]); setIssue(''); setReason(''); setMuted(false); setSpeaking(false); setNote('')
     setPhase('connecting')
     const c = new Call(lgd, auto ? 'auto' : lang, gkey || undefined, {
       onEvent,
@@ -266,6 +268,17 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
                       className={`min-h-[52px] px-4 py-2 rounded-xl border border-ad-edge bg-ad-card text-left text-[17px] leading-snug ${FOCUS}`} style={wrap}>{q}</button>
                   ))}
                 </div>
+              )}
+              {support.length > 0 && (
+                <section className="flex flex-col gap-2 rounded-xl border-2 border-ad-model bg-ad-card p-3" data-testid="live-support" aria-label={SUPPORT[lang].title}>
+                  <div className="text-[15px] font-semibold text-ad-model">{SUPPORT[lang].title}</div>
+                  {support.map((x) => (
+                    <a key={x.id} href={`tel:${x.phone.replace(/[^\d+]/g, '')}`} className={`flex min-h-[60px] items-center justify-between gap-3 rounded-lg bg-ad-model px-4 text-white no-underline ${FOCUS}`}>
+                      <span className="text-[15px] leading-snug">{(SUPPORT[lang] as Record<string, string>)[x.id] ?? x.label}</span>
+                      <span className="shrink-0 text-[20px] font-semibold tabular-nums">{x.phone}</span>
+                    </a>
+                  ))}
+                </section>
               )}
               {handoff && (
                 <a href={`tel:${handoff.phone.replace(/[^\d+]/g, '')}` || KCC_TEL} className={`flex items-center justify-center text-center gap-3 min-h-[64px] px-4 rounded-xl bg-ad-ink text-ad-card no-underline text-lg font-semibold ${FOCUS}`}>

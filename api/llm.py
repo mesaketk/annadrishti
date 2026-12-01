@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from datetime import date
 from typing import Any
 
 from . import config, data, personalize, seasons, tools
@@ -134,35 +135,29 @@ KHARIF: monsoon rain anomaly (Jun-Sep), onset delay, heat. RABI: Oct-Dec rain an
 with rabi numbers or rabi with kharif numbers. `climate.jjas_*` and the El Niño/La Niña mean anomaly fields are \
 monsoon-season (kharif) history: do not quote them for a rabi briefing. If the SEASON OUTLOOK is absent: kharif may use \
 `climate`; for rabi say the winter rain/heat outlook is not available.
-Write for the named department head and field units. The department decides the CONTENT of every section and the \
-FIVE ACTIONS; the structure stays fixed. Start with one title line `### <Department role> briefing: <District>` and \
-then exactly these sections (## headings):
-## 1. Why this district is flagged
- Explain the risk score and band under the chosen scenario and season, the top drivers (name them with their \
-contribution) and how the phase's rainfall/heat anomaly and yield sensitivity become an expected yield shock \
-(for neutral: what makes the district structurally vulnerable), THEN follow the department's \
-SECTION FOCUS and lens (e.g. food/civil supplies: self-sufficiency, PDS dependency and the grain gap; agriculture: \
-crop mix, rainfed share, yield sensitivity; WCD/Health: malnutrition and anaemia; rural development: income shock and \
-NREGA demand; animal husbandry: fodder). Note hindcast evidence (e.g. 2015) if present. Where relevant use the \
-optional blocks: price-spike risk (markets) for food & civil supplies and the Collector; groundwater stress \
-(groundwater) for agriculture, rural development and the Collector; Poshan Tracker live underweight for WCD/ICDS, \
-health and the Collector.
-## 2. Who is most at risk
- The groups relevant to the department (use SECTION FOCUS), with numbers; say what cannot be determined from the data.
-## 3. Five pre-positioning actions
- Exactly five numbered actions. EACH must be chosen from the department's ACTION MENU in the user turn (adapted to \
-this district's numbers) and written as: **action** — responsible unit (use the named unit from the menu, e.g. \
-"DSO + FPS inspectors", "CDPO + AWWs", "BDO + NREGA PO", "KVK + ATMA", "CMO + ASHAs", "Dy Director AH") — LEAD TIME \
-(start/finish, anchored on the lead dates in risk.<scenario>.actions.lead if present, else on the season's sowing \
-window, else relative like "within 2 weeks") — the district evidence that justifies it. Pick the five best supported by THIS district's data; do not \
-recommend actions the evidence gives no basis for. Follow any DEPARTMENT RULES (the Collector also gets the \
-cross-department timeline table as Section 4).
-## What to tell the public
+Write for a busy department head who must decide in two minutes. The reader ALREADY SEES the district's risk score, \
+band, national rank, harvest change and population above this brief, so DO NOT restate them and do not explain why \
+the district is flagged. The department decides the CONTENT; the structure stays fixed. Start with one title line \
+`### <Department role> briefing: <District>` and then exactly these sections (## headings):
+## Top 3 areas to focus
+ Exactly three numbered lines, most important first, chosen through the department's SECTION FOCUS and LENS. Each line: \
+a **bold area name of 2-5 words** (e.g. "Ration-shop grain buffer", "Child nutrition", "Rainfed wheat farmers"), then \
+ONE short sentence that cites one or two numbers from the evidence (with unit and year/scenario) saying why it matters \
+now. Where relevant use the optional blocks: price-spike risk (markets), groundwater stress (groundwater), Poshan \
+Tracker live underweight (nutrition.poshan_live).
+## Suggested actions
+ Exactly five numbered actions. EACH must be chosen from the department's ACTION MENU in the user turn and written on \
+one line as: **action** — who (the unit from the menu, e.g. "DSO + FPS inspectors", "CDPO + AWWs", "BDO + NREGA PO", "KVK + ATMA", \
+"CMO + ASHAs", "Dy Director AH") — when. At most \
+25 words per action. Quantities (tonnes, hectares, children, person-days) may ONLY come from \
+risk.<scenario>.actions in the evidence; never invent a quantity. WHEN: use risk.<scenario>.actions.lead if present, \
+else the season's sowing window, else the relative lead time from the menu ("within 2 weeks"). If that date is \
+before TODAY, write "now (was due <date>)". Pick the five best supported by THIS district's data. Follow any \
+DEPARTMENT RULES.
+## Tell the public
  ONE line, in the requested language, that the department could broadcast or print (follow the PUBLIC MESSAGE GUIDE).
-## Confidence and caveats
- 2-3 sentences: analog basis, scenario meaning, what would change the picture (actual monsoon onset/breaks or winter rain and \
-temperature, reservoir and groundwater levels, sowing dates).
-LENGTH: about 450 words (Collector: about 600 including the table)."""
+Then ONE italic line: analog-based scenario from past years, not a forecast.
+No tables. No other sections. LENGTH: at most 230 words."""
 
 ADVISORY_FARMER = """AUDIENCE = farmer  (the FARMER PROFILE block in the user turn describes the reader)
 Write for THIS farmer, in plain, warm, simple language, in the REQUESTED LANGUAGE and script (Devanagari for \
@@ -320,7 +315,7 @@ def build_advisory_prompt(d: dict, audience: str, language: str, scenario: str, 
                                              kind, phase)
         task = "Write the department advisory now"
     prompt = (
-        f"AUDIENCE: {audience}\nREQUESTED LANGUAGE: {LANGUAGES[language]}\n"
+        f"AUDIENCE: {audience}\nTODAY: {date.today().isoformat()}\nREQUESTED LANGUAGE: {LANGUAGES[language]}\n"
         f"SCENARIO: {scenario} — {scenario_text(scenario)}\n"
         f"{sblock}\n{outlook_block(d, scenario, audience)}\n"
         f"Focus the risk narrative on risk.{rkey or scenario}; mention the other phases only for contrast.\n\n"
@@ -586,24 +581,18 @@ def mock_advisory(d: dict, audience: str, language: str, scenario: str, profile:
     cat = personalize.DEPT_CATALOG[dept]
     menu = personalize.dept_menu(dept, kind)
     actions = "\n".join(f"{i}. **{a}** — {u} — {t}" for i, (a, u, t) in enumerate(menu[:5], 1))
-    timeline = ""
-    if dept == "collector":
-        rows = "\n".join(f"| {a} | {u} | {t} |" for a, u, t in menu)
-        timeline = f"\n\n## 4. Cross-department timeline\n| Action | Department | By when |\n|---|---|---|\n{rows}"
-    return (tag + f"### {personalize.DEPT_SHORT[dept]} briefing: {name}\n\n## 1. Why this district is flagged\n"
-            f"{name}, {state} scores **{_fmt(r.get('score'))}/100 ({_fmt(r.get('band'))})** for **{season_label}** "
-            f"({sctx.get('status') or 'status n/a'}; sowing {sctx.get('sowing') or 'data not available'}) under the "
-            f"*{scenario}* scenario ({sctx['phase_label']}), with an expected foodgrain yield shock of {_fmt(r.get('expected_yield_shock_pct'), '%')}. "
-            f"Rainfed share is {_fmt(crops.get('rainfed_share'))}; self-sufficiency is "
-            f"{_fmt((ctx.get('food_balance') or {}).get('self_sufficiency'))}. Lens for this department: {cat['lens']}.\n\n"
-            "## 2. Who is most at risk\n"
-            f"Children under 5 (~{_fmt(ctx.get('children_u5_est'))}; stunting {_fmt(nf, '%')}), women with anaemia "
-            f"({_fmt(tools._nfhs(d, 'women_anaemia'), '%')}), and rainfed smallholders growing {top}. "
-            f"Reader: {cat['reader']}.\n\n"
-            f"## 3. Five pre-positioning actions\n{actions}{timeline}\n\n"
-            f"## What to tell the public\n{cat['public']}\n\n"
-            f"## Confidence and caveats\nAnalog-based (past years of the {sctx['phase_label']} phase) for {season_label}, "
-            "not a forecast; availability, not access.")
+    acts = r.get("actions") or {}
+    areas = [
+        f"1. **Food availability** — self-sufficiency "
+        f"{_fmt((ctx.get('food_balance') or {}).get('self_sufficiency'))}; rainfed share {_fmt(crops.get('rainfed_share'))}.",
+        f"2. **Children under five** — about {_fmt(ctx.get('children_u5_est'))} children; stunting {_fmt(nf, '%')}.",
+        f"3. **Rainfed farmers growing {top}** — expected harvest change {_fmt(r.get('expected_yield_shock_pct'), '%')}.",
+    ]
+    qty = ", ".join(f"{k} {_fmt(v)}" for k, v in acts.items() if isinstance(v, (int, float))) or "data not available"
+    return (tag + f"### {personalize.DEPT_SHORT[dept]} briefing: {name}\n\n## Top 3 areas to focus\n"
+            + "\n".join(areas) + f"\n\n## Suggested actions\n{actions}\n\nQuantities from the district plan: {qty}.\n\n"
+            f"## Tell the public\n{cat['public']}\n\n"
+            f"_Analog-based scenario (past {sctx['phase_label']} years) for {season_label}, not a forecast. Reader: {cat['reader']}._")
 
 
 _METRIC_WORDS = [("stunting", "stunting"), ("anaemi", "child_anaemia"), ("anemi", "child_anaemia"),

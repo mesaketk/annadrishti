@@ -13,6 +13,8 @@ export type LiveEvent =
   | { type: 'interrupted' }
   | { type: 'turn_done'; grounded: boolean; unverified_numbers: string[] }
   | { type: 'handoff'; label: string; phone: string }
+  /** the farmer sounded in distress: free helplines to show as call buttons */
+  | { type: 'support'; items: { id: string; label: string; phone: string }[] }
   | { type: 'error'; error: string; fallback?: string }
   | { type: 'ended'; reason: 'user' | 'timeout' | 'limit' | string }
 

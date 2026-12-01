@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { riskAt } from '../../lib/scenario'
+import { riskAt, seasonsOf } from '../../lib/scenario'
 import { useScenario } from '../../lib/useScenario'
 import { useStore } from '../../lib/store'
 import type { Lang } from '../../types'
-import { FarmerAdvice, HelpList } from '../advisory'
+import { FarmerAdvice, HelpList, Schemes } from '../advisory'
 import { lightOf, seasonName } from './copy'
+import { isRabiId } from './outlook'
 import { t } from './i18n'
 import { FarmerTrends } from './TrendsTab'
 import { MicGlyph, TALK } from '../TalkButton'
@@ -26,6 +27,8 @@ export interface DistrictFarmerViewProps {
 
 export default function DistrictFarmerView({ lgd, language, onLanguageChange, year }: DistrictFarmerViewProps) {
   const d = useStore((s) => s.byLgd.get(lgd))
+  const kpis = useStore((s) => s.kpis)
+  const setSeason = useStore((s) => s.setSeason)
   const sc = useScenario()
   const [lang, setLang] = useState<Lang>(language)
   useEffect(() => setLang(language), [language])
@@ -58,12 +61,28 @@ export default function DistrictFarmerView({ lgd, language, onLanguageChange, ye
           <TrafficLight band={r?.band} size="md" label={t(lang, `light.${light.key}`)} />
         </div>
         <p className="mt-2 md-body font-medium">{t(lang, `light.${light.key}.say`)}</p>
+        {/* the farmer can look at this season or the next one; crops, advice and outlook follow the choice */}
+        {seasonsOf(kpis).length > 1 && (
+          <div role="radiogroup" aria-label={t(lang, 'season.pick')} className="mt-3 flex gap-1 rounded-full border border-outline-variant bg-surface-container-low p-1" data-testid="farmer-season">
+            {seasonsOf(kpis).map((s) => {
+              const on = s.id === sc.season
+              const name = t(lang, `season.${isRabiId(s.id) ? 'rabi' : 'kharif'}`)
+              return (
+                <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => setSeason(s.id)}
+                  className={`md-focus min-h-[44px] flex-1 rounded-full px-3 md-label-large transition-colors ${on ? 'bg-on-surface text-surface' : 'text-on-surface hover:bg-surface-container-high'}`}>
+                  {t(lang, s.status === 'upcoming' ? 'season.next' : 'season.this', { season: name })}
+                </button>
+              )
+            })}
+          </div>
+        )}
         </div>
       </header>
 
       <div className="mx-auto w-full max-w-xl flex-1 space-y-4 p-4 pb-6">
         <TabPanel id="advice" idPrefix={idp} active={tab === 'advice'} className="space-y-4">
           <FarmerAdvice key={lgd} d={d} scenarioKey={scenarioKey} lang={lang} onLanguageChange={pick} />
+          <Schemes lang={lang} />
           <HelpList lang={lang} />
         </TabPanel>
         <TabPanel id="why" idPrefix={idp} active={tab === 'why'} className="space-y-4">

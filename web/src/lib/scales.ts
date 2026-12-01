@@ -29,7 +29,7 @@ const DIV = ['#A84A00', '#EE9B4F', '#F6F3EE', '#8DB6E2', '#1F5CA8']
 const RISK_STOPS = ['#2F6DB5', '#E8A317', '#D55E00', '#8A3B00']
 // Field-report map ramps (no risk colours): rain dry = plum, wet = teal; child nutrition = warm ink ramp.
 const RAIN_DIV = ['#6E4F7A', '#B7A0BF', '#F3EEE4', '#8FC1C0', '#2E7C80']
-const INK_SEQ = ['#E9E4DA', '#BDB4A4', '#8C8273', '#5C554B', '#1D1A16']
+const INK_SEQ = ['#E7ECE2', '#B9C4B2', '#7D8A76', '#4A5A4F', '#13241A'] // Khet skin (was warm greys ending #1D1A16)
 // Rain-shift map: orange = drier, blue = wetter (not risk colours; non-significant districts sit at the pale centre).
 const SHIFT_DIV = ['#B4560E', '#EDB07A', '#F4F1EA', '#9EBBDD', '#234A7A']
 const BLUE_SEQ = ['#EAF2FB', '#B3D0EE', '#6FA3D8', '#2F6DB5', '#163F7A']

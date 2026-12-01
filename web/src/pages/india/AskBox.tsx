@@ -104,7 +104,7 @@ export default function AskBox({ suggestions, onShowOnMap, shownCount }: { sugge
           <input
             id={`${id}-q`} type="text" value={q} onChange={(e) => setQ(e.target.value)} maxLength={500} autoComplete="off"
             placeholder={suggestions[0] ?? 'Which districts need pulses first?'}
-            className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-[#A89F90] bg-ad-card px-3.5 text-ad-ink placeholder:text-ad-muted/80 focus:border-ad-model focus:outline focus:outline-2 focus:outline-ad-model"
+            className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-[#9AA693] bg-ad-card px-3.5 text-ad-ink placeholder:text-ad-muted/80 focus:border-ad-model focus:outline focus:outline-2 focus:outline-ad-model"
           />
           <button type="submit" disabled={working || !q.trim()} className={`${BTN} min-h-[48px] border border-ad-model bg-ad-card text-ad-model hover:bg-ad-model/10 active:bg-ad-model active:text-white`}>
             {working ? 'Asking…' : 'Ask'}
@@ -144,7 +144,7 @@ export default function AskBox({ suggestions, onShowOnMap, shownCount }: { sugge
         )}
 
         {phaseSt === 'error' && (
-          <div role="alert" className="rounded-xl border border-ad-act/40 bg-[#F2D9CF]/40 p-4">
+          <div role="alert" className="rounded-xl border border-ad-act/40 bg-[#F7DCD2]/40 p-4">
             <p className="font-semibold">Couldn’t get an answer</p>
             <p className="mt-1 text-[15px]">{err} Your question is still in the box. The table above has the same numbers.</p>
             <button type="button" onClick={() => void ask(q || asked)} className={`${BTN2} mt-3`}>Try again</button>
@@ -198,7 +198,7 @@ export default function AskBox({ suggestions, onShowOnMap, shownCount }: { sugge
             {wrong.open && (
               <form className="mt-3" onSubmit={(e) => { e.preventDefault(); const ok = save({ question: asked, sentence: memo?.sentence ?? ans.reply.slice(0, 300), note: wrong.note, scenario: gkey, at: new Date().toISOString() }); setWrong((w) => ({ ...w, saved: ok, open: !ok })) }}>
                 <label htmlFor={`${id}-w`} className="block text-[14px] font-semibold">What looks wrong?</label>
-                <textarea id={`${id}-w`} rows={3} value={wrong.note} onChange={(e) => setWrong((w) => ({ ...w, note: e.target.value }))} className="mt-1 w-full rounded-lg border border-[#A89F90] bg-ad-card p-3 focus:border-ad-model focus:outline focus:outline-2 focus:outline-ad-model" />
+                <textarea id={`${id}-w`} rows={3} value={wrong.note} onChange={(e) => setWrong((w) => ({ ...w, note: e.target.value }))} className="mt-1 w-full rounded-lg border border-[#9AA693] bg-ad-card p-3 focus:border-ad-model focus:outline focus:outline-2 focus:outline-ad-model" />
                 <button type="submit" className={`${BTN2} mt-2`}>Save note</button>
               </form>
             )}

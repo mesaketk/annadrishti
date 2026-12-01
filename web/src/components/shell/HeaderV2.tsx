@@ -55,10 +55,16 @@ export default function HeaderV2({ onMethods }: { onMethods: () => void }) {
   const currentLabel = NAV.find((n) => n.id === here)?.label
 
   return (
-    <header className="relative z-30 shrink-0 border-b border-ad-rule bg-ad-paper">
+    <header className="relative z-30 shrink-0 bg-ad-card">
       <div className="mx-auto flex max-w-[1360px] items-center gap-x-10 px-4 sm:flex-wrap sm:px-10">
-        <Link href="/how" className="flex min-h-[44px] items-baseline gap-2.5 py-3 no-underline" aria-label="AnnaDrishti, how it works">
-          <span className="font-display text-[24px] font-semibold tracking-[-0.01em] text-ad-ink sm:text-[26px]">AnnaDrishti</span>
+        <Link href="/how" className="flex min-h-[44px] items-center gap-2.5 py-3 no-underline" aria-label="AnnaDrishti, how it works">
+          {/* mark: an eye whose iris is a grain of rice, in field green */}
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden className="shrink-0">
+            <path d="M2.5 16C6.5 9 11 6 16 6s9.5 3 13.5 10C25.5 23 21 26 16 26S6.5 23 2.5 16z" fill="rgb(var(--ad-rgb-brand, 31 92 56))" />
+            <ellipse cx="16" cy="16" rx="4.2" ry="6.6" transform="rotate(28 16 16)" fill="rgb(var(--ad-rgb-watch))" />
+            <path d="M14.2 12.6c1.3 1.6 1.9 3.6 1.8 6.6" stroke="rgb(var(--ad-rgb-brand, 31 92 56))" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          </svg>
+          <span className="font-display text-[24px] font-bold tracking-[-0.01em] text-ad-ink sm:text-[26px]">AnnaDrishti</span>
           <span lang="hi" className="text-[15px] text-ad-muted">अन्नदृष्टि</span>
         </Link>
 
@@ -116,6 +122,7 @@ export default function HeaderV2({ onMethods }: { onMethods: () => void }) {
           {mock && <p className="mt-1 text-xs text-ad-muted">Showing generated demo data (API unreachable).</p>}
         </div>
       )}
+      <div className="ad-brandbar" aria-hidden />
     </header>
   )
 }

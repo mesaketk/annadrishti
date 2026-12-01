@@ -96,8 +96,8 @@ export default function FarmerAdvice({ d, scenarioKey, lang, onLanguageChange }:
       {busy && <div className={cx(CARD, 'space-y-2 !rounded-m3-lg p-4')} aria-live="polite"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-11/12" /><Skeleton className="h-4 w-4/5" /></div>}
 
       {adv && !busy && (
-        <article className="rounded-m3-lg border border-primary/50 bg-surface-container-low p-4" lang={lang} aria-label={`Spark · ${t(lang, 'advice.for')}`}>
-          <h3 className="mb-2 md-title-large text-on-primary-container">Spark · {t(lang, 'advice.for')}</h3>
+        <article className="rounded-m3-lg border border-primary/50 bg-surface-container-low p-4" lang={lang} aria-label={t(lang, 'advice.for')}>
+          <h3 className="mb-2 md-title-large text-on-primary-container">{t(lang, 'advice.for')}</h3>
           <Markdown large lang={lang}>{adv.body}</Markdown>
           {adv.econ && <p className="mt-3 md-body-small text-muted" data-testid="advice-econ">{t(lang, 'econ.label')}: {adv.econ}</p>}
           <div className="mt-4 flex flex-wrap gap-2 border-t border-outline-variant pt-4">

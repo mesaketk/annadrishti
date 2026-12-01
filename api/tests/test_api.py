@@ -350,10 +350,9 @@ def test_mock_output_differs_by_department(client):
     assert "DSO + FPS inspectors" in out["food_civil_supplies"] and "CDPO + AWWs" in out["wcd_icds"]
     assert "BDO + NREGA PO" in out["rural_development"] and "KVK + ATMA" in out["agriculture"]
     assert "CMO + ASHAs" in out["health"] and "Dy Director AH" in out["animal_husbandry"]
-    assert "| Action | Department | By when |" in out["collector"] and "| Action |" not in out["health"]
     for m in out.values():
-        assert "## What to tell the public" in m and "## 3. Five pre-positioning actions" in m
-        assert "## 1. Why this district is flagged" in m and "## Confidence and caveats" in m
+        assert "| Action |" not in m and "Why this district is flagged" not in m  # tiles above already say why
+        assert "## Top 3 areas to focus" in m and "## Suggested actions" in m and "## Tell the public" in m
 
 
 def test_mock_output_differs_by_profile(client):
@@ -404,10 +403,12 @@ def test_prompt_contains_profile_and_department_blocks(client):
     assert "DEPARTMENT FOCUS: food_civil_supplies" in o and "DSO + FPS inspectors" in o
     assert "markets=PRESENT" in o and "nutrition.poshan_live=absent" in o and "FARMER PROFILE" not in o
     c, _ = llm.build_advisory_prompt(d, "official", "en", "elnino", None, "collector")
-    assert "Cross-department timeline" in c
+    assert "at least four DIFFERENT departments" in c and "Cross-department timeline" not in c
+    assert "TODAY: " in c
     # system prompts: audience-specific, profile + department rules present
     sf, so = llm.advisory_system("farmer"), llm.advisory_system("official")
-    assert "220 words" in sf and "WBCIS" in sf and "15 November" in sf and "What to tell the public" in so
+    assert "220 words" in sf and "WBCIS" in sf and "15 November" in sf and "## Tell the public" in so
+    assert "## Top 3 areas to focus" in so and "## Suggested actions" in so and "Why this district is flagged" not in so
     assert "Dy Director AH" in so and "AUDIENCE = official" not in sf
 
 
@@ -542,7 +543,9 @@ def test_new_keys_resolve_to_district_risk_entry(client, tmp_path):
     g = j["grounding"]
     assert g["resolved_scenario"] == "rabi_2026_27:lanina" and g["season"] == "rabi_2026_27"
     assert "risk.rabi_2026_27:lanina.score" in g["fields_used"]
-    assert str(d["risk"]["rabi_2026_27:lanina"]["score"]) in j["markdown"]
+    # the brief no longer restates the score (tiles show it); it cites the resolved entry's harvest change
+    from api import llm as _llm
+    assert _llm._fmt(d["risk"]["rabi_2026_27:lanina"]["expected_yield_shock_pct"], "%") in j["markdown"]
     assert "Rabi 2026-27" in j["markdown"]  # mock output names the season
     # `current` missing a key for kharif resolves via default phase; unknown-everything gives a 404-style error
     g = client.post("/api/advisory/486", json={"scenario": "kharif_2027:current"}).json()["grounding"]

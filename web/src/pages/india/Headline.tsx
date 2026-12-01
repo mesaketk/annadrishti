@@ -28,11 +28,11 @@ export default function Headline({ rows }: { rows: IndiaRow[] | null }) {
     : high === 0 ? 'No district needs to act this season.'
     : `${fmtNum(high)} ${high === 1 ? 'district needs' : 'districts need'} to act${passed ? ` now — the ${lead} target has passed` : lead ? ` before ${lead}` : ' this season'}.`
   return (
-    <div className="max-w-[980px]">
-      <p className="mb-3.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-ad-act">{seasonLabel(kpis, season)} · all India</p>
-      <h1 className="font-display text-[clamp(40px,5.2vw,68px)] font-medium leading-[1.04] tracking-[-0.02em] [text-wrap:balance]">{h1}</h1>
+    <div className="shrink-0">
+      <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-ad-act">{seasonLabel(kpis, season)} · all India</p>
+      <h1 className="max-w-[30ch] font-display text-[clamp(28px,3vw,42px)] font-medium leading-[1.08] tracking-[-0.02em] [text-wrap:balance] lg:max-w-none">{h1}</h1>
       {high != null && high > 0 && k?.people_in_high_risk != null && (
-        <p className="mt-5 max-w-[760px] text-[20px] leading-normal text-ad-ink-2 [text-wrap:pretty]">
+        <p className="mt-2 max-w-[900px] text-[17px] leading-normal text-ad-ink-2 [text-wrap:pretty]">
           {crore(k.people_in_high_risk)} people live in them
           {k.children_u5_in_high_risk != null && <>, {crore(k.children_u5_in_high_risk)} of them children under five</>}.
           {states.length > 0 && <> The largest numbers are in {joinList(states.map((s) => s.state))}.</>}

@@ -292,3 +292,22 @@ Per district, new block `climate.rain_shift`:
 - `language=auto` (new value) with optional `hint`. The reply language is detected from the transcript (`heard`); lines exist
   for en/hi/mr/te, other detected languages get English lines. The response `language` field says which was used, and
   `confirm_yes`/`confirm_no` reuse the language of the question.
+
+## Addendum N — Distress support in the live voice call; shorter department brief (Dec 2026)
+
+**Live call (`WS /api/live/{lgd}`), additive.**
+- New tool `offer_support(reason?)`. The agent asks once per call, gently, whether the season is putting a heavy load
+  on the family; on yes, or whenever the farmer mentions heavy losses, unpayable debt, hunger, hopelessness or
+  self-harm, it calls the tool and speaks the returned `say` text. Distress never goes to `handoff`.
+- New server frame, sent right after that tool runs:
+  `{"type": "support", "items": [{"id": "kcc", "label": "...", "phone": "1800-180-1551"},
+  {"id": "telemanas", "label": "...", "phone": "14416"}, {"id": "emergency", "label": "...", "phone": "112"}]}`.
+  Clients that do not know the frame ignore it. The web client shows the items as call buttons.
+- Helplines are national and free (Kisan Call Centre, Tele-MANAS, 112). The data has no district office directory;
+  the Kisan Call Centre is the route to the district agriculture office.
+
+**`POST /api/advisory` (audience `official`), response shape unchanged.** Prompt `p3` (new cache keys): sections are
+`## Top 3 areas to focus` → `## Suggested actions` (five, from the department menu; quantities only from
+`risk.<scenario>.actions`; dates past TODAY read "now (was due …)") → `## Tell the public` + one italic caveat line,
+≤230 words. Removed: "Why this district is flagged" (the district tiles show it) and the Collector's
+"Cross-department timeline" table (its rows were the generic department menu, not district data).

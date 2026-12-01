@@ -113,7 +113,7 @@ export default function BriefCard({ d, scenarioKey, dept, deptLabel, showLineage
 
       {!md && !writing && err?.key !== key && (
         <div className="mt-2">
-          <p className="max-w-[60ch] font-display text-[22px] leading-snug text-ad-ink-2">A one-page plan for {d.district}, written for the {deptLabel} department: what is happening, what to do first and by when.</p>
+          <p className="max-w-[60ch] font-display text-[22px] leading-snug text-ad-ink-2">A short brief for the {deptLabel} department in {d.district}: the top 3 areas to focus on, then five suggested actions.</p>
           <button type="button" onClick={() => void write()} className={`${btn} mt-4 bg-ad-ink text-ad-card hover:bg-ad-ink-2`}>Write the {deptLabel} brief</button>
         </div>
       )}
@@ -127,7 +127,7 @@ export default function BriefCard({ d, scenarioKey, dept, deptLabel, showLineage
         </div>
       )}
       {err?.key === key && !writing && (
-        <div className="mt-2 rounded-lg border border-ad-act bg-[#F2D9CF] p-4 text-[15px] text-[#6E2410]" role="alert">
+        <div className="mt-2 rounded-lg border border-ad-act bg-[#F7DCD2] p-4 text-[15px] text-[#6E1E0C]" role="alert">
           Could not write the brief: {err.msg}
           <button type="button" onClick={() => void write(true)} className={`${btn} ml-3 min-h-[44px] border border-ad-ink bg-ad-card text-ad-ink`}>Try again</button>
         </div>
