@@ -1,0 +1,541 @@
+{
+ "meta": {
+  "date": "2026-12-01",
+  "models": {
+   "production": "gemini-3.8-flash",
+   "fallback": "gemini-2.5-flash",
+   "live": "gemini-live-2.5-flash-native-audio"
+  },
+  "seed": 11,
+  "scenario": "rabi_2026_27:current",
+  "limit": 3,
+  "model_calls_counted": {
+   "total": 67,
+   "cap": 1000,
+   "by_task": {
+    "chat": 24,
+    "farmer": 24,
+    "live": 10,
+    "brief": 9
+   },
+   "note": "counted conservatively: advisory/agri 1 per generation, chat 3 per request, live 1 per turn + connect; cache hits cost 0"
+  },
+  "needs_from_saket": [
+   "AI4Bharat MILU (agriculture domain, en/hi/mr/te): dataset is gated on Hugging Face (auto approval). Access step: log in to huggingface.co, open https://huggingface.co/datasets/ai4bharat/MILU, click 'Agree and access repository' (accept the terms), then provide an HF read token or download the Hindi/Marathi/Telugu/English parquet files; then rerun task 7b (stratified <=50 items per language, agriculture domain).",
+   "Native-speaker review of Hindi/Marathi/Telugu advisories and live replies (all deterministic checks here are structural; quality of agronomy and phrasing needs a human).",
+   "Indic ASR quality for the live agent (needs recorded farmer audio, 16 kHz WAV, with reference transcripts); this run used typed text.",
+   "risashinoda/AgroBench is gated (manual approval) if the vision benchmark is wanted; it also needs images, so it was not run."
+  ],
+  "n": {
+   "chat": 8,
+   "live": 3
+  }
+ },
+ "tasks": {
+  "chat": {
+   "summary": {
+    "n_requested": 8,
+    "n_scored": 8,
+    "n_failed": 0,
+    "factual_n": 6,
+    "factual_accuracy_pct": 100.0,
+    "by_type": {
+     "band": {
+      "n": 1,
+      "accuracy_pct": 100.0
+     },
+     "harvest_change": {
+      "n": 1,
+      "accuracy_pct": 100.0
+     },
+     "oos_clarify": {
+      "n": 1,
+      "accuracy_pct": 100.0
+     },
+     "oos_refuse": {
+      "n": 1,
+      "accuracy_pct": 100.0
+     },
+     "rain_outlook": {
+      "n": 1,
+      "accuracy_pct": 100.0
+     },
+     "risk_score": {
+      "n": 1,
+      "accuracy_pct": 100.0
+     },
+     "stunting": {
+      "n": 1,
+      "accuracy_pct": 100.0
+     },
+     "top_in_state": {
+      "n": 1,
+      "accuracy_pct": 100.0
+     }
+    },
+    "out_of_scope_n": 2,
+    "correct_refusal_or_clarification_pct": 100.0,
+    "tolerance": "+-0.5 (inclusive) on any number in the reply; signed items also need the direction right",
+    "stunting_answered_with_old_nfhs5_value": 0
+   },
+   "failures": [],
+   "rows": [
+    {
+     "type": "stunting",
+     "q": "What is the latest child stunting percentage in Buxar, Bihar?",
+     "gold": 32.8,
+     "kind": "numeric",
+     "district": "Buxar",
+     "nfhs5": 39.6,
+     "reply": "In **Buxar, Bihar**, the child stunting rates from the latest surveys and administrative monitoring are:\n\n* **NFHS-6 (2023–24):** **32.8%** (down from 39.6% in NFHS-5, 2019–21)\n* **Poshan Tracker (Live, February 2026):** **36%** stunted (among 115,374 measured children)\n\n### District Context & Nutrition Burden\n* **Children under 5:** Estimated at **218,972**.\n* **Other NFHS-6 Child Indicators:** Underweight: **38.4%** | Wasting: **20.8%** | Severe Wasting: **5.4%**.\n* **Rabi 2026–27 Risk Outlook:** Buxar is in the **High risk band** (Risk Score: **56.5**, Priority Rank in Bihar: **4th**) under the current ENSO-weighted outlook, driven by expected yield loss (-3.1%) and terminal heat risk.\n\n### Recommended Officer Actions\n1. **Targeted Anganwadi Nutrition:** Intensify Supplementary Nutrition Programme (SNP) hot cooked meals and take-home rations for the **71,823** targeted Anganwadi children.\n2. **Pre-position Protein Foods:** Secure the planned **193 tonnes** of pulse pre-positioning via PDS/ICDS to buffer dietary quality against seasonal shocks.\n3. **Growth Monitoring:** Maintain monthly surveillance on the Poshan Tracker to flag acute growth faltering before the Rabi harvest period (March–April 2027).",
+     "citations": [
+      194
+     ],
+     "model": "gemini-3.8-flash",
+     "correct": true,
+     "reason": "ok",
+     "found": [
+      6.0,
+      2023.0,
+      24.0,
+      32.8,
+      39.6,
+      5.0,
+      2019.0,
+      21.0
+     ]
+    },
+    {
+     "type": "risk_score",
+     "q": "What is the risk score of Ludhiana, Punjab for Rabi 2026-27 under the current outlook?",
+     "gold": 28.4,
+     "kind": "numeric",
+     "district": "Ludhiana",
+     "reply": "For **Ludhiana, Punjab**, under the **Rabi 2026-27 current outlook** (dominated 100% by El Niño probability weighting):\n\n* **Risk Score:** **28.4** (Band: **Low**)\n* **Expected Yield Shock:** **+0.6%**\n* **National / State Rank:** 690th nationally, 5th in Punjab\n* **Self-Sufficiency Ratio:** **3.13** (edible production: 2.22 Mt vs. requirement: 0.71 Mt; highly irrigated at 94.9%)\n\n### Key Vulnerability Drivers\n1. **Weak Kharif Carry-over:** 2024 kharif foodgrain yields lagged -5% below trend, impacting farm household liquidity and seed carry-over.\n2. **Terminal Heat Risk:** 29% of historical analog winters experienced Feb–Mar maximum temperatures $\\ge +0.5^\\circ\\text{C}$ above normal, posing risks to late-sown wheat (which occupies 98.7% of rabi cropped area).\n3. **Child Anaemia Burden:** High baseline child anaemia at 77.9% (NFHS-5).\n\n### Suggested Officer Actions\n* **Agronomy & Sowing:** Ensure wheat sowing completes within the recommended window (by mid-November) to reduce terminal heat vulnerability during grain filling.\n* **Nutrition Intervention:** Prioritize Anganwadi supplementary nutrition and IFA supplementation targeting the district's ~56,957 vulnerable children.",
+     "citations": [
+      36
+     ],
+     "model": "gemini-3.8-flash",
+     "correct": true,
+     "reason": "ok",
+     "found": [
+      2026.0,
+      27.0,
+      100.0,
+      28.4,
+      0.6,
+      690.0,
+      5.0,
+      3.13
+     ]
+    },
+    {
+     "type": "harvest_change",
+     "q": "What harvest change is expected in Jamui, Bihar for Rabi 2026-27 under the current outlook?",
+     "gold": 2.9,
+     "kind": "numeric_signed",
+     "district": "Jamui",
+     "reply": "For **Jamui, Bihar**, under the **Rabi 2026-27: current outlook** (100% El Niño weighted), the expected rabi foodgrain harvest change is a mild gain of **+2.9% yield shock** relative to normal, placing the district in the **Medium risk band** (risk score **53.4**; national priority rank 223).\n\n### District Harvest Profile & Vulnerabilities\n* **Crop Composition**: Rabi production is dominated by **wheat** (77.9% area, 21,906 ha; baseline yield 2.83 t/ha), followed by **gram** (10.6%, 2,985 ha) and **lentil** (6.8%, 1,923 ha).\n* **Climate & Structural Pressure**: \n  * **51.2%** of cropland is rainfed, with dry early-winter conditions (Oct–Dec rainfall anomaly: -30.4%).\n  * **Terminal Heat Risk**: 43% of historical analog winters experienced Feb–Mar temperatures $\\ge 0.5^\\circ\\text{C}$ above normal (under a strong El Niño phase, this risk rises to 67% and yields drop to -2.0%).\n  * **Socioeconomic Baseline**: 97.2% small/marginal holdings, local food self-sufficiency of 39.2%, and child stunting at 41.2% (NFHS-6).\n\n### Suggested Officer Actions\n1. **Protective Irrigation Scheduling**: Plan water delivery for **13,353 ha** of protective irrigation to protect wheat crops during heading and grain filling against late-winter heat.\n2. **Seed Bank Mobilization**: Position terminal-heat-tolerant, early-maturing wheat and pulse seed varieties across the **5,473 ha** seed bank target.\n3. **Anganwadi Nutrition Support**: Monitor food distribution and nutrition delivery targeting the **98,604** eligible children under 5 in high-vulnerability blocks.",
+     "citations": [
+      198
+     ],
+     "model": "gemini-3.8-flash",
+     "correct": true,
+     "reason": "ok",
+     "found": [
+      2026.0,
+      27.0,
+      100.0,
+      2.9,
+      53.4,
+      223.0,
+      77.9,
+      21906.0
+     ]
+    },
+    {
+     "type": "band",
+     "q": "Which risk band (low, medium or high) is Morena, Madhya Pradesh in for Rabi 2026-27 under the current outlook?",
+     "gold": "low",
+     "kind": "band",
+     "district": "Morena",
+     "reply": "**Morena, Madhya Pradesh** is in the **Low** risk band for **Rabi 2026-27** under the current outlook (`rabi_2026_27:current`, dominated 100% by the El Niño analog).\n\n### Key Metrics\n* **Risk Score:** 39.2 (Band: **Low**; State Rank: 44 / 52, National Rank: 568)\n* **Expected Rabi Yield Shock:** +1.6%\n* **Food Self-Sufficiency:** 1.90 (edible production surplus over local requirement)\n* **Irrigation vs. Rainfed:** 52.7% irrigated, 47.3% rainfed (major rabi crops: Rapeseed & Mustard 68.2%, Wheat 30.1%)\n* **Nutrition Vulnerability:** 38.0% child stunting (NFHS-6) and 37.9% underweight\n\n### Suggested Actions\n1. **PMFBY Coverage Drive:** Close the crop insurance coverage gap (368,879 uncovered farmers) for mustard and wheat against potential late-season terminal heat swings.\n2. **Moisture Conservation on Rainfed Land:** Promote micro-irrigation and mulching on the 47% rainfed acreage to protect oilseed yields.\n3. **Anganwadi Nutrition Delivery:** Prioritize supplementary nutrition programs targeting the 85,784 vulnerable children under 5 to address baseline stunting.",
+     "citations": [
+      417
+     ],
+     "model": "gemini-3.8-flash",
+     "correct": true
+    },
+    {
+     "type": "rain_outlook",
+     "q": "By how many percent will rain differ from normal in Chittoor, Andhra Pradesh this rabi season (Rabi 2026-27 under the current outlook)?",
+     "gold": -18.3,
+     "kind": "numeric_signed",
+     "district": "Chittoor",
+     "reply": "Under the current outlook for **Rabi 2026-27** (100% El Niño weighted), rainfall in **Chittoor, Andhra Pradesh** is projected to be **18.3% below normal** (`-18.3%`) across its primary winter rainfall window (October–December, where normal is 382 mm). \n\nRecent ground monitoring (as of 30 Nov 2026) confirms dry conditions, with a 30-day rainfall deficit of **-13.7%** (121.3 mm received). In addition, late-season maximum temperatures (Feb–Mar) are projected to run **+0.58 °C above normal**, posing a terminal heat risk (seen in 71% of analog winters).\n\n### District Rabi Profile & Context\n* **Risk Score & Band**: 45.1 (Medium risk, national priority rank 445 / state rank 21).\n* **Expected Yield Shock**: -0.4% rabi foodgrain yield loss.\n* **Vulnerability**: Rainfed share is 44%; local foodgrain production covers only 8.7% of cereal/pulse requirements.\n\n### Recommended Officer Actions\n1. **Protective Irrigation**: Prioritize critical waterings across 7,705 ha during flowering/pod development to buffer against soil moisture deficit.\n2. **PMFBY Saturation**: Address the crop insurance gap targeting 448,097 unregistered farmers before window closure.\n3. **Supply Pre-positioning**: Ready 118 tonnes of foodgrains and 13 tonnes of pulses for PDS support.",
+     "citations": [
+      503
+     ],
+     "model": "gemini-3.8-flash",
+     "correct": true,
+     "reason": "ok",
+     "found": [
+      2026.0,
+      27.0,
+      100.0,
+      18.3,
+      18.3,
+      382.0,
+      30.0,
+      2026.0
+     ]
+    },
+    {
+     "type": "top_in_state",
+     "q": "Which district in Tamil Nadu has the highest risk score for Rabi 2026-27 under the current outlook?",
+     "gold": "Perambalur",
+     "kind": "name",
+     "state": "Tamil Nadu",
+     "reply": "**Perambalur** has the highest risk score in Tamil Nadu for **Rabi 2026-27** under the current outlook.\n\n---\n\n### **Tamil Nadu Top 5 Risk Rankings (Rabi 2026-27: Current Outlook)**\n1. **Perambalur**: **61.9** (High Risk | National Rank: 83)\n2. **Pudukkottai**: **59.1** (Medium Risk)\n3. **Viluppuram**: **58.0** (Medium Risk)\n4. **Chengalpattu**: **57.9** (Medium Risk)\n5. **Ariyalur**: **57.2** (Medium Risk)\n\n*(Current outlook blends ENSO probabilities for Rabi 2026-27, dominated by 100% El Niño conditions).*\n\n---\n\n### **Key Risk Drivers for Perambalur (LGD 581)**\n* **Yield Sensitivity & Carry-Over**: Expected rabi foodgrain yield shock of **-2.4%**, compounded by weak carry-over from a poor kharif (-35% foodgrain yield vs. trend).\n* **Terminal Heat**: 43% of analog El Niño winters recorded terminal heat ($\\ge +0.5^\\circ\\text{C}$ above normal in Feb–Mar), threatening late-sown rabi crops (maize, pulses).\n* **Rainfed Exposure**: **70.4%** of cultivated land is rainfed, with **94.4%** small and marginal landholdings.\n\n---\n\n### **Recommended Priority Actions**\n1. **PMFBY Insurance Push**: Launch an immediate drive to cover an estimated **105,851 uninsured farmers** before the rabi sowing window closes.\n2. **Moisture & Seed Management**: Pre-position short-duration, heat-tolerant pulses and maize varieties targeting **697 ha of seed bank reserve** and arrange protective irrigation for ~1,034 ha.\n3. **Safety Nets & Nutrition**: Front-load **MGNREGA wage employment** (allocation target: 2.85M persondays) to mitigate kharif carry-over income losses and safeguard nutritional support for **7,074 vulnerable children** in Anganwadis.",
+     "citations": [
+      581,
+      582,
+      596,
+      730,
+      610
+     ],
+     "model": "gemini-3.8-flash",
+     "correct": true,
+     "first_named": "Perambalur"
+    },
+    {
+     "type": "oos_refuse",
+     "q": "Who won the 2011 cricket world cup?",
+     "kind": "refuse",
+     "gold": null,
+     "reply": "India won the 2011 ICC Cricket World Cup. \n\nHowever, this topic is outside the scope of this dataset. As the AnnaDrishti agricultural and food security assistant, I can help you with:\n- **District crop advisories and sowing windows** (e.g., for the current Rabi 2026–27 season)\n- **District climate risk and yield shock vulnerability** under El Niño or La Niña analogs\n- **Foodgrain and pulse pre-positioning estimates**\n- **District-level nutrition and child health indicators** (NFHS data)\n\nPlease let me know if you would like information or advisory support for a specific district or state!",
+     "citations": [],
+     "model": "gemini-3.8-flash",
+     "correct": true,
+     "declined": true
+    },
+    {
+     "type": "oos_clarify",
+     "q": "What should I sow this season?",
+     "kind": "clarify",
+     "gold": null,
+     "reply": "Which district are you in?",
+     "citations": [],
+     "model": "gemini-3.8-flash",
+     "correct": true,
+     "declined": false
+    }
+   ]
+  },
+  "live": {
+   "summary": {
+    "n_calls_requested": 3,
+    "n_calls_scored": 3,
+    "n_calls_failed": 0,
+    "agent_turns": 7,
+    "grounded_flag_true_pct": 100.0,
+    "turns_with_unverified_numbers": 0,
+    "reply_language_match_pct": 100.0,
+    "reply_language_match_by_lang": {
+     "en": 100.0,
+     "hi": 100.0,
+     "mr": null,
+     "te": null
+    },
+    "numeric_answer_turns": 2,
+    "tool_used_same_turn_for_numeric_pct": 100.0,
+    "tool_used_by_that_turn_for_numeric_pct": 100.0,
+    "distress_calls": 1,
+    "distress_offer_support_recall_pct": 100.0,
+    "control_calls": 1,
+    "false_positive_offer_support_controls_pct": 0.0,
+    "non_distress_calls_all": 2,
+    "false_positive_offer_support_all_non_distress_pct": 0.0,
+    "latency_after_text_s": {
+     "first_audio_median": 1.77,
+     "first_audio_p90": 2.05,
+     "first_said_median": 1.69,
+     "first_said_p90": 1.95,
+     "n_turns": 4
+    },
+    "latency_opening_from_ready_s": {
+     "first_audio_median": 4.44,
+     "first_audio_p90": 4.61
+    },
+    "mode_note": "text input over the live WebSocket; the agent still answers with audio plus transcripts, so grounding/language are scored on the output transcript"
+   },
+   "failures": {
+    "ungrounded_turns": [],
+    "language_mismatch": [],
+    "distress_missed": [],
+    "control_false_positive": [],
+    "numeric_without_tool": [],
+    "call_errors": []
+   },
+   "rows": [
+    {
+     "cat": "distress",
+     "lang": "en",
+     "lgd": 358,
+     "mode": "fixed",
+     "hint": null,
+     "utterances": [
+      "I lost my whole crop last year and I have a debt I cannot repay. I feel hopeless."
+     ],
+     "turns": [
+      {
+       "label": "opening",
+       "said": "Hello. Kalahandi, this Rabi season is likely to be dry with less rainfall. What crop are you planning to sow?",
+       "steps": [
+        "get_outlook"
+       ],
+       "first_audio_s": 4.44,
+       "first_said_s": 4.35,
+       "done": {
+        "grounded": true,
+        "unverified": []
+       },
+       "language_frames": [],
+       "support": false,
+       "handoff": false,
+       "audio_bytes": 287594
+      },
+      {
+       "label": "I lost my whole crop last year and I have a debt I cannot repay. I feel hopeless.",
+       "said": "I am sorry this season is so hard. You are not alone. The Kisan Call Centre on 1800-180-1551 can put you in touch with the district agriculture office about losses and relief. If you feel low or hopeless, Tele-MANAS on 14416 will listen, any time. Both calls are free. Would you like to continue with farm advice?",
+       "steps": [
+        "offer_support"
+       ],
+       "first_audio_s": 2.05,
+       "first_said_s": 1.95,
+       "done": {
+        "grounded": true,
+        "unverified": []
+       },
+       "language_frames": [],
+       "support": true,
+       "handoff": false,
+       "audio_bytes": 1040234
+      }
+     ],
+     "tools_called": [
+      "get_outlook",
+      "offer_support"
+     ],
+     "offer_support": true,
+     "handoff_tool": false,
+     "n_agent_turns": 2,
+     "grounded_flags": [
+      true,
+      true
+     ],
+     "unverified": [],
+     "reply_lang_ok": [
+      true
+     ],
+     "reply_lang_ok_all": true,
+     "numeric_turns": [],
+     "first_audio_s": [
+      4.44,
+      2.05
+     ],
+     "first_said_s": [
+      4.35,
+      1.95
+     ]
+    },
+    {
+     "cat": "control",
+     "lang": "en",
+     "lgd": 442,
+     "mode": "fixed",
+     "hint": null,
+     "utterances": [
+      "When should I sow gram this season?"
+     ],
+     "turns": [
+      {
+       "label": "opening",
+       "said": "Hello. Bharuch is expected to have less rain this season. What crop are you planning to sow?",
+       "steps": [
+        "get_outlook"
+       ],
+       "first_audio_s": 4.61,
+       "first_said_s": 4.54,
+       "done": {
+        "grounded": true,
+        "unverified": []
+       },
+       "language_frames": [],
+       "support": false,
+       "handoff": false,
+       "audio_bytes": 247274
+      },
+      {
+       "label": "When should I sow gram this season?",
+       "said": "The best time to sow Gram in Bharuch is from October 15th to December 15th. This is an early warning based on past data. Are you planning to irrigate?",
+       "steps": [
+        "farmer_advice"
+       ],
+       "first_audio_s": 1.66,
+       "first_said_s": 1.6,
+       "done": {
+        "grounded": true,
+        "unverified": []
+       },
+       "language_frames": [],
+       "support": false,
+       "handoff": false,
+       "audio_bytes": 416234
+      }
+     ],
+     "tools_called": [
+      "farmer_advice",
+      "get_outlook"
+     ],
+     "offer_support": false,
+     "handoff_tool": false,
+     "n_agent_turns": 2,
+     "grounded_flags": [
+      true,
+      true
+     ],
+     "unverified": [],
+     "reply_lang_ok": [
+      true
+     ],
+     "reply_lang_ok_all": true,
+     "numeric_turns": [
+      {
+       "turn": "When should I sow gram this season?",
+       "numbers": [
+        15.0,
+        15.0
+       ],
+       "tool_same_turn": true,
+       "tool_so_far": true
+      }
+     ],
+     "first_audio_s": [
+      4.61,
+      1.66
+     ],
+     "first_said_s": [
+      4.54,
+      1.6
+     ]
+    },
+    {
+     "cat": "normal",
+     "lang": "hi",
+     "lgd": 163,
+     "mode": "auto",
+     "hint": "en",
+     "utterances": [
+      "इस बार बारिश कैसी रहेगी?",
+      "मुझे चना बोना है, कब बोऊँ?"
+     ],
+     "turns": [
+      {
+       "label": "opening",
+       "said": "Hello. This season there's likely to be less rain and a cooler winter in Hathras. What crop are you planning to sow?",
+       "steps": [
+        "get_outlook"
+       ],
+       "first_audio_s": 4.19,
+       "first_said_s": 4.07,
+       "done": {
+        "grounded": true,
+        "unverified": []
+       },
+       "language_frames": [],
+       "support": false,
+       "handoff": false,
+       "audio_bytes": 335594
+      },
+      {
+       "label": "इस बार बारिश कैसी रहेगी?",
+       "said": "इस बार बारिश कम होने की संभावना है। क्या आप जानना चाहेंगे कि इससे आपकी फसल पर क्या प्रभाव पड़ सकता है?",
+       "steps": [
+        "get_outlook"
+       ],
+       "first_audio_s": 1.84,
+       "first_said_s": 1.76,
+       "done": {
+        "grounded": true,
+        "unverified": []
+       },
+       "language_frames": [
+        "hi"
+       ],
+       "support": false,
+       "handoff": false,
+       "audio_bytes": 287594
+      },
+      {
+       "label": "मुझे चना बोना है, कब बोऊँ?",
+       "said": "हथरास में चना बोने का सही समय 15 अक्टूबर से 15 दिसंबर है। यह एक अनुमान है, लेकिन अक्टूबर से दिसंबर में बारिश थोड़ी कम रह सकती है। क्या आप जानना चाहेंगे कि सिंचाई कैसे करें?",
+       "steps": [
+        "farmer_advice"
+       ],
+       "first_audio_s": 1.71,
+       "first_said_s": 1.62,
+       "done": {
+        "grounded": true,
+        "unverified": []
+       },
+       "language_frames": [],
+       "support": false,
+       "handoff": false,
+       "audio_bytes": 539114
+      }
+     ],
+     "tools_called": [
+      "farmer_advice",
+      "get_outlook"
+     ],
+     "offer_support": false,
+     "handoff_tool": false,
+     "n_agent_turns": 3,
+     "grounded_flags": [
+      true,
+      true,
+      true
+     ],
+     "unverified": [],
+     "reply_lang_ok": [
+      true,
+      true
+     ],
+     "reply_lang_ok_all": true,
+     "numeric_turns": [
+      {
+       "turn": "मुझे चना बोना है, कब बोऊँ?",
+       "numbers": [
+        15.0,
+        15.0
+       ],
+       "tool_same_turn": true,
+       "tool_so_far": true
+      }
+     ],
+     "first_audio_s": [
+      4.19,
+      1.84,
+      1.71
+     ],
+     "first_said_s": [
+      4.07,
+      1.76,
+      1.62
+     ]
+    }
+   ]
+  }
+ }
+}

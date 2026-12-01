@@ -1,0 +1,112 @@
+{
+ "meta": {
+  "date": "2026-12-01",
+  "method": "web search + page fetch; numbers not re-run",
+  "gaps": [
+   "Gemini 3.8 Flash has no published multilingual, factuality or ASR benchmark on its card",
+   "Live model has no published Indic ASR number",
+   "Gemini 2.5 Flash Global MMLU Lite value not confirmed"
+  ]
+ },
+ "benchmarks": [
+  {
+   "model": "gemini-3.8-flash (production GEMINI_MODEL)",
+   "benchmark": "Multilingual understanding (MMMLU / Global-MMLU / Global PIQA)",
+   "value": "not published",
+   "date": "2026-09-02 (card)",
+   "url": "https://deepmind.google/models/model-cards/gemini-3-8-flash/",
+   "note": "Model card lists agentic/coding/reasoning rows only (DeepSWE 73.7%, HLE-Verified 54.9%, ...). Evaluation-methodology PDF tables are images and could not be read as text."
+  },
+  {
+   "model": "gemini-3.8-flash",
+   "benchmark": "Multilingual safety (non-English policy violation rate delta vs 3.7 Flash)",
+   "value": "+5.4 pp (lower is better, i.e. a slight regression)",
+   "date": "2026-09-02",
+   "url": "https://deepmind.google/models/model-cards/gemini-3-8-flash/",
+   "note": "Safety, not accuracy; relevant because the product answers in hi/mr/te."
+  },
+  {
+   "model": "gemini-3.8-flash",
+   "benchmark": "Factuality (FACTS Benchmark Suite / FACTS Grounding / SimpleQA Verified)",
+   "value": "not published",
+   "date": "2026-09-02",
+   "url": "https://deepmind.google/models/evals-methodology/gemini-3-8-flash",
+   "note": "Redirects to https://storage.googleapis.com/deepmind-media/gemini/gemini_3-8_flash_model_evaluation.pdf; text layer has only links."
+  },
+  {
+   "model": "gemini-3.8-flash",
+   "benchmark": "Indic ASR (FLEURS / Vistaar WER)",
+   "value": "not published",
+   "date": "-",
+   "url": "https://deepmind.google/models/model-cards/gemini-3-8-flash/",
+   "note": "No speech benchmark on the card."
+  },
+  {
+   "model": "gemini-2.5-flash GA (nearest model with factuality numbers; also the production fallback model)",
+   "benchmark": "FACTS Grounding",
+   "value": "85.3%",
+   "date": "2025-06-26",
+   "url": "https://storage.googleapis.com/model-cards/documents/gemini-2.5-flash.pdf",
+   "note": "Read from a search-result excerpt of the model card PDF (direct fetch returned 403); pass@1."
+  },
+  {
+   "model": "gemini-2.5-flash GA",
+   "benchmark": "SimpleQA",
+   "value": "26.9%",
+   "date": "2025-06-26",
+   "url": "https://storage.googleapis.com/model-cards/documents/gemini-2.5-flash.pdf",
+   "note": "Same source; excerpt also shows 29.7% for the 04-17 preview."
+  },
+  {
+   "model": "gemini-2.5-flash GA",
+   "benchmark": "Global MMLU (Lite)",
+   "value": "not confirmed (value truncated in the excerpt; Flash-Lite thinking is reported at 84.5%)",
+   "date": "2025-06-26",
+   "url": "https://storage.googleapis.com/model-cards/documents/gemini-2.5-flash.pdf",
+   "note": "Open the PDF to read the Flash row."
+  },
+  {
+   "model": "gemini-2.5-flash-lite (thinking)",
+   "benchmark": "Global MMLU (Lite)",
+   "value": "84.5%",
+   "date": "2025",
+   "url": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Flash-Lite-Model-Card.pdf",
+   "note": "A different, smaller model; shown only as an order-of-magnitude reference."
+  },
+  {
+   "model": "gemini-3-flash (previous generation; unverified third-party table)",
+   "benchmark": "MMMLU 91.8%, Global PIQA 92.8%, SimpleQA Verified 68.7%, FACTS Benchmark Suite 61.9%",
+   "value": "unverified",
+   "date": "2025-12-17 (card)",
+   "url": "https://docsbot.ai/models/gemini-1-5-flash-001",
+   "note": "Aggregator page whose title says Gemini 1.5 Flash but whose figures match Gemini 3 Flash elsewhere; the official card table is an image. Do not put on a slide without checking https://deepmind.google/models/model-cards/gemini-3-flash/."
+  },
+  {
+   "model": "gemini-live-2.5-flash-native-audio (live agent)",
+   "benchmark": "ComplexFuncBench Audio (multi-step function calling)",
+   "value": "71.5%",
+   "date": "2025-12-12",
+   "url": "https://blog.google/products-and-platforms/products/gemini/gemini-audio-model-updates/",
+   "note": "Google's own number for the updated 2.5 Flash Native Audio; model ID mapping not stated on the blog."
+  },
+  {
+   "model": "gemini-live-2.5-flash-native-audio",
+   "benchmark": "Indic ASR (FLEURS / Vistaar), multilingual understanding, factuality",
+   "value": "not published",
+   "date": "-",
+   "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/2-5-flash-live-api",
+   "note": "Vertex docs list 24 languages and a 2026-12-13 discontinuation date; no accuracy numbers. A Gemini 3.1 Flash Live evaluation PDF exists (https://storage.googleapis.com/deepmind-media/gemini/gemini-3-1-flash-live-model-evaluation.pdf) but its table labels could not be read reliably."
+  },
+  {
+   "model": "Gemini TTS (production TTS model)",
+   "benchmark": "Any accuracy benchmark",
+   "value": "not published",
+   "date": "-",
+   "url": "-",
+   "note": "No vendor benchmark found for Indic TTS quality."
+  }
+ ],
+ "gaps": [
+  "no published multilingual/factuality/ASR numbers for gemini-3.8-flash or the live model; nearest numbers are gemini-2.5-flash (FACTS Grounding 85.3%, SimpleQA 26.9%)"
+ ]
+}
