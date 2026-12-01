@@ -1,3 +1,14 @@
+# STATUS 2 Dec 2026: run finished on the Windows machine, NOT deployed
+
+Steps 0-3, 5 and the pipeline part of step 4 below are done; results in `docs/BENCHMARKS.md`, slide in `docs/slides/`.
+Still open: (1) web build (Node not installed here; `web/src/components/MethodsModal.tsx` caption changed, `web/dist` is the
+old bundle); (2) upload artifacts to GCS and deploy to Cloud Run (Docker and gcloud not installed here), then verify live;
+(3) WeatherNext hindcast needs Earth Engine access (`python pipeline/17_bench_weathernext.py --mode hindcast`);
+(4) gated agri-QA sets (MILU, Indic KCC) need a Hugging Face login. Pre-change artifacts: `artifacts/_v7_pre_eval/` (local only).
+On Windows run Python with `.venv\Scripts\python.exe` and `PYTHONUTF8=1`. One raw file was lost on unzip (path over 260
+characters): the NCP population projections PDF; `15_data_checks.py` falls back to the values parsed earlier.
+
+---------------------------------------------------------------------------------------------------------------
 # RESUME HERE — evaluation, method fixes and benchmark slide (handoff from the Mac session, 1 Dec 2026)
 
 **To the Claude session on the new machine:** the user unpacked this project from a zip and asked you to resume.
