@@ -40,9 +40,25 @@ def _script_counts(text: str) -> dict[str, int]:
     return out
 
 
+# Marathi-only spelling cues (Dec 2026 eval: half of Marathi lines were read as Hindi because none of the words above occurred).
+# The letter ळ is not used in Hindi; the endings are Marathi case / verb endings that Hindi words do not take.
+_MR_MORE = ("किंवा", "करा", "पाहा", "पहा", "तुमचा", "तुमची", "तुमचे", "तुमच्या", "आपल्या", "सुमारे", "पण", "नका", "होते", "असल्यास", "साठी",
+            "पेक्षा", "मधील", "घ्या", "घ्यावा", "लिहा", "निवडा", "विचारा", "झाले", "झाला", "झाली", "आता", "इथे", "तिथे", "कोणत्या", "कोणाच्या")
+_MR_ENDINGS = ("च्या", "ांची", "ांचा", "ांचे", "ांना", "ामुळे", "ासाठी", "ण्यासाठी", "पेक्षा", "ातील", "ल्यास", "ायचे", "ायची", "णारा", "णारी",
+               "णारे", "ेची", "ेचा", "ेचे", "ीची", "ीचा", "ीचे", "्यात", "्याला", "ांत")
+
+
+def _mr_cues(words: list[str]) -> int:
+    n = 0
+    for w in words:
+        if "ळ" in w or w in _MR_MORE or (len(w) > 3 and w.endswith(_MR_ENDINGS)):
+            n += 1
+    return n
+
+
 def hindi_or_marathi(text: str, prefer: str | None = None) -> str:
     words = _WORD.findall(text)
-    mr = sum(w in _MR for w in words)
+    mr = sum(w in _MR for w in words) + _mr_cues(words)
     hi = sum(w in _HI for w in words)
     if mr > hi:
         return "mr"

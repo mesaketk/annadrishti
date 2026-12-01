@@ -1,0 +1,16 @@
+{
+ "timesfm2.5_univariate": {
+  "n": 35952,
+  "max_abs_diff_mm": 0.0,
+  "median_abs_diff_mm": 0.0,
+  "share_within_0p01mm": 1.0,
+  "corr": 0.9999999999999998
+ },
+ "timesfm3.0_oni_perfect": {
+  "n": 35952,
+  "max_abs_diff_mm": 0.0,
+  "median_abs_diff_mm": 0.0,
+  "share_within_0p01mm": 1.0,
+  "corr": 1.0
+ }
+}

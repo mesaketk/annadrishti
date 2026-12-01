@@ -342,3 +342,6 @@ No response shape changes. Values change as follows (details: `docs/RISK_MODEL.m
   plain words, so no client change is needed.
 - `ml_ensemble*.parquet` column `analog_weight_halved` is now always false; meta files gain `weights_method`,
   `weights_inv_mae`, `weights_nested_analog_by_year` and (rabi) `cropwx`.
+- `climate.live.wn_10d_tmax_c` is now always `null` (the field stays). Checked against IMD it ran about 3.5 °C cold and
+  is not a daily maximum (`artifacts/benchmarks/weathernext.json`); the district tile then shows rain only.
+  `climate.live.wn_10d_rain_mm` is floored at 0.

@@ -1,0 +1,1 @@
+{"kind": "chat", "request": {"messages": [{"role": "user", "content": "What is the capital of France?"}], "scenario": "rabi_2026_27:current", "role": null, "model": "gemini-3.8-flash"}, "response": {"reply": "The capital of France is Paris.", "citations": [], "model": "gemini-3.8-flash"}, "calls": 4, "today": "2026-12-01", "ts": "2026-12-01T23:37:14", "task": "chat"}

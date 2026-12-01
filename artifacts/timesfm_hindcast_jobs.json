@@ -1,0 +1,110 @@
+[
+ {
+  "name": "input_uni",
+  "dest": "bench_rain_uni_input",
+  "ai_forecast": false,
+  "job_id": "9d5c9ea8-8743-4438-835d-aa45c639d23d",
+  "submitted": "2026-12-01T18:17:21.454028+00:00",
+  "bytes_processed": 5608464,
+  "bytes_billed": 10485760,
+  "slot_ms": 9112,
+  "secs": 1.7,
+  "rows": null
+ },
+ {
+  "name": "input_cov_persist",
+  "dest": "bench_rain_cov_persist_input",
+  "ai_forecast": false,
+  "job_id": "4842eef0-b353-41f3-9f98-c86e6119a41a",
+  "submitted": "2026-12-01T18:17:24.053023+00:00",
+  "bytes_processed": 5703504,
+  "bytes_billed": 20971520,
+  "slot_ms": 18244,
+  "secs": 6.0,
+  "rows": null
+ },
+ {
+  "name": "input_cov_perfect",
+  "dest": "bench_rain_cov_perfect_input",
+  "ai_forecast": false,
+  "job_id": "b1d2e18a-6856-4e05-bba7-9130b3251c11",
+  "submitted": "2026-12-01T18:17:31.218835+00:00",
+  "bytes_processed": 5613456,
+  "bytes_billed": 20971520,
+  "slot_ms": 17838,
+  "secs": 5.2,
+  "rows": null
+ },
+ {
+  "name": "fc_uni",
+  "dest": "bench_rain_timesfm",
+  "ai_forecast": true,
+  "job_id": "db1a7a3d-85d6-4224-9d10-a5a55e4b5320",
+  "created": "2026-12-01 18:17:43.313000+00:00",
+  "bytes_processed": 72041416,
+  "bytes_billed": 72351744,
+  "slot_ms": 1120833,
+  "secs": 54.9,
+  "note": ""
+ },
+ {
+  "name": "fc_persist",
+  "dest": "bench_rain_timesfm",
+  "ai_forecast": true,
+  "job_id": "ec6c9f1d-accc-49b9-a439-bdcb70b1d465",
+  "created": "2026-12-01 18:18:39.137000+00:00",
+  "bytes_processed": 98979568,
+  "bytes_billed": 99614720,
+  "slot_ms": 4196702,
+  "secs": 251.3,
+  "note": ""
+ },
+ {
+  "name": "fc_perfect",
+  "dest": "bench_rain_timesfm",
+  "ai_forecast": true,
+  "job_id": "38618260-c353-457a-aef4-7e5b180fc09e",
+  "created": "2026-12-01 18:22:51.439000+00:00",
+  "bytes_processed": 98979568,
+  "bytes_billed": 99614720,
+  "slot_ms": 4525311,
+  "secs": 308.8,
+  "note": ""
+ },
+ {
+  "name": "fc_perfect_duplicate",
+  "dest": "bench_rain_timesfm",
+  "ai_forecast": true,
+  "job_id": "77252a9e-9f01-41ea-9803-858ff62ad722",
+  "created": "2026-12-01 18:23:07.321000+00:00",
+  "bytes_processed": 98979568,
+  "bytes_billed": 99614720,
+  "slot_ms": 4013790,
+  "secs": 224.1,
+  "note": "DUPLICATE run: an orphaned earlier client process (killed shell did not stop it) submitted the same job; results identical and de-duplicated"
+ },
+ {
+  "name": "fc_poshan",
+  "dest": "bench_poshan_timesfm",
+  "ai_forecast": true,
+  "job_id": "5c628425-d07d-4091-a03b-417be9a68a1c",
+  "created": "2026-12-01 18:26:53.273000+00:00",
+  "bytes_processed": 1929575,
+  "bytes_billed": 10485760,
+  "slot_ms": 158392,
+  "secs": 60.1,
+  "note": ""
+ },
+ {
+  "name": "fc_poshan_duplicate",
+  "dest": "bench_poshan_timesfm",
+  "ai_forecast": true,
+  "job_id": "d2119ea6-f556-4991-bed8-8980310223bd",
+  "created": "2026-12-01 18:28:01.095000+00:00",
+  "bytes_processed": 1929575,
+  "bytes_billed": 10485760,
+  "slot_ms": 301222,
+  "secs": 89.7,
+  "note": "DUPLICATE run: an orphaned earlier client process (killed shell did not stop it) submitted the same job; results identical and de-duplicated"
+ }
+]

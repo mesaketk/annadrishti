@@ -412,7 +412,12 @@ def climate_block(lgd):
             out["live"] = {"ndvi_anom": num(g.get("ndvi_anom"), 3), "chirps_30d_anom_pct": num(g.get("chirps_30d_anom_pct"), 1),
                            "wn_10d_rain_mm": num(g.get("wn_10d_rain_mm"), 1), "as_of": gee.get("as_of"),
                            "chirps_30d_mm": num(g.get("chirps_30d_mm"), 1), "soilm_anom": num(g.get("soilm_anom"), 3),
-                           "wn_10d_tmax_c": num(g.get("wn_10d_tmax_c"), 1)}
+                           # v9: the WeatherNext temperature is withheld (null). Checked against IMD for the 17 Oct 2026 init it ran 3.5 C cold on
+                           # average (MAE 3.5 C vs 1.2 C for climatology; below 10 C in 17 mountain districts): it is the max of 6-hourly instantaneous
+                           # values averaged over the district's model terrain, not a daily maximum (artifacts/benchmarks/weathernext.json).
+                           # The value stays in gee_live.json; SHOW_WN_TMAX=1 restores the old behaviour.
+                           "wn_10d_tmax_c": num(g.get("wn_10d_tmax_c"), 1) if os.environ.get("SHOW_WN_TMAX") else None,
+                           "wn_10d_rain_mm": max(0.0, num(g.get("wn_10d_rain_mm"), 1)) if num(g.get("wn_10d_rain_mm"), 1) is not None else None}
     return out
 
 

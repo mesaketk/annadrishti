@@ -1,0 +1,1 @@
+{"kind": "chat", "request": {"messages": [{"role": "user", "content": "What should I sow this season?"}], "scenario": "rabi_2026_27:current", "role": "farmer", "model": "gemini-3.8-flash"}, "response": {"reply": "Which district are you in?", "citations": [], "model": "gemini-3.8-flash"}, "calls": 3, "today": "2026-12-01", "ts": "2026-12-01T17:22:44", "task": "chat"}

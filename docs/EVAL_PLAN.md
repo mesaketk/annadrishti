@@ -183,3 +183,48 @@ investigated; fixes follow the same "never delete, gate, document" rules.
 | C risk-rain-data | §5, §6, §8 | `pipeline/14_bench_risk_rain.py`, `pipeline/15_data_checks.py`, `artifacts/benchmarks/{risk,rain,data}_*.json`, reports |
 | D genai | §7 | `api/scripts/eval_genai.py`, `artifacts/benchmarks/genai_*.json`, `artifacts/reports/genai_eval.md` |
 | main | integration (§3/§4 gates → `04b`/`04_risk`), `docs/BENCHMARKS.md`, slide, deploy | production files, docs, slide |
+
+## 11. Addendum (1 Dec 2026, on request, written before any result): TimesFM and WeatherNext
+
+Both are display-only inputs (neither enters the risk score). The question is what the product may honestly call them.
+
+**11a TimesFM (district monthly rain; Poshan underweight).** Production path: BigQuery `AI.FORECAST`
+(`bq/01_rain_univariate.sql` TimesFM 2.5, `bq/02_rain_covariate.sql` TimesFM 3.0 with ONI as future covariate), series
+`district_month_rain` (IMD, 2000-2025), cutoff December of Y−1, horizon 12 months, as in `07_bigquery.py`.
+- Rolling-origin hindcast: every JJAS year Y from 2006 to 2025 (cutoff Dec Y−1; ≥ 6 years of context), both variants,
+  all districts. The ONI covariate for a hindcast uses the observed ONI up to the cutoff and, after it, (i) observed ONI
+  (perfect-ENSO upper bound) and (ii) persistence of the last observed ONI (what was knowable); (ii) is the headline.
+- Targets: JJAS total (mm and % anomaly vs the mean of years < Y), and the 12 monthly values.
+- Baselines: B-clim (mean of the same months in years < Y), B-pers (last year's value), B-clim-trend (the v7 moving
+  normal where available).
+- Metrics: MAE and RMSE, MAE skill vs B-clim, Spearman across districts per year (mean of years) and anomaly
+  correlation over years per district (median), bias, coverage of the p10-p90 interval (nominal 80 %), pinball loss.
+  Block bootstrap over years (1,000, seed 11), 90 % CI of the difference vs B-clim.
+- Poshan underweight %: rolling-origin on the monthly series if ≥ 3 origins with a 6-month horizon exist; else
+  reported as "too short to test".
+- Rule (pre-registered): a variant may be called a "forecast" in the product only if its JJAS MAE skill vs B-clim is
+  > 0 with the 90 % CI excluding 0 AND p10-p90 coverage is within 65-90 %. Otherwise it stays labelled a "pattern
+  signal" (display-only) and the slide says so.
+- Cost guard: ≤ 45 `AI.FORECAST` jobs; stop if a job reports a billing error; record bytes and slot-ms.
+
+**11b WeatherNext 2 (10-day rain total and maximum temperature per district; Earth Engine asset
+`projects/gcp-public-data-weathernext/assets/weathernext_2_0_0`, as in `05_gee_live.py`).**
+- Hindcast: 10-day accumulated rain (ensemble mean of member totals, leads 6-240 h) and mean daily maximum 2 m
+  temperature, for initialisations on the 1st and 16th of every month from Jun 2024 to Oct 2025 (00 UTC; fewer if the
+  archive starts later), all districts, same reducer as production.
+- Truth: IMD daily gridded rain and tmax aggregated to districts the same way as `02_climate.py` (2024-2025 files in
+  `data/raw`); CHIRPS as a second rain truth if available.
+- Baselines: climatology (mean of the same 10-day window in 2000-2023), persistence (the 10 days before the init).
+- Metrics: MAE skill vs climatology, Spearman across districts per init (mean of inits), bias, hit rate / false-alarm
+  rate for "wet spell" (≥ 50 mm in 10 days) and "dry spell" (< 5 mm), ensemble spread-skill ratio and coverage of the
+  member p10-p90 range, CRPS vs the climatological distribution. Monsoon (Jun-Sep) and non-monsoon reported
+  separately. Block bootstrap over inits, 90 % CI.
+- Rule (pre-registered): the product may call the 10-day rain number a "forecast" if MAE skill vs climatology is > 0
+  with the 90 % CI excluding 0 in the monsoon season; otherwise it is labelled "indicative".
+- If Earth Engine / the WeatherNext archive cannot be reached from this machine: verify the cached production
+  snapshots (`artifacts/_gee_cache/weathernext_*.json`) against observed rain where the 10-day window has passed, state
+  the sample size plainly, cite the published WeatherNext 2 evaluation with URLs, and list the access under
+  "needs from Saket". Do not work around access controls.
+
+Outputs: `pipeline/16_bench_timesfm.py`, `pipeline/17_bench_weathernext.py`, `artifacts/benchmarks/timesfm.json`,
+`weathernext.json`, `artifacts/reports/16_bench_timesfm.md`, `17_bench_weathernext.md`.
