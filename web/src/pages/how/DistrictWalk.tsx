@@ -139,7 +139,7 @@ function Act({ d, k, keyId }: { d: District; k: string; keyId: string }) {
     { glyph: 'bag', v: num(a?.pulses_preposition_t), unit: 't', what: 'pulses to ration shops' },
     { glyph: 'store', v: num(a?.grain_preposition_t), unit: 't', what: 'grain to move in' },
     { glyph: 'child', v: num(a?.anganwadi_children), unit: '', what: 'children for extra anganwadi meals' },
-    { glyph: 'people', v: num(a?.mgnrega_persondays), unit: '', what: 'NREGA work days' },
+    { glyph: 'people', v: num(a?.mgnrega_persondays), unit: '', what: 'NREGA work days this year' },
     { glyph: 'wheat', v: num(a?.seed_bank_ha), unit: 'ha', what: 'of short-duration seed' },
   ]
   const tiles = all.filter((t) => t.v != null && t.v > 0)

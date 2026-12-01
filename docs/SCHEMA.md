@@ -66,7 +66,8 @@ Each `risk.{scenario}` object also carries an `actions` block (computed determin
   "anganwadi_children": 91000,         // children_u5_est × stunting% (NFHS‑6 else 5) — supplementary‑nutrition top‑up target
   "women_anaemia_target": 310000,      // women 15‑49 ≈ pop_2026 × 0.26 × women_anaemia%
   "seed_bank_ha": 88000,               // 0.2 × rainfed_share × gross_cropped_area_ha, only if band ≠ low — short‑duration/millet seed
-  "mgnrega_persondays": 4100000,       // agri_workers_est × 50 × rainfed_share, only if band == high (agri_workers_est = pop_2026 × agri_workers_share × 0.4 workforce)
+  "mgnrega_persondays": 5265486,       // v8: work-days to keep ready this year = district normal NREGA year (MoRD MIS, median FY 2018-19/19-20/22-23/23-24) + nrega_extra_pd; only if band == high
+  "nrega_extra_pd": 11576,             // v8 (additive): part above a normal year = normal year × fitted response (%/1 % harvest loss) × annual harvest loss vs neutral
   "pmfby_gap_farmers": 120000,         // max(0, holdings_est − pmfby_farmers) if both known
   "fodder_flag": true,                 // band high and millets/cash share > 0.3
   "lead": {"rabi_2026_27": "by 2026-11-15", "kharif_2027": "by 2027-05-15"},
@@ -311,3 +312,16 @@ Per district, new block `climate.rain_shift`:
 `risk.<scenario>.actions`; dates past TODAY read "now (was due …)") → `## Tell the public` + one italic caveat line,
 ≤230 words. Removed: "Why this district is flagged" (the district tiles show it) and the Collector's
 "Cross-department timeline" table (its rows were the generic department menu, not district data).
+
+## Addendum O — NREGA work-days from NREGA records (v8, Dec 2026)
+
+`risk.<key>.actions.mgnrega_persondays` keeps its name and type; its meaning changes from a population formula to
+"NREGA work-days to keep ready this year" = the district's own normal NREGA year + `nrega_extra_pd` (new, additive).
+Source: Ministry of Rural Development, *District-wise MGNREGA Data at a Glance* (data.gov.in resource
+ee03643a-ee4c-48c2-ac30-9f2ff26ab722), full-year (March) person-days, FY 2018-19 to 2023-24; normal year = median of the
+non-COVID years. 731 of 753 districts have a baseline; national baseline 294.0 crore person-days a year
+(official FY totals 2023-24: ~309 crore; 2024-25: ~291 crore). Drought response, district + year fixed effects, COVID years
+dropped, harvest anomaly vs the district trend: 0.107 % more work per 1 % harvest loss (SE
+0.101; n = 2533 district-years) — not distinguishable from zero, consistent with budget-limited
+work provision; so the extra is small. Old v7 formula (pop × agri share × 0.4 × 50 × rainfed share) overstated need ~5×
+(254 crore for one Rabi season). Pipeline: `03d_nrega.py` → `04_risk.py` → `06_export.py`; report `artifacts/_nrega_report.json`.

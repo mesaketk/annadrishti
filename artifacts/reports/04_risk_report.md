@@ -332,7 +332,7 @@ Two different tests share these four years. **In-sample (04_risk)**: the risk *s
 
 ## v4 — seasons (every year, every season: rabi + kharif, five scenarios each)
 
-Outlook as of 2026-11-30: seasons **rabi_2026_27** (sowing now) and **kharif_2027**; ENSO phase probabilities (IRI plume via `08_enso_status.py`): rabi_2026_27 El Nino 1.00 / neutral 0.00 / La Nina 0.00; kharif_2027 0.60 / 0.34 / 0.06.
+Outlook as of 2026-12-01: seasons **rabi_2026_27** (sowing now) and **kharif_2027**; ENSO phase probabilities (IRI plume via `08_enso_status.py`): rabi_2026_27 El Nino 1.00 / neutral 0.00 / La Nina 0.00; kharif_2027 0.60 / 0.34 / 0.06.
 
 ### What changed
 

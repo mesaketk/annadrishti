@@ -103,6 +103,8 @@ export interface Actions {
   women_anaemia_target: number | null
   seed_bank_ha: number | null
   mgnrega_persondays: number | null
+  /** v8: the part of mgnrega_persondays above the district's normal NREGA year (fitted drought response) */
+  nrega_extra_pd?: number | null
   pmfby_gap_farmers: number | null
   fodder_flag: boolean | null
   lead: Record<string, string> | null

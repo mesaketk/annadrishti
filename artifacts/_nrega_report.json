@@ -1,0 +1,36 @@
+{
+ "source": "data.gov.in resource ee03643a-ee4c-48c2-ac30-9f2ff26ab722 (MoRD, District-wise MGNREGA Data at a Glance), March = full FY",
+ "fin_years": [
+  "2018-2019",
+  "2019-2020",
+  "2020-2021",
+  "2021-2022",
+  "2022-2023",
+  "2023-2024"
+ ],
+ "baseline_years": [
+  "2018-2019",
+  "2019-2020",
+  "2022-2023",
+  "2023-2024"
+ ],
+ "match": {
+  "name": 695,
+  "fuzzy": 37
+ },
+ "lgd_with_baseline": 731,
+ "baseline_total_crore_pd": 294.0,
+ "panel": {
+  "obs": 2533,
+  "districts": 653,
+  "years": [
+   2018,
+   2019,
+   2022,
+   2023
+  ]
+ },
+ "elasticity_pct_per_pct_loss": 0.107,
+ "elasticity_se": 0.101,
+ "unmatched": []
+}

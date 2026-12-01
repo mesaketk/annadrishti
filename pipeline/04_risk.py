@@ -887,6 +887,16 @@ mill_area = np.nan_to_num(np.array([grp(i, "millets", "area_ha") for i in range(
 cash_area = np.nan_to_num(np.array([grp(i, "cash", "area_ha") for i in range(N)]))
 fodder_share = np.where(gca > 0, (mill_area + cash_area) / gca, np.nan)
 
+# NREGA baseline + drought response (03d_nrega.py). Missing file -> NaN targets ("data not available"), never a guess.
+_NR = ART / "nrega_district.parquet"
+if _NR.exists():
+    _nr = pd.read_parquet(_NR).set_index("lgd").reindex(df.lgd.values)
+    NREGA_BASE = _nr.nrega_pd_baseline.astype(float).values
+    NREGA_ELAST = float(pd.read_parquet(_NR).nrega_elasticity.iloc[0])
+else:
+    NREGA_BASE = np.full(N, np.nan); NREGA_ELAST = np.nan
+log(f"NREGA baseline: {np.isfinite(NREGA_BASE).sum()} districts, elasticity {NREGA_ELAST:.3f} % per 1 % harvest loss")
+
 ACT = {}
 for s in KEYS:
     band = RES[s]["band"]; kd = kind_of(s)
@@ -902,8 +912,18 @@ for s in KEYS:
     a["women_anaemia_target"] = pop26 * 0.26 * wan / 100
     sb = 0.2 * rain * gca if kd == "kharif" else 0.2 * rabi_area      # kharif: short-duration / millet / flood-tolerant seed; rabi: heat-tolerant / early-sown wheat varieties
     a["seed_bank_ha"] = np.where(band == "no_data", np.nan, np.where(band != "low", sb, np.where(np.isfinite(sb), 0.0, np.nan)))
-    mg = pop26 * agri_share * 0.4 * 50 * rain
-    a["mgnrega_persondays"] = np.where(band == "no_data", np.nan, np.where(band == "high", mg, np.where(np.isfinite(mg), 0.0, np.nan)))
+    # v8 (03d_nrega.py): NREGA work-days to plan for this year = the district's own normal year (MoRD MIS, median of the
+    # non-COVID FYs 2018-24) + extra = normal year x fitted response (% more work per 1 % harvest loss, ~0.1, not
+    # significant) x the scenario's harvest loss vs neutral on an annual basis (rabi loss x rabi share of foodgrain
+    # output). Act-now (high band) districts only, as before. Old v7 formula kept as mg_v7 for audit.
+    mg_v7 = pop26 * agri_share * 0.4 * 50 * rain                                     # noqa: F841 (kept for audit)
+    ann = lambda k: shock[k] if kind_of(k) == "kharif" else shock[k] * np.nan_to_num(rabi_share_prod)  # noqa: E731
+    h_loss = np.maximum(0.0, -(ann(s) - ann(nk)))      # annual harvest loss vs neutral, % (not the global `loss` dict)
+    extra = NREGA_BASE * max(0.0, NREGA_ELAST) / 100 * h_loss
+    mg = NREGA_BASE + extra          # plan for at least a normal year of this district's NREGA work, plus the extra
+    gate = lambda v: np.where(band == "no_data", np.nan, np.where(band == "high", v, np.where(np.isfinite(v), 0.0, np.nan)))  # noqa: E731
+    a["mgnrega_persondays"] = gate(mg)
+    a["nrega_extra_pd"] = gate(extra)
     pm_eff = pmfby / 2.0     # PMFBY farmer_count is farmer-seasons (kharif+rabi) -> ~unique farmers
     gapf = np.maximum(0, cult_est - pm_eff)
     a["pmfby_gap_farmers"] = np.where(np.isfinite(cult_est) & np.isfinite(pmfby), gapf, np.nan)
@@ -1225,7 +1245,7 @@ def act_obj(s, i):
     o = {
         "grain_preposition_t": _qi(a["grain_preposition_t"][i]), "pulses_preposition_t": _qi(a["pulses_preposition_t"][i]),
         "anganwadi_children": _qi(a["anganwadi_children"][i]), "women_anaemia_target": _qi(a["women_anaemia_target"][i]),
-        "seed_bank_ha": _qi(a["seed_bank_ha"][i]), "mgnrega_persondays": _qi(a["mgnrega_persondays"][i]),
+        "seed_bank_ha": _qi(a["seed_bank_ha"][i]), "mgnrega_persondays": _qi(a["mgnrega_persondays"][i]), "nrega_extra_pd": _qi(a["nrega_extra_pd"][i]),
         "pmfby_gap_farmers": _qi(a["pmfby_gap_farmers"][i]),
         "fodder_flag": None if not np.isfinite(fl) else bool(fl), "lead": (dict(LEAD) if kd == "kharif" else {RID: LEAD[RID]}),   # kharif objects keep both lead dates (v3 shape)
         "priority_rank_state": nn(RES[s]["rank_state"][i]) and int(RES[s]["rank_state"][i]),

@@ -99,3 +99,14 @@ Implements SCHEMA Addendum F. Supersedes §1's p(El Niño)-weighted `elnino` sce
 5. *Gate.* Per season, v7 replaces v6 only if the pooled ensemble rho does not fall by more than 0.005 and MAE does not rise by more than 0.1 pp on the same held-out rows. Otherwise the v6 files are restored for that season (`rain_shift` is still exported). Result: `artifacts/rain_v7_decision.json`, `models.skill_v6_vs_v7`.
 
 **Honest limits.** The skill gain is small (+0.01 rho in both seasons, MAE -0.02 / -0.06 pp), inside the year-to-year noise of the leave-one-year-out score; it is "no loss, slightly better", not a step change. The analog member itself did not improve (kharif MAE 17.7 -> 17.9). Leave-one-year-out trains on future years. 26-36 years is short for trend detection; IMD station density changes over time; the 1990s link is a different product. Headline v6 -> v7 changes in `kpis.model_change` also contain the Nov-2026 data refresh (IMD 2026 monsoon, new ENSO probabilities, NDVI), not only the method change.
+
+## 12. v8 — NREGA work-days from NREGA records (`03d_nrega.py` → `04_risk` → `06_export`; SCHEMA Addendum O)
+
+- Baseline: district person-days from the Ministry's MIS (data.gov.in), median of FY 2018-19, 2019-20, 2022-23, 2023-24.
+  Renamed / newly created districts are mapped to the boundary file's district (new districts summed into the parent).
+- Response: log(person-days) on min(0, harvest anomaly vs district trend), district + year fixed effects, COVID years out:
+  0.107 % per 1 % loss (cluster SE 0.101). Work actually provided barely rises in bad years.
+- Action (Act-now districts): `mgnrega_persondays` = baseline + `nrega_extra_pd`; extra = baseline × response × annual loss vs
+  neutral (rabi loss × rabi share of foodgrain output). Rabi 2026-27 (current): about 97 crore work-days across the Act-now
+  districts, of which about 21 lakh above normal (v7: 254 crore). Limitation: realised work is budget-capped, so true
+  demand in a bad year is likely higher than the extra shown; unmet demand is not in the MIS.

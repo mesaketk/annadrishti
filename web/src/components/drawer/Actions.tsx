@@ -19,7 +19,7 @@ export function actionItems(a: Ex): Item[] {
   if (a.seed_bank_ha) out.push({ icon: 'eco', what: 'Keep short-duration and millet seed ready', qty: `enough for ${bigNum(a.seed_bank_ha)} hectares`, dept: 'agriculture' })
   if (a.protective_irrigation_ha) out.push({ icon: 'water_drop', what: 'Plan one or two protective irrigations for standing crops', qty: `${bigNum(a.protective_irrigation_ha)} hectares`, dept: 'agriculture' })
   if (a.pmfby_gap_farmers) out.push({ icon: 'shield', what: 'Enrol farmers not yet covered by crop insurance (PMFBY)', qty: `${bigNum(a.pmfby_gap_farmers)} farmers`, dept: 'agriculture' })
-  if (a.mgnrega_persondays) out.push({ icon: 'construction', what: 'Keep village works ready under NREGA', qty: `${bigNum(a.mgnrega_persondays)} person-days of work`, dept: 'rural_development' })
+  if (a.mgnrega_persondays) out.push({ icon: 'construction', what: 'Keep village works ready under NREGA: at least a normal year, plus the extra', qty: `${bigNum(a.mgnrega_persondays)} person-days this year${a.nrega_extra_pd ? ` (${bigNum(a.nrega_extra_pd)} above normal)` : ''}`, dept: 'rural_development' })
   if (a.groundwater_budget_flag) out.push({ icon: 'water_drop', what: 'Draw up a village groundwater budget before irrigation starts', qty: 'all stressed blocks', dept: 'rural_development' })
   if (a.fodder_flag) out.push({ icon: 'pets', what: 'Set up fodder banks and cattle camps', qty: 'where fodder is short', dept: 'animal_husbandry' })
   return out

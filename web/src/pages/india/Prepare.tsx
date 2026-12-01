@@ -23,7 +23,7 @@ export default function Prepare({ totals, gkey, rows }: { totals: Partial<Action
     { v: scaled(totals.pulses_preposition_t, { lakh: 'lakh t', crore: 'crore t', plain: 't' }), label: 'pulses to pre-position' },
     { v: scaled(totals.seed_bank_ha, { lakh: 'lakh ha', crore: 'crore ha', plain: 'ha' }), label: 'of seed to hold in reserve for resowing' },
     { v: scaled(totals.anganwadi_children, { lakh: 'lakh', crore: 'crore', plain: '' }), label: 'children to cover at anganwadis' },
-    { v: scaled(totals.mgnrega_persondays, { lakh: 'lakh', crore: 'crore', plain: '' }), label: 'person-days of NREGA work to open' },
+    { v: scaled(totals.mgnrega_persondays, { lakh: 'lakh', crore: 'crore', plain: '' }), label: 'NREGA work-days to keep ready this year (a normal year in these districts, from NREGA records)' },
   ]
   const href = `/api/actions?scenario=${encodeURIComponent(gkey)}&format=csv`
   const onDownload = (e: React.MouseEvent) => {

@@ -1,53 +1,53 @@
 priority_rank_national,priority_rank_state,state,district,lgd,score,band,expected_yield_shock_pct,grain_preposition_t,pulses_preposition_t,anganwadi_children,women_anaemia_target,seed_bank_ha,nrega_persondays,pmfby_gap_farmers,fodder_flag,protective_irrigation_ha,groundwater_budget_flag,lead_rabi_2026_27,lead_kharif_2027,expected_shock_source,season,phase
-1,1,Jharkhand,Gumla,331,63.7,high,0.0,0.0,0.0,54791.0,196919.0,6107.0,20152417.0,381582.0,False,2424.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-2,2,Jharkhand,Purbi Singhbhum,327,61.6,high,0.0,0.0,0.0,75057.0,476892.0,3538.0,21365788.0,,False,432.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-3,3,Jharkhand,Pashchimi Singhbhum,343,61.0,high,0.0,0.0,0.0,99997.0,351915.0,4397.0,27300585.0,,False,121.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-4,1,"Dadra,Nagar Haveli,Daman & Diu",Dadra & Nagar Haveli,465,60.6,high,0.0,0.0,,28015.0,145870.0,1282.0,4672131.0,,False,321.0,True,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-5,1,Assam,Dibrugarh,286,60.5,high,0.0,0.0,0.0,35097.0,287269.0,373.0,10634825.0,156726.0,False,51.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-6,4,Jharkhand,Saraikela-kharsawan,341,60.2,high,0.0,0.0,0.0,36551.0,241157.0,4105.0,15747638.0,,False,257.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-7,5,Jharkhand,Simdega,342,60.2,high,0.0,0.0,0.0,22259.0,136649.0,7429.0,12112414.0,181995.0,False,2010.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-8,1,Odisha,Kendujhar,361,59.8,high,0.0,0.0,0.0,58054.0,345043.0,9886.0,22786326.0,204439.0,False,5131.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-10,6,Jharkhand,Dumka,326,59.4,high,0.0,0.0,0.0,42624.0,313112.0,5725.0,23283280.0,231225.0,False,3066.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-9,2,Odisha,Malkangiri,364,59.4,high,0.0,,,23865.0,118420.0,,10135194.0,152833.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-12,8,Jharkhand,Lohardaga,336,59.2,high,0.0,0.0,0.0,20813.0,91978.0,4758.0,6864029.0,116830.0,False,6340.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-11,7,Jharkhand,Ranchi,339,59.2,high,0.0,0.0,0.0,88867.0,554113.0,8567.0,31963009.0,335664.0,False,5864.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-13,2,Assam,Hailakandi,289,58.9,high,0.0,0.0,0.0,16860.0,123837.0,580.0,6999049.0,75853.0,False,8.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-14,9,Jharkhand,Pakur,337,58.7,high,0.0,0.0,0.0,54152.0,231665.0,5373.0,12791646.0,113303.0,False,2514.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-15,3,Assam,Cachar,282,58.6,high,0.0,0.0,0.0,36430.0,304943.0,899.0,12128023.0,132297.0,False,204.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-17,10,Jharkhand,Deoghar,324,58.3,high,0.0,0.0,0.0,81340.0,336055.0,5205.0,18182798.0,126701.0,False,5093.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-16,1,Gujarat,Chota Udaipur,668,58.3,high,0.0,0.0,0.0,56160.0,269518.0,4522.0,12533454.0,,True,10553.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-18,4,Assam,Udalguri,617,58.0,high,0.0,0.0,0.0,14052.0,214467.0,684.0,10163125.0,148176.0,False,450.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-19,1,Maharashtra,Dhule,474,57.8,high,0.0,0.0,0.0,57488.0,375509.0,22775.0,19761207.0,253713.0,True,47110.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-20,1,West Bengal,Puruliya,321,57.7,high,0.0,0.0,0.0,78221.0,643514.0,2916.0,17650788.0,,False,8032.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-21,2,Gujarat,Dohad,445,57.5,high,0.0,0.0,0.0,139492.0,509108.0,27301.0,22769980.0,,False,64511.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-22,11,Jharkhand,Giridih,329,57.4,high,0.0,0.0,0.0,114426.0,504027.0,5620.0,30420872.0,425793.0,False,7909.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-23,12,Jharkhand,Jamtara,333,57.4,high,0.0,0.0,0.0,28881.0,197161.0,4469.0,12782642.0,119341.0,False,2549.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-24,13,Jharkhand,Khunti,606,57.2,high,0.0,0.0,0.0,19859.0,120191.0,4088.0,9857423.0,189968.0,False,2056.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-25,2,Maharashtra,Nandurbar,486,56.9,high,0.0,0.0,0.0,72890.0,316594.0,12224.0,18147572.0,239866.0,True,25480.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-27,14,Jharkhand,Bokaro,322,56.1,high,0.0,0.0,0.0,58842.0,453187.0,3620.0,17138463.0,142058.0,False,2178.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-26,1,Karnataka,Yadgir,635,56.1,high,0.0,0.0,0.0,48584.0,197470.0,3264.0,9908664.0,,True,7839.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-31,5,Assam,Jorhat,290,55.8,high,0.0,0.0,0.0,14144.0,203164.0,235.0,7060777.0,106169.0,False,32.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-30,3,Odisha,Sundargarh,373,55.8,high,0.0,,,43050.0,404382.0,,20470268.0,153597.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-29,3,Gujarat,Panch Mahals,454,55.8,high,0.0,0.0,0.0,80981.0,365329.0,7741.0,15538529.0,364324.0,False,18943.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-28,3,Maharashtra,Washim,499,55.8,high,0.0,0.0,0.0,32235.0,202006.0,24323.0,16203214.0,121881.0,False,35962.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-32,15,Jharkhand,Hazaribagh,332,55.6,high,0.0,0.0,0.0,60763.0,314117.0,7453.0,19853864.0,280974.0,False,10158.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+1,1,Jharkhand,Gumla,331,63.7,high,0.0,0.0,0.0,54791.0,196919.0,6107.0,2611566.0,381582.0,False,2424.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+2,2,Jharkhand,Purbi Singhbhum,327,61.6,high,0.0,0.0,0.0,75057.0,476892.0,3538.0,2012586.0,,False,432.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+3,3,Jharkhand,Pashchimi Singhbhum,343,61.0,high,0.0,0.0,0.0,99997.0,351915.0,4397.0,2547584.0,,False,121.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+4,1,"Dadra,Nagar Haveli,Daman & Diu",Dadra & Nagar Haveli,465,60.6,high,0.0,0.0,,28015.0,145870.0,1282.0,41443.0,,False,321.0,True,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+5,1,Assam,Dibrugarh,286,60.5,high,0.0,0.0,0.0,35097.0,287269.0,373.0,1801879.0,156726.0,False,51.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+6,4,Jharkhand,Saraikela-kharsawan,341,60.2,high,0.0,0.0,0.0,36551.0,241157.0,4105.0,2691541.0,,False,257.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+7,5,Jharkhand,Simdega,342,60.2,high,0.0,0.0,0.0,22259.0,136649.0,7429.0,2484612.0,181995.0,False,2010.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+8,1,Odisha,Kendujhar,361,59.8,high,0.0,0.0,0.0,58054.0,345043.0,9886.0,7550133.0,204439.0,False,5131.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+10,6,Jharkhand,Dumka,326,59.4,high,0.0,0.0,0.0,42624.0,313112.0,5725.0,4779862.0,231225.0,False,3066.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+9,2,Odisha,Malkangiri,364,59.4,high,0.0,,,23865.0,118420.0,,4242436.0,152833.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+12,8,Jharkhand,Lohardaga,336,59.2,high,0.0,0.0,0.0,20813.0,91978.0,4758.0,1197480.0,116830.0,False,6340.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+11,7,Jharkhand,Ranchi,339,59.2,high,0.0,0.0,0.0,88867.0,554113.0,8567.0,3493996.0,335664.0,False,5864.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+13,2,Assam,Hailakandi,289,58.9,high,0.0,0.0,0.0,16860.0,123837.0,580.0,1575819.0,75853.0,False,8.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+14,9,Jharkhand,Pakur,337,58.7,high,0.0,0.0,0.0,54152.0,231665.0,5373.0,2011168.0,113303.0,False,2514.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+15,3,Assam,Cachar,282,58.6,high,0.0,0.0,0.0,36430.0,304943.0,899.0,2702681.0,132297.0,False,204.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+17,10,Jharkhand,Deoghar,324,58.3,high,0.0,0.0,0.0,81340.0,336055.0,5205.0,4378114.0,126701.0,False,5093.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+16,1,Gujarat,Chota Udaipur,668,58.3,high,0.0,0.0,0.0,56160.0,269518.0,4522.0,2183518.0,,True,10553.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+18,4,Assam,Udalguri,617,58.0,high,0.0,0.0,0.0,14052.0,214467.0,684.0,3529523.0,148176.0,False,450.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+19,1,Maharashtra,Dhule,474,57.8,high,0.0,0.0,0.0,57488.0,375509.0,22775.0,1680484.0,253713.0,True,47110.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+20,1,West Bengal,Puruliya,321,57.7,high,0.0,0.0,0.0,78221.0,643514.0,2916.0,2016269.0,,False,8032.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+21,2,Gujarat,Dohad,445,57.5,high,0.0,0.0,0.0,139492.0,509108.0,27301.0,8041271.0,,False,64511.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+22,11,Jharkhand,Giridih,329,57.4,high,0.0,0.0,0.0,114426.0,504027.0,5620.0,7547372.0,425793.0,False,7909.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+23,12,Jharkhand,Jamtara,333,57.4,high,0.0,0.0,0.0,28881.0,197161.0,4469.0,3972626.0,119341.0,False,2549.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+24,13,Jharkhand,Khunti,606,57.2,high,0.0,0.0,0.0,19859.0,120191.0,4088.0,1474581.0,189968.0,False,2056.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+25,2,Maharashtra,Nandurbar,486,56.9,high,0.0,0.0,0.0,72890.0,316594.0,12224.0,2301332.0,239866.0,True,25480.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+27,14,Jharkhand,Bokaro,322,56.1,high,0.0,0.0,0.0,58842.0,453187.0,3620.0,2920412.0,142058.0,False,2178.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+26,1,Karnataka,Yadgir,635,56.1,high,0.0,0.0,0.0,48584.0,197470.0,3264.0,3843192.0,,True,7839.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+31,5,Assam,Jorhat,290,55.8,high,0.0,0.0,0.0,14144.0,203164.0,235.0,1315210.0,106169.0,False,32.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+30,3,Odisha,Sundargarh,373,55.8,high,0.0,,,43050.0,404382.0,,8988622.0,153597.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+29,3,Gujarat,Panch Mahals,454,55.8,high,0.0,0.0,0.0,80981.0,365329.0,7741.0,3939040.0,364324.0,False,18943.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+28,3,Maharashtra,Washim,499,55.8,high,0.0,0.0,0.0,32235.0,202006.0,24323.0,1219993.0,121881.0,False,35962.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+32,15,Jharkhand,Hazaribagh,332,55.6,high,0.0,0.0,0.0,60763.0,314117.0,7453.0,3884430.0,280974.0,False,10158.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
 33,4,Maharashtra,Mumbai,482,55.4,high,0.0,,,43492.0,423700.0,,,,,,True,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-34,1,Bihar,Munger,207,55.3,high,0.0,0.0,0.0,51659.0,322613.0,3208.0,3437913.0,,False,13249.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-35,1,Madhya Pradesh,Dindori,404,55.3,high,0.0,0.0,0.0,24115.0,147462.0,25518.0,14355459.0,181706.0,False,7222.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-36,5,Maharashtra,Jalna,479,55.3,high,0.0,0.0,0.0,54180.0,340328.0,45850.0,23088389.0,322802.0,True,77051.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-37,4,Gujarat,The Dangs,444,55.2,high,0.0,0.0,0.0,12895.0,56168.0,3300.0,4155178.0,,False,2709.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-38,6,Maharashtra,Nanded,485,55.2,high,0.0,0.0,0.0,88109.0,576227.0,67368.0,36462904.0,208182.0,False,117253.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-39,16,Jharkhand,Dhanbad,325,55.1,high,0.0,0.0,0.0,66381.0,552776.0,1887.0,11564347.0,105960.0,False,2544.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-40,4,Odisha,Anugul,344,54.9,high,0.0,0.0,0.0,24893.0,267211.0,8957.0,12999757.0,93249.0,False,4416.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-42,5,Odisha,Balangir,345,54.8,high,0.0,0.0,0.0,43468.0,271218.0,14493.0,22357597.0,124841.0,False,5058.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-44,6,Odisha,Nabarangapur,366,54.8,high,0.0,,,38369.0,234100.0,,20054803.0,177289.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-43,7,Maharashtra,Chandrapur,473,54.8,high,0.0,0.0,0.0,52698.0,366014.0,23354.0,14126404.0,234004.0,True,67258.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-41,6,Assam,Charaideo,708,54.8,high,0.0,0.0,0.0,11338.0,96658.0,79.0,3560343.0,51893.0,False,5.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-45,1,Chhattisgarh,Bastar,374,54.6,high,0.0,0.0,0.0,37486.0,199403.0,165.0,14261785.0,128518.0,False,53.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-46,2,Madhya Pradesh,Barwani,393,54.6,high,0.0,0.0,0.0,85756.0,259697.0,24930.0,10411439.0,342539.0,True,79939.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-48,1,Rajasthan,Udaipur,117,54.5,high,0.0,0.0,0.0,130656.0,589088.0,29294.0,27384630.0,619913.0,False,59643.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-47,2,Bihar,Saran,218,54.5,high,0.0,0.0,0.0,137739.0,819848.0,17565.0,30406210.0,,False,49700.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-49,3,Madhya Pradesh,Jhabua,412,54.5,high,0.0,0.0,0.0,78072.0,193490.0,21051.0,12776187.0,382084.0,False,43734.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+34,1,Bihar,Munger,207,55.3,high,0.0,0.0,0.0,51659.0,322613.0,3208.0,3352491.0,,False,13249.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+35,1,Madhya Pradesh,Dindori,404,55.3,high,0.0,0.0,0.0,24115.0,147462.0,25518.0,9652731.0,181706.0,False,7222.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+36,5,Maharashtra,Jalna,479,55.3,high,0.0,0.0,0.0,54180.0,340328.0,45850.0,2155610.0,322802.0,True,77051.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+37,4,Gujarat,The Dangs,444,55.2,high,0.0,0.0,0.0,12895.0,56168.0,3300.0,1090666.0,,False,2709.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+38,6,Maharashtra,Nanded,485,55.2,high,0.0,0.0,0.0,88109.0,576227.0,67368.0,2896650.0,208182.0,False,117253.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+39,16,Jharkhand,Dhanbad,325,55.1,high,0.0,0.0,0.0,66381.0,552776.0,1887.0,2724124.0,105960.0,False,2544.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+40,4,Odisha,Anugul,344,54.9,high,0.0,0.0,0.0,24893.0,267211.0,8957.0,3387465.0,93249.0,False,4416.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+42,5,Odisha,Balangir,345,54.8,high,0.0,0.0,0.0,43468.0,271218.0,14493.0,7790392.0,124841.0,False,5058.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+44,6,Odisha,Nabarangapur,366,54.8,high,0.0,,,38369.0,234100.0,,7495559.0,177289.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+43,7,Maharashtra,Chandrapur,473,54.8,high,0.0,0.0,0.0,52698.0,366014.0,23354.0,4177455.0,234004.0,True,67258.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+41,6,Assam,Charaideo,708,54.8,high,0.0,0.0,0.0,11338.0,96658.0,79.0,533375.0,51893.0,False,5.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+45,1,Chhattisgarh,Bastar,374,54.6,high,0.0,0.0,0.0,37486.0,199403.0,165.0,2160682.0,128518.0,False,53.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+46,2,Madhya Pradesh,Barwani,393,54.6,high,0.0,0.0,0.0,85756.0,259697.0,24930.0,3721264.0,342539.0,True,79939.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+48,1,Rajasthan,Udaipur,117,54.5,high,0.0,0.0,0.0,130656.0,589088.0,29294.0,14342848.0,619913.0,False,59643.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+47,2,Bihar,Saran,218,54.5,high,0.0,0.0,0.0,137739.0,819848.0,17565.0,7076829.0,,False,49700.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
+49,3,Madhya Pradesh,Jhabua,412,54.5,high,0.0,0.0,0.0,78072.0,193490.0,21051.0,5192793.0,382084.0,False,43734.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
 52,2,Rajasthan,Banswara,88,54.4,medium,0.0,0.0,0.0,104091.0,300784.0,29799.0,0.0,607623.0,False,62070.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
 50,7,Odisha,Nuapada,368,54.4,medium,0.0,0.0,0.0,13400.0,108108.0,8107.0,0.0,92100.0,False,7507.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
 51,2,Karnataka,Bidar,529,54.4,medium,0.0,0.0,0.0,45320.0,279435.0,25559.0,0.0,52660.0,False,13930.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
@@ -560,7 +560,7 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 559,6,Delhi,New Delhi,79,35.9,low,0.0,,,18295.0,156689.0,,,,,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
 560,3,Tamil Nadu,Sivaganga,585,35.9,low,0.0,0.0,0.0,19586.0,192724.0,0.0,0.0,119321.0,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
 558,17,Telangana,Jangoan,689,35.9,low,0.0,0.0,0.0,8219.0,76505.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-561,12,Nagaland,Noklak,736,35.9,low,0.0,0.0,0.0,1729.0,5139.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+561,12,Nagaland,Noklak,736,35.9,low,0.0,0.0,0.0,1729.0,5139.0,0.0,,,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
 563,22,Karnataka,Udupi,549,35.8,low,0.0,0.0,0.0,12403.0,163436.0,0.0,0.0,70074.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
 562,4,Tamil Nadu,Viluppuram,596,35.8,low,0.0,0.0,0.0,28614.0,353756.0,0.0,0.0,169883.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
 566,19,Telangana,Warangal Rural,522,35.7,low,0.0,0.0,0.0,27309.0,283112.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
@@ -732,6 +732,6 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 730,33,Telangana,Hyderabad,507,22.3,low,0.0,,,61562.0,596377.0,,,,,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
 731,3,Andaman & Nicobar,South Andaman,602,22.0,low,0.0,0.0,0.0,2091.0,38070.0,0.0,0.0,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
 732,36,Tamil Nadu,Erode,573,21.4,low,0.0,0.0,0.0,31546.0,346276.0,0.0,0.0,189791.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral
-734,1,Chandigarh,Chandigarh,44,20.3,low,0.0,0.0,,16288.0,193266.0,0.0,0.0,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
-733,37,Tamil Nadu,Chennai,568,20.3,low,0.0,0.0,,63527.0,989062.0,0.0,0.0,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+734,1,Chandigarh,Chandigarh,44,20.3,low,0.0,0.0,,16288.0,193266.0,0.0,,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
+733,37,Tamil Nadu,Chennai,568,20.3,low,0.0,0.0,,63527.0,989062.0,0.0,,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,neutral
 735,38,Tamil Nadu,Tiruppur,634,18.5,low,0.0,0.0,0.0,24494.0,381945.0,0.0,0.0,144602.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,neutral

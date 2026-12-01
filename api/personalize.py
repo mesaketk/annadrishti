@@ -24,7 +24,7 @@ WATER_TEXT = {"rainfed": "fully rainfed (no assured irrigation)",
 
 
 # ------------------------------------------------------------------ profile
-PROMPT_VERSION = "p3"  # bump when advisory prompts change materially: part of every cache/audio variant key
+PROMPT_VERSION = "p4"  # bump when advisory prompts change materially: part of every cache/audio variant key
 
 
 def season_top(d: dict, kind: str | None) -> tuple[list[dict], str]:
@@ -265,7 +265,7 @@ DEPT_CATALOG: dict[str, dict[str, Any]] = {
              "District Agriculture Officer + KVK + ATMA", "by 15 Nov 2026 (Rabi) / by 15 May 2027 (Kharif)"),
             ("Front-load take-home rations and run SAM screening for the target children (anganwadi_children)",
              "CDPO + AWWs", "within 3 weeks"),
-            ("NREGA work-demand surge on water-conservation and drought-proofing works",
+            ("Keep a shelf of NREGA water-conservation and drought-proofing works ready for at least a normal year of work",
              "BDO + NREGA PO", "shelf of works ready in 4 weeks"),
             ("Fodder banks and cattle-camp readiness where fodder_flag is true", "Dy Director AH + veterinary officers",
              "4-6 weeks"),

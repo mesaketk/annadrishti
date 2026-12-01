@@ -1,10 +1,10 @@
 priority_rank_national,priority_rank_state,state,district,lgd,score,band,expected_yield_shock_pct,grain_preposition_t,pulses_preposition_t,anganwadi_children,women_anaemia_target,seed_bank_ha,nrega_persondays,pmfby_gap_farmers,fodder_flag,lead_rabi_2026_27,lead_kharif_2027,expected_shock_source,season,phase
-1,1,Karnataka,Yadgir,635,72.1,high,-9.3,0.0,3347.0,48584.0,197470.0,42020.0,9908664.0,,True,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-2,2,Karnataka,Kalaburagi,538,68.1,high,-2.2,0.0,10141.0,95489.0,421772.0,151845.0,28185424.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-3,1,Tamil Nadu,Perambalur,581,59.3,high,-6.7,0.0,22.0,7074.0,104409.0,14228.0,6718512.0,105851.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-4,1,Telangana,Narayanpet,721,58.9,high,0.0,0.0,0.0,18823.0,82432.0,20001.0,4194132.0,81798.0,True,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-5,2,Telangana,Warangal Rural,522,57.5,high,-7.3,0.0,22.0,27309.0,283112.0,336.0,157847.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-6,3,Karnataka,Gadag,537,54.8,high,0.0,0.0,0.0,30264.0,157777.0,66734.0,12053884.0,48455.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+1,1,Karnataka,Yadgir,635,72.1,high,-9.3,0.0,3347.0,48584.0,197470.0,42020.0,3881872.0,,True,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+2,2,Karnataka,Kalaburagi,538,68.1,high,-2.2,0.0,10141.0,95489.0,421772.0,151845.0,5283489.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+3,1,Tamil Nadu,Perambalur,581,59.3,high,-6.7,0.0,22.0,7074.0,104409.0,14228.0,2871235.0,105851.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+4,1,Telangana,Narayanpet,721,58.9,high,0.0,0.0,0.0,18823.0,82432.0,20001.0,2378336.0,81798.0,True,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+5,2,Telangana,Warangal Rural,522,57.5,high,-7.3,0.0,22.0,27309.0,283112.0,336.0,2336398.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+6,3,Karnataka,Gadag,537,54.8,high,0.0,0.0,0.0,30264.0,157777.0,66734.0,3064145.0,48455.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 7,1,Andhra Pradesh,Sri Sathya sai,754,53.5,medium,0.0,1108.0,0.0,58561.0,268023.0,14102.0,0.0,153032.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 8,1,Maharashtra,Nandurbar,486,52.9,medium,0.0,1250.0,0.0,72890.0,316594.0,40907.0,0.0,239866.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 9,2,Maharashtra,Washim,499,52.5,medium,0.0,0.0,0.0,32235.0,202006.0,73322.0,0.0,121881.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
@@ -156,7 +156,7 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 154,8,Gujarat,Jamnagar,447,44.1,low,0.0,0.0,0.0,24723.0,222269.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 156,12,Karnataka,Chikkamagaluru,532,44.1,low,0.0,2966.0,0.0,14016.0,136259.0,0.0,0.0,173495.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 157,5,Madhya Pradesh,Dindori,404,44.0,low,0.0,0.0,0.0,24115.0,147462.0,0.0,0.0,181706.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-158,2,"Dadra,Nagar Haveli,Daman & Diu",Daman,463,44.0,low,0.0,37.0,,9705.0,79336.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+158,2,"Dadra,Nagar Haveli,Daman & Diu",Daman,463,44.0,low,0.0,37.0,,9705.0,79336.0,0.0,,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 159,9,Gujarat,Tapi,641,44.0,low,0.0,0.0,0.0,22468.0,199073.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 162,16,Bihar,Patna,212,43.9,low,0.0,0.0,0.0,291416.0,1294175.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 161,8,Odisha,Nabarangapur,366,43.9,low,0.0,0.0,0.0,38369.0,234100.0,0.0,0.0,177289.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
@@ -299,7 +299,7 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 298,5,Kerala,Alappuzha,554,38.8,low,0.0,0.0,0.0,20244.0,191276.0,0.0,0.0,23307.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 300,4,Manipur,Ukhrul,260,38.7,low,0.0,95.0,0.0,2357.0,8127.0,0.0,0.0,40160.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 301,23,Odisha,Kalahandi,358,38.7,low,0.0,0.0,0.0,36119.0,280161.0,0.0,0.0,119641.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-299,3,"Dadra,Nagar Haveli,Daman & Diu",Diu,464,38.7,low,0.0,0.0,,2343.0,17878.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+299,3,"Dadra,Nagar Haveli,Daman & Diu",Diu,464,38.7,low,0.0,0.0,,2343.0,17878.0,0.0,,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 302,6,Kerala,Thiruvananthapuram,565,38.7,low,0.0,0.0,0.0,22189.0,307013.0,0.0,0.0,42009.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 305,32,Bihar,Kaimur (bhabua),200,38.6,low,0.0,0.0,0.0,79384.0,377703.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 303,24,Odisha,Kendrapara,360,38.6,low,0.0,1633.0,0.0,22331.0,233960.0,0.0,0.0,114878.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
@@ -677,7 +677,7 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 676,30,Odisha,Puri,369,27.5,low,0.0,4754.0,0.0,10079.0,297281.0,0.0,0.0,134227.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 677,10,Himachal Pradesh,Solan,25,27.4,low,0.0,0.0,0.0,11656.0,78989.0,0.0,0.0,154949.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 679,4,Punjab,Moga,38,27.3,low,0.0,0.0,0.0,15453.0,158997.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-678,8,Nagaland,Noklak,736,27.3,low,0.0,0.0,0.0,1729.0,5139.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
+678,8,Nagaland,Noklak,736,27.3,low,0.0,0.0,0.0,1729.0,5139.0,0.0,,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 680,9,Nagaland,Zunheboto,251,27.2,low,0.0,0.0,0.0,3539.0,13193.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 681,50,Madhya Pradesh,Narsimhapur,418,27.2,low,0.0,0.0,0.0,23026.0,164390.0,0.0,0.0,105923.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 683,7,Uttarakhand,Chamoli,47,27.1,low,0.0,0.0,0.0,6401.0,50607.0,0.0,0.0,141779.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
@@ -733,7 +733,7 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 731,2,Andaman & Nicobar,Nicobars,603,23.0,low,0.0,0.0,,682.0,3909.0,0.0,0.0,,,by 2026-11-15,by 2027-05-15,neighbours,kharif_2027,lanina
 730,37,Tamil Nadu,Tiruppur,634,23.0,low,0.0,4832.0,0.0,24494.0,381945.0,0.0,0.0,144602.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 733,18,Haryana,Yamunanagar,76,22.9,low,0.0,0.0,0.0,23203.0,220606.0,0.0,0.0,71205.0,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-734,38,Tamil Nadu,Chennai,568,22.9,low,-0.3,5.0,,63527.0,989062.0,0.0,0.0,,,by 2026-11-15,by 2027-05-15,neighbours,kharif_2027,lanina
+734,38,Tamil Nadu,Chennai,568,22.9,low,-0.3,5.0,,63527.0,989062.0,0.0,,,,by 2026-11-15,by 2027-05-15,neighbours,kharif_2027,lanina
 735,15,Punjab,Amritsar,27,22.8,low,0.0,0.0,0.0,42646.0,380860.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 736,20,Jammu & Kashmir,Srinagar,13,22.4,low,0.0,0.0,,7465.0,186928.0,0.0,0.0,,,by 2026-11-15,by 2027-05-15,neighbours,kharif_2027,lanina
 737,16,Punjab,Patiala,41,22.4,low,0.0,0.0,0.0,23507.0,370468.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
@@ -752,4 +752,4 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 750,21,Punjab,Hoshiarpur,33,18.7,low,0.0,0.0,0.0,14024.0,251933.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 751,22,Punjab,Pathankot,662,18.4,low,0.0,0.0,0.0,8673.0,109221.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
 752,23,Punjab,Sahibzada Ajit Singh Nag*,608,17.8,low,0.0,0.0,0.0,15765.0,167507.0,0.0,0.0,,False,by 2026-11-15,by 2027-05-15,ensemble,kharif_2027,lanina
-753,1,Chandigarh,Chandigarh,44,13.9,low,0.0,12.0,,16288.0,193266.0,0.0,0.0,,,by 2026-11-15,by 2027-05-15,neighbours,kharif_2027,lanina
+753,1,Chandigarh,Chandigarh,44,13.9,low,0.0,12.0,,16288.0,193266.0,0.0,,,,by 2026-11-15,by 2027-05-15,neighbours,kharif_2027,lanina

@@ -23,7 +23,7 @@ const COLS: { k: SortKey; label: string; num?: boolean; render?: (r: ActionRow) 
   { k: 'anganwadi_children', label: 'Children needing extra nutrition', num: true, depts: ['wcd_icds', 'health'], title: 'Children under 5 to reach with extra Anganwadi food', render: (r) => fmtNum(r.anganwadi_children) },
   { k: 'women_anaemia_target', label: 'Women with anaemia to reach', num: true, depts: ['health', 'wcd_icds'], render: (r) => fmtNum(r.women_anaemia_target) },
   { k: 'seed_bank_ha', label: 'Seed to stock (hectares)', num: true, depts: ['agriculture'], title: 'Area that can be sown from short-duration or millet seed kept in reserve', render: (r) => r.seed_bank_ha ? fmtNum(r.seed_bank_ha) : dash },
-  { k: 'mgnrega_persondays', label: 'Rural work days (NREGA)', num: true, depts: ['rural_development'], render: (r) => r.mgnrega_persondays ? fmtCompact(r.mgnrega_persondays) : dash },
+  { k: 'mgnrega_persondays', label: 'Rural work days this year (NREGA)', num: true, depts: ['rural_development'], render: (r) => r.mgnrega_persondays ? fmtCompact(r.mgnrega_persondays) : dash },
   { k: 'pmfby_gap_farmers', label: 'Farmers without crop insurance', num: true, depts: ['agriculture'], title: 'Farmers not yet covered by PMFBY crop insurance', render: (r) => fmtNum(r.pmfby_gap_farmers) },
   { k: 'fodder_flag', label: 'Fodder needed', depts: ['animal_husbandry'], render: (r) => r.fodder_flag ? <span className="font-medium text-watch-ink">Yes</span> : dash },
   { k: 'lead_rabi', label: 'Act by', render: (r) => <span className="whitespace-nowrap text-muted">{[r.lead_rabi && `Rabi ${r.lead_rabi.replace('by ', '')}`, r.lead_kharif && `Kharif ${r.lead_kharif.replace('by ', '')}`].filter(Boolean).join(' · ') || '–'}</span> },
@@ -124,7 +124,7 @@ export default function Planner() {
             {show('pulses_preposition_t') && <Stat dense label="Pulses" value={t?.pulses_preposition_t == null ? '–' : fmtCompact(t.pulses_preposition_t)} unit="tonnes" sub={filtered ? `filtered: ${fmtCompact(sumF('pulses_preposition_t'))} tonnes` : undefined} />}
             {show('anganwadi_children') && <Stat dense label="Children needing extra nutrition" value={fmtCompact(t?.anganwadi_children)} unit="children" sub={filtered ? `filtered: ${fmtCompact(sumF('anganwadi_children'))}` : 'Anganwadi top-up'} />}
             {show('seed_bank_ha') && <Stat dense label="Reserve seed for" value={t?.seed_bank_ha == null ? '–' : fmtCompact(t.seed_bank_ha)} unit="hectares" sub={filtered ? `filtered: ${fmtCompact(sumF('seed_bank_ha'))}` : 'short-duration or millet seed'} />}
-            {show('mgnrega_persondays') && <Stat dense label="Rural work days to open" value={fmtCompact(t?.mgnrega_persondays)} unit="days (NREGA)" sub={filtered ? `filtered: ${fmtCompact(sumF('mgnrega_persondays'))}` : 'in Act-now districts'} />}
+            {show('mgnrega_persondays') && <Stat dense label="Rural work days to keep ready" value={fmtCompact(t?.mgnrega_persondays)} unit="days (NREGA)" sub={filtered ? `filtered: ${fmtCompact(sumF('mgnrega_persondays'))}` : 'normal year, Act-now districts'} />}
             {show('pmfby_gap_farmers') && <Stat dense label="Farmers without crop insurance" value={fmtCompact(t?.pmfby_gap_farmers)} unit="farmers" sub={filtered ? `filtered: ${fmtCompact(sumF('pmfby_gap_farmers'))}` : 'not yet in PMFBY'} />}
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-3 md-body-medium">

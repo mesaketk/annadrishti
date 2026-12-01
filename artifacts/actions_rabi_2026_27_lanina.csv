@@ -1,93 +1,93 @@
 priority_rank_national,priority_rank_state,state,district,lgd,score,band,expected_yield_shock_pct,grain_preposition_t,pulses_preposition_t,anganwadi_children,women_anaemia_target,seed_bank_ha,nrega_persondays,pmfby_gap_farmers,fodder_flag,protective_irrigation_ha,groundwater_budget_flag,lead_rabi_2026_27,lead_kharif_2027,expected_shock_source,season,phase
-1,1,Jharkhand,Gumla,331,75.4,high,-2.4,707.0,303.0,54791.0,196919.0,6107.0,20152417.0,381582.0,False,2424.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-2,2,Jharkhand,Simdega,342,71.3,high,-3.3,0.0,902.0,22259.0,136649.0,7429.0,12112414.0,181995.0,False,2010.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-3,1,Karnataka,Yadgir,635,70.1,high,-16.1,0.0,58.0,48584.0,197470.0,3264.0,9908664.0,,True,7839.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-4,1,Madhya Pradesh,Dindori,404,68.9,high,-6.5,0.0,4771.0,24115.0,147462.0,25518.0,14355459.0,181706.0,False,7222.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-5,1,Assam,Hailakandi,289,68.3,high,-4.1,109.0,101.0,16860.0,123837.0,580.0,6999049.0,75853.0,False,8.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-6,2,Madhya Pradesh,Mandla,415,68.2,high,-9.9,0.0,3543.0,36863.0,205222.0,20538.0,16748329.0,177692.0,False,23712.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-7,2,Assam,Cachar,282,68.0,high,-4.1,133.0,124.0,36430.0,304943.0,899.0,12128023.0,132297.0,False,204.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-9,3,Madhya Pradesh,Sidhi,433,67.8,high,-9.0,0.0,1387.0,49801.0,201525.0,26373.0,4545372.0,123346.0,False,104595.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-8,2,Karnataka,Kalaburagi,538,67.8,high,-1.8,0.0,381.0,95489.0,421772.0,17322.0,28185424.0,,False,14533.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-10,3,Assam,Dibrugarh,286,66.9,high,-1.3,13.0,12.0,35097.0,287269.0,373.0,10634825.0,156726.0,False,51.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-11,4,Madhya Pradesh,Panna,420,66.5,high,-9.4,0.0,11325.0,37462.0,192533.0,44855.0,5584592.0,157418.0,False,159797.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-12,1,Jammu & Kashmir,Kishtwar,620,66.5,high,-13.5,343.0,3.0,3812.0,57618.0,729.0,2989541.0,42055.0,False,532.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-13,5,Madhya Pradesh,Satna,426,64.6,high,-17.8,0.0,9500.0,80680.0,410005.0,69928.0,6383881.0,255561.0,False,288000.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-14,3,Jharkhand,Latehar,335,64.4,high,-2.2,517.0,235.0,48135.0,149257.0,6807.0,9314934.0,117108.0,False,11701.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-15,6,Madhya Pradesh,Rewa,424,64.4,high,-9.2,0.0,4738.0,81868.0,468460.0,73645.0,15499764.0,300430.0,False,233933.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-16,2,Jammu & Kashmir,Reasi,627,63.9,high,-14.6,0.0,,8761.0,57989.0,2964.0,4630255.0,102635.0,False,845.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-18,4,Assam,Karimganj,293,63.2,high,-4.1,81.0,69.0,25759.0,195259.0,448.0,11245362.0,108169.0,False,82.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-17,3,Jammu & Kashmir,Kulgam,622,63.2,high,-9.5,4.0,4.0,5770.0,91417.0,13.0,1714711.0,,False,45.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-19,1,Chhattisgarh,Balrampur,649,63.2,high,-2.3,0.0,5.0,28314.0,147123.0,860.0,15386076.0,153125.0,False,144.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-20,4,Jharkhand,Ramgarh,607,62.9,high,-5.9,1490.0,967.0,25378.0,190947.0,4225.0,6672047.0,102826.0,False,7562.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-22,4,Jammu & Kashmir,Badgam,2,62.8,high,-9.5,195.0,31.0,10338.0,146186.0,270.0,1821755.0,,False,966.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-21,1,Rajasthan,Udaipur,117,62.8,high,-1.0,3037.0,305.0,130656.0,589088.0,29294.0,27384630.0,619913.0,False,59643.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-23,5,Jammu & Kashmir,Punch,10,62.7,high,-9.5,2222.0,0.0,11412.0,75909.0,3066.0,5040272.0,,False,1859.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-24,1,Odisha,Malkangiri,364,62.6,high,-1.6,,,23865.0,118420.0,,10135194.0,152833.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-25,6,Jammu & Kashmir,Pulwama,11,62.4,high,-13.5,90.0,7.0,8343.0,119687.0,76.0,1618101.0,,False,270.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-26,5,Assam,Jorhat,290,62.3,high,-1.3,11.0,8.0,14144.0,203164.0,235.0,7060777.0,106169.0,False,32.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-27,7,Madhya Pradesh,Katni,413,62.0,high,-3.7,0.0,1537.0,37207.0,243473.0,41571.0,1248390.0,129194.0,False,194720.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-28,2,Odisha,Rayagada,370,61.9,high,-0.6,235.0,4.0,48141.0,185093.0,5032.0,10504197.0,97353.0,False,7916.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-29,8,Madhya Pradesh,Shahdol,429,61.5,high,-4.8,0.0,458.0,32417.0,193018.0,14885.0,12621630.0,100490.0,False,24836.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-31,1,Uttar Pradesh,Mahoba,165,61.4,high,-8.4,0.0,11080.0,29065.0,136746.0,41217.0,7118685.0,84905.0,False,107619.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-30,9,Madhya Pradesh,Anuppur,390,61.4,high,-18.0,0.0,3552.0,14429.0,124881.0,9129.0,12296670.0,133516.0,False,2620.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-32,5,Jharkhand,Palamu,338,60.5,high,-3.0,1431.0,437.0,87941.0,381996.0,8126.0,22667659.0,130447.0,False,14132.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-33,1,Telangana,Narayanpet,721,60.5,high,-0.3,0.0,1.0,18823.0,82432.0,9538.0,4194132.0,81798.0,True,25639.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-34,3,Odisha,Kandhamal,359,60.2,high,2.0,,,25526.0,99210.0,,9684231.0,81848.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-35,1,Maharashtra,Dhule,474,60.0,high,-2.4,4073.0,855.0,57488.0,375509.0,22775.0,19761207.0,253713.0,True,47110.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-36,10,Madhya Pradesh,Umaria,436,59.8,high,-3.4,0.0,1043.0,22024.0,106543.0,20591.0,3675699.0,70247.0,False,70309.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-39,6,Jharkhand,Lohardaga,336,59.7,high,3.5,0.0,0.0,20813.0,91978.0,4758.0,6864029.0,116830.0,False,6340.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-38,1,Tamil Nadu,Perambalur,581,59.7,high,-13.4,0.0,50.0,7074.0,104409.0,697.0,6718512.0,105851.0,False,1034.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-37,6,Assam,Biswanath,705,59.7,high,-1.0,48.0,41.0,13806.0,144625.0,1041.0,7911888.0,131078.0,False,862.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-41,2,Rajasthan,Jalor,104,59.6,high,-4.2,2157.0,147.0,111419.0,347520.0,8504.0,16414342.0,486835.0,True,20991.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-40,7,Jammu & Kashmir,Ramban,621,59.6,high,-4.2,176.0,,6415.0,48366.0,966.0,3446603.0,43649.0,False,248.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-42,7,Assam,Baksa,616,59.4,high,-4.8,288.0,268.0,23109.0,214064.0,1403.0,11010314.0,171377.0,False,1258.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-43,11,Madhya Pradesh,Jhabua,412,59.3,high,-5.5,0.0,1048.0,78072.0,193490.0,21051.0,12776187.0,382084.0,False,43734.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-44,1,Tripura,South Tripura,271,59.0,high,-10.2,0.0,151.0,6580.0,94855.0,489.0,3795311.0,21527.0,False,667.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-45,8,Assam,Sivasagar,300,59.0,high,-1.3,9.0,5.0,14336.0,147662.0,163.0,6637797.0,106549.0,False,20.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-46,3,Rajasthan,Nagaur,110,58.8,high,-1.0,1818.0,344.0,71197.0,475371.0,19443.0,38340583.0,785014.0,False,31245.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-47,8,Jammu & Kashmir,Rajouri,12,58.7,high,-3.5,0.0,0.0,17100.0,114015.0,10068.0,7240639.0,149512.0,False,4637.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-48,9,Assam,Lakhimpur,295,58.7,high,-3.2,200.0,158.0,22548.0,207704.0,1358.0,13631078.0,256666.0,False,1043.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-49,1,Gujarat,Dohad,445,58.7,high,-1.7,0.0,851.0,139492.0,509108.0,27301.0,22769980.0,,False,64511.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-50,9,Jammu & Kashmir,Shupiyan,625,58.6,high,-9.5,0.0,0.0,3069.0,47253.0,1.0,1370838.0,,False,3.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-51,10,Assam,Tinsukia,302,58.5,high,-1.3,39.0,30.0,29980.0,295424.0,820.0,10761541.0,171064.0,False,104.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-52,7,Jharkhand,Kodarma,334,58.2,high,-5.1,2578.0,941.0,24390.0,149999.0,6347.0,6956103.0,,False,10057.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-53,8,Jharkhand,Purbi Singhbhum,327,58.1,high,3.7,0.0,0.0,75057.0,476892.0,3538.0,21365788.0,,False,432.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-54,11,Assam,Dhemaji,284,58.0,high,-2.7,0.0,36.0,9838.0,130408.0,428.0,12543911.0,265841.0,False,18.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-55,9,Jharkhand,Chatra,323,58.0,high,-1.9,829.0,406.0,52302.0,188530.0,7102.0,15169408.0,133025.0,False,8636.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-56,12,Madhya Pradesh,Chhatarpur,398,57.9,high,-4.8,0.0,7521.0,66427.0,359260.0,76612.0,16767319.0,339646.0,False,177816.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-57,13,Madhya Pradesh,Sagar,425,57.8,high,-13.5,0.0,25832.0,82991.0,380244.0,106568.0,16099849.0,163740.0,False,280433.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-58,2,Gujarat,Panch Mahals,454,57.7,high,-2.2,1681.0,60.0,80981.0,365329.0,7741.0,15538529.0,364324.0,False,18943.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-59,14,Madhya Pradesh,Jabalpur,411,57.6,high,-9.3,0.0,5956.0,54701.0,386586.0,48476.0,2096997.0,120541.0,False,220858.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-60,10,Jharkhand,Pashchimi Singhbhum,343,57.5,high,6.3,0.0,0.0,99997.0,351915.0,4397.0,27300585.0,,False,121.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-61,15,Madhya Pradesh,Damoh,400,57.1,high,-10.6,0.0,22496.0,39346.0,195211.0,57314.0,10519891.0,101956.0,False,134458.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-62,16,Madhya Pradesh,Niwari,722,56.9,high,-4.2,0.0,171.0,13875.0,63807.0,15195.0,2450.0,111528.0,False,75953.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-63,11,Jharkhand,Saraikela-kharsawan,341,56.8,high,3.2,0.0,0.0,36551.0,241157.0,4105.0,15747638.0,,False,257.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-64,4,Odisha,Koraput,363,56.7,high,-1.1,0.0,4.0,53989.0,222212.0,12011.0,10580763.0,217938.0,False,29919.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-65,3,Gujarat,Sabar Kantha,458,56.6,high,-6.0,15226.0,409.0,64902.0,301369.0,18098.0,4405091.0,,False,71948.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-66,3,Karnataka,Gadag,537,56.5,high,-1.9,0.0,1109.0,30264.0,157777.0,36987.0,12053884.0,48455.0,False,44644.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-68,12,Assam,Kokrajhar,294,56.3,high,-2.7,117.0,55.0,16856.0,163596.0,664.0,11426565.0,178997.0,False,409.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-67,2,Tamil Nadu,Pudukkottai,582,56.3,high,-13.4,825.0,217.0,22799.0,282593.0,823.0,2595568.0,185893.0,False,3662.0,True,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-69,2,Uttar Pradesh,Prayagraj,120,56.1,high,-1.7,10059.0,654.0,211268.0,873095.0,57467.0,12450451.0,535528.0,False,235931.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-70,17,Madhya Pradesh,Ratlam,423,55.9,high,0.0,0.0,22.0,43542.0,277931.0,49154.0,13970962.0,177437.0,False,119912.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-71,10,Jammu & Kashmir,Samba,624,55.9,high,-5.6,0.0,0.0,4800.0,57489.0,5645.0,1141562.0,10569.0,False,9754.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-73,5,Odisha,Balangir,345,55.8,high,2.0,0.0,0.0,43468.0,271218.0,14493.0,22357597.0,124841.0,False,5058.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-74,18,Madhya Pradesh,Seoni,428,55.8,high,-0.5,0.0,407.0,37057.0,265197.0,60470.0,11966434.0,173466.0,False,170162.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-72,3,Tamil Nadu,Ramanathapuram,583,55.8,high,-14.0,2219.0,96.0,17969.0,202629.0,2708.0,10072704.0,126487.0,False,4905.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-75,13,Assam,Sonitpur,301,55.7,high,0.0,2.0,1.0,23874.0,231532.0,2118.0,10950179.0,155578.0,False,802.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-76,1,Kerala,Thrissur,566,55.7,high,-12.8,5093.0,0.0,32990.0,390522.0,3125.0,3780138.0,45262.0,False,7360.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-78,2,Kerala,Ernakulam,555,55.6,high,-12.8,2.0,2.0,28105.0,293218.0,8.0,5506300.0,54630.0,False,8.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-77,14,Assam,West Karbi Anglong,710,55.6,high,-1.8,0.0,23.0,8228.0,52344.0,716.0,4968127.0,103703.0,False,592.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-79,4,Rajasthan,Bhilwara,92,55.3,high,-1.4,0.0,1742.0,61834.0,385110.0,53633.0,22270047.0,549429.0,False,105737.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-80,11,Jammu & Kashmir,Kathua,7,55.2,high,-4.9,0.0,1.0,14428.0,96714.0,10025.0,4083752.0,60114.0,False,17645.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-83,4,Karnataka,Bangalore,525,55.0,high,-13.1,56.0,2.0,120291.0,1002423.0,70.0,6788237.0,107834.0,True,109.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-82,3,Kerala,Kollam,559,55.0,high,-9.1,4.0,2.0,26458.0,267354.0,18.0,8866069.0,61427.0,False,4.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-81,3,Uttar Pradesh,Kasganj,633,55.0,high,-1.9,0.0,31.0,77240.0,293299.0,21072.0,4996795.0,274493.0,False,84163.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-84,2,Telangana,Kumuram Bheem Asifabad,699,54.9,high,-0.4,0.0,14.0,14730.0,82822.0,3148.0,6314788.0,,True,2956.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-85,6,Odisha,Sundargarh,373,54.8,high,0.6,,,43050.0,404382.0,,20470268.0,153597.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-86,3,Telangana,Wanaparthy,693,54.7,high,-0.6,0.0,99.0,14939.0,81780.0,8969.0,1098085.0,51995.0,False,38791.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-87,4,Telangana,Jogulamba Gadwal,695,54.7,high,-0.3,0.0,31.0,20820.0,101372.0,7475.0,1423372.0,,True,32296.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-88,1,Mizoram,Mamit,266,54.6,high,-4.1,9.0,6.0,2108.0,8599.0,44.0,1336964.0,,False,23.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
-89,15,Assam,Udalguri,617,54.5,high,2.0,0.0,0.0,14052.0,214467.0,684.0,10163125.0,148176.0,False,450.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+1,1,Jharkhand,Gumla,331,75.4,high,-2.4,707.0,303.0,54791.0,196919.0,6107.0,2612081.0,381582.0,False,2424.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+2,2,Jharkhand,Simdega,342,71.3,high,-3.3,0.0,902.0,22259.0,136649.0,7429.0,2487057.0,181995.0,False,2010.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+3,1,Karnataka,Yadgir,635,70.1,high,-16.1,0.0,58.0,48584.0,197470.0,3264.0,3845982.0,,True,7839.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+4,1,Madhya Pradesh,Dindori,404,68.9,high,-6.5,0.0,4771.0,24115.0,147462.0,25518.0,9685014.0,181706.0,False,7222.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+5,1,Assam,Hailakandi,289,68.3,high,-4.1,109.0,101.0,16860.0,123837.0,580.0,1576001.0,75853.0,False,8.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+6,2,Madhya Pradesh,Mandla,415,68.2,high,-9.9,0.0,3543.0,36863.0,205222.0,20538.0,9070514.0,177692.0,False,23712.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+7,2,Assam,Cachar,282,68.0,high,-4.1,133.0,124.0,36430.0,304943.0,899.0,2702888.0,132297.0,False,204.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+9,3,Madhya Pradesh,Sidhi,433,67.8,high,-9.0,0.0,1387.0,49801.0,201525.0,26373.0,4018994.0,123346.0,False,104595.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+8,2,Karnataka,Kalaburagi,538,67.8,high,-1.8,0.0,381.0,95489.0,421772.0,17322.0,5255506.0,,False,14533.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+10,3,Assam,Dibrugarh,286,66.9,high,-1.3,13.0,12.0,35097.0,287269.0,373.0,1801892.0,156726.0,False,51.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+11,4,Madhya Pradesh,Panna,420,66.5,high,-9.4,0.0,11325.0,37462.0,192533.0,44855.0,3752654.0,157418.0,False,159797.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+12,1,Jammu & Kashmir,Kishtwar,620,66.5,high,-13.5,343.0,3.0,3812.0,57618.0,729.0,3690854.0,42055.0,False,532.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+13,5,Madhya Pradesh,Satna,426,64.6,high,-17.8,0.0,9500.0,80680.0,410005.0,69928.0,4013010.0,255561.0,False,288000.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+14,3,Jharkhand,Latehar,335,64.4,high,-2.2,517.0,235.0,48135.0,149257.0,6807.0,3627382.0,117108.0,False,11701.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+15,6,Madhya Pradesh,Rewa,424,64.4,high,-9.2,0.0,4738.0,81868.0,468460.0,73645.0,3938329.0,300430.0,False,233933.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+16,2,Jammu & Kashmir,Reasi,627,63.9,high,-14.6,0.0,,8761.0,57989.0,2964.0,1239809.0,102635.0,False,845.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+18,4,Assam,Karimganj,293,63.2,high,-4.1,81.0,69.0,25759.0,195259.0,448.0,2504635.0,108169.0,False,82.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+17,3,Jammu & Kashmir,Kulgam,622,63.2,high,-9.5,4.0,4.0,5770.0,91417.0,13.0,1949454.0,,False,45.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+19,1,Chhattisgarh,Balrampur,649,63.2,high,-2.3,0.0,5.0,28314.0,147123.0,860.0,3929919.0,153125.0,False,144.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+20,4,Jharkhand,Ramgarh,607,62.9,high,-5.9,1490.0,967.0,25378.0,190947.0,4225.0,1835974.0,102826.0,False,7562.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+22,4,Jammu & Kashmir,Badgam,2,62.8,high,-9.5,195.0,31.0,10338.0,146186.0,270.0,1535837.0,,False,966.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+21,1,Rajasthan,Udaipur,117,62.8,high,-1.0,3037.0,305.0,130656.0,589088.0,29294.0,14351062.0,619913.0,False,59643.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+23,5,Jammu & Kashmir,Punch,10,62.7,high,-9.5,2222.0,0.0,11412.0,75909.0,3066.0,2514603.0,,False,1859.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+24,1,Odisha,Malkangiri,364,62.6,high,-1.6,,,23865.0,118420.0,,4242436.0,152833.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+25,6,Jammu & Kashmir,Pulwama,11,62.4,high,-13.5,90.0,7.0,8343.0,119687.0,76.0,1218763.0,,False,270.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+26,5,Assam,Jorhat,290,62.3,high,-1.3,11.0,8.0,14144.0,203164.0,235.0,1315219.0,106169.0,False,32.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+27,7,Madhya Pradesh,Katni,413,62.0,high,-3.7,0.0,1537.0,37207.0,243473.0,41571.0,4648289.0,129194.0,False,194720.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+28,2,Odisha,Rayagada,370,61.9,high,-0.6,235.0,4.0,48141.0,185093.0,5032.0,5003824.0,97353.0,False,7916.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+29,8,Madhya Pradesh,Shahdol,429,61.5,high,-4.8,0.0,458.0,32417.0,193018.0,14885.0,4175738.0,100490.0,False,24836.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+31,1,Uttar Pradesh,Mahoba,165,61.4,high,-8.4,0.0,11080.0,29065.0,136746.0,41217.0,1234583.0,84905.0,False,107619.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+30,9,Madhya Pradesh,Anuppur,390,61.4,high,-18.0,0.0,3552.0,14429.0,124881.0,9129.0,4859298.0,133516.0,False,2620.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+32,5,Jharkhand,Palamu,338,60.5,high,-3.0,1431.0,437.0,87941.0,381996.0,8126.0,4668317.0,130447.0,False,14132.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+33,1,Telangana,Narayanpet,721,60.5,high,-0.3,0.0,1.0,18823.0,82432.0,9538.0,2378472.0,81798.0,True,25639.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+34,3,Odisha,Kandhamal,359,60.2,high,2.0,,,25526.0,99210.0,,7334919.0,81848.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+35,1,Maharashtra,Dhule,474,60.0,high,-2.4,4073.0,855.0,57488.0,375509.0,22775.0,1682655.0,253713.0,True,47110.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+36,10,Madhya Pradesh,Umaria,436,59.8,high,-3.4,0.0,1043.0,22024.0,106543.0,20591.0,3031433.0,70247.0,False,70309.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+39,6,Jharkhand,Lohardaga,336,59.7,high,3.5,0.0,0.0,20813.0,91978.0,4758.0,1197480.0,116830.0,False,6340.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+38,1,Tamil Nadu,Perambalur,581,59.7,high,-13.4,0.0,50.0,7074.0,104409.0,697.0,2855345.0,105851.0,False,1034.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+37,6,Assam,Biswanath,705,59.7,high,-1.0,48.0,41.0,13806.0,144625.0,1041.0,2628705.0,131078.0,False,862.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+41,2,Rajasthan,Jalor,104,59.6,high,-4.2,2157.0,147.0,111419.0,347520.0,8504.0,7877010.0,486835.0,True,20991.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+40,7,Jammu & Kashmir,Ramban,621,59.6,high,-4.2,176.0,,6415.0,48366.0,966.0,822758.0,43649.0,False,248.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+42,7,Assam,Baksa,616,59.4,high,-4.8,288.0,268.0,23109.0,214064.0,1403.0,2663224.0,171377.0,False,1258.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+43,11,Madhya Pradesh,Jhabua,412,59.3,high,-5.5,0.0,1048.0,78072.0,193490.0,21051.0,5212967.0,382084.0,False,43734.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+44,1,Tripura,South Tripura,271,59.0,high,-10.2,0.0,151.0,6580.0,94855.0,489.0,4852120.0,21527.0,False,667.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+45,8,Assam,Sivasagar,300,59.0,high,-1.3,9.0,5.0,14336.0,147662.0,163.0,1197121.0,106549.0,False,20.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+46,3,Rajasthan,Nagaur,110,58.8,high,-1.0,1818.0,344.0,71197.0,475371.0,19443.0,21176569.0,785014.0,False,31245.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+47,8,Jammu & Kashmir,Rajouri,12,58.7,high,-3.5,0.0,0.0,17100.0,114015.0,10068.0,3088588.0,149512.0,False,4637.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+48,9,Assam,Lakhimpur,295,58.7,high,-3.2,200.0,158.0,22548.0,207704.0,1358.0,3403997.0,256666.0,False,1043.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+49,1,Gujarat,Dohad,445,58.7,high,-1.7,0.0,851.0,139492.0,509108.0,27301.0,8048740.0,,False,64511.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+50,9,Jammu & Kashmir,Shupiyan,625,58.6,high,-9.5,0.0,0.0,3069.0,47253.0,1.0,1198293.0,,False,3.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+51,10,Assam,Tinsukia,302,58.5,high,-1.3,39.0,30.0,29980.0,295424.0,820.0,1484422.0,171064.0,False,104.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+52,7,Jharkhand,Kodarma,334,58.2,high,-5.1,2578.0,941.0,24390.0,149999.0,6347.0,1452956.0,,False,10057.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+53,8,Jharkhand,Purbi Singhbhum,327,58.1,high,3.7,0.0,0.0,75057.0,476892.0,3538.0,2012586.0,,False,432.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+54,11,Assam,Dhemaji,284,58.0,high,-2.7,0.0,36.0,9838.0,130408.0,428.0,2487641.0,265841.0,False,18.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+55,9,Jharkhand,Chatra,323,58.0,high,-1.9,829.0,406.0,52302.0,188530.0,7102.0,3997056.0,133025.0,False,8636.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+56,12,Madhya Pradesh,Chhatarpur,398,57.9,high,-4.8,0.0,7521.0,66427.0,359260.0,76612.0,4485677.0,339646.0,False,177816.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+57,13,Madhya Pradesh,Sagar,425,57.8,high,-13.5,0.0,25832.0,82991.0,380244.0,106568.0,5159844.0,163740.0,False,280433.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+58,2,Gujarat,Panch Mahals,454,57.7,high,-2.2,1681.0,60.0,80981.0,365329.0,7741.0,3941978.0,364324.0,False,18943.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+59,14,Madhya Pradesh,Jabalpur,411,57.6,high,-9.3,0.0,5956.0,54701.0,386586.0,48476.0,2859965.0,120541.0,False,220858.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+60,10,Jharkhand,Pashchimi Singhbhum,343,57.5,high,6.3,0.0,0.0,99997.0,351915.0,4397.0,2547584.0,,False,121.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+61,15,Madhya Pradesh,Damoh,400,57.1,high,-10.6,0.0,22496.0,39346.0,195211.0,57314.0,5325246.0,101956.0,False,134458.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+62,16,Madhya Pradesh,Niwari,722,56.9,high,-4.2,0.0,171.0,13875.0,63807.0,15195.0,1510263.0,111528.0,False,75953.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+63,11,Jharkhand,Saraikela-kharsawan,341,56.8,high,3.2,0.0,0.0,36551.0,241157.0,4105.0,2691541.0,,False,257.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+64,4,Odisha,Koraput,363,56.7,high,-1.1,0.0,4.0,53989.0,222212.0,12011.0,8518815.0,217938.0,False,29919.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+65,3,Gujarat,Sabar Kantha,458,56.6,high,-6.0,15226.0,409.0,64902.0,301369.0,18098.0,1520055.0,,False,71948.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+66,3,Karnataka,Gadag,537,56.5,high,-1.9,0.0,1109.0,30264.0,157777.0,36987.0,3065293.0,48455.0,False,44644.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+68,12,Assam,Kokrajhar,294,56.3,high,-2.7,117.0,55.0,16856.0,163596.0,664.0,3127190.0,178997.0,False,409.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+67,2,Tamil Nadu,Pudukkottai,582,56.3,high,-13.4,825.0,217.0,22799.0,282593.0,823.0,13979406.0,185893.0,False,3662.0,True,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+69,2,Uttar Pradesh,Prayagraj,120,56.1,high,-1.7,10059.0,654.0,211268.0,873095.0,57467.0,5365012.0,535528.0,False,235931.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+70,17,Madhya Pradesh,Ratlam,423,55.9,high,0.0,0.0,22.0,43542.0,277931.0,49154.0,3519229.0,177437.0,False,119912.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+71,10,Jammu & Kashmir,Samba,624,55.9,high,-5.6,0.0,0.0,4800.0,57489.0,5645.0,255110.0,10569.0,False,9754.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+73,5,Odisha,Balangir,345,55.8,high,2.0,0.0,0.0,43468.0,271218.0,14493.0,7790392.0,124841.0,False,5058.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+74,18,Madhya Pradesh,Seoni,428,55.8,high,-0.5,0.0,407.0,37057.0,265197.0,60470.0,6541637.0,173466.0,False,170162.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+72,3,Tamil Nadu,Ramanathapuram,583,55.8,high,-14.0,2219.0,96.0,17969.0,202629.0,2708.0,9125606.0,126487.0,False,4905.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+75,13,Assam,Sonitpur,301,55.7,high,0.0,2.0,1.0,23874.0,231532.0,2118.0,2743980.0,155578.0,False,802.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+76,1,Kerala,Thrissur,566,55.7,high,-12.8,5093.0,0.0,32990.0,390522.0,3125.0,5670543.0,45262.0,False,7360.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+78,2,Kerala,Ernakulam,555,55.6,high,-12.8,2.0,2.0,28105.0,293218.0,8.0,5111441.0,54630.0,False,8.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+77,14,Assam,West Karbi Anglong,710,55.6,high,-1.8,0.0,23.0,8228.0,52344.0,716.0,300164.0,103703.0,False,592.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+79,4,Rajasthan,Bhilwara,92,55.3,high,-1.4,0.0,1742.0,61834.0,385110.0,53633.0,23772368.0,549429.0,False,105737.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+80,11,Jammu & Kashmir,Kathua,7,55.2,high,-4.9,0.0,1.0,14428.0,96714.0,10025.0,1057035.0,60114.0,False,17645.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+83,4,Karnataka,Bangalore,525,55.0,high,-13.1,56.0,2.0,120291.0,1002423.0,70.0,96614.0,107834.0,True,109.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+82,3,Kerala,Kollam,559,55.0,high,-9.1,4.0,2.0,26458.0,267354.0,18.0,9273459.0,61427.0,False,4.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+81,3,Uttar Pradesh,Kasganj,633,55.0,high,-1.9,0.0,31.0,77240.0,293299.0,21072.0,2640333.0,274493.0,False,84163.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+84,2,Telangana,Kumuram Bheem Asifabad,699,54.9,high,-0.4,0.0,14.0,14730.0,82822.0,3148.0,3673527.0,,True,2956.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+85,6,Odisha,Sundargarh,373,54.8,high,0.6,,,43050.0,404382.0,,8988622.0,153597.0,False,,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+86,3,Telangana,Wanaparthy,693,54.7,high,-0.6,0.0,99.0,14939.0,81780.0,8969.0,2922236.0,51995.0,False,38791.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+87,4,Telangana,Jogulamba Gadwal,695,54.7,high,-0.3,0.0,31.0,20820.0,101372.0,7475.0,2598902.0,,True,32296.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
+88,1,Mizoram,Mamit,266,54.6,high,-4.1,9.0,6.0,2108.0,8599.0,44.0,2090392.0,,False,23.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+89,15,Assam,Udalguri,617,54.5,high,2.0,0.0,0.0,14052.0,214467.0,684.0,3529523.0,148176.0,False,450.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
 90,1,Andhra Pradesh,Sri Sathya sai,754,54.4,medium,-1.4,414.0,21.0,58561.0,268023.0,2157.0,0.0,153032.0,False,5356.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 92,5,Rajasthan,Churu,96,54.0,medium,-6.0,0.0,8605.0,52050.0,342289.0,74921.0,0.0,534211.0,False,94475.0,True,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 91,16,Assam,Majuli,706,54.0,medium,-1.3,0.0,56.0,3218.0,34701.0,1530.0,0.0,60295.0,False,67.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
@@ -551,7 +551,7 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 551,10,Mizoram,Serchhip,268,37.7,low,2.0,0.0,0.0,1343.0,6531.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
 550,6,Nagaland,Peren,613,37.7,low,6.4,0.0,0.0,3008.0,8466.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
 552,58,Uttar Pradesh,Aligarh,119,37.6,low,3.4,0.0,0.0,165317.0,655965.0,0.0,0.0,332238.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-553,36,Tamil Nadu,Chennai,568,37.6,low,-12.0,25.0,,63527.0,989062.0,0.0,0.0,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+553,36,Tamil Nadu,Chennai,568,37.6,low,-12.0,25.0,,63527.0,989062.0,0.0,,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
 554,44,Madhya Pradesh,Chhindwara,399,37.5,low,2.7,0.0,0.0,48143.0,279905.0,0.0,0.0,295347.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 560,59,Uttar Pradesh,Jaunpur,152,37.4,low,4.0,0.0,0.0,109052.0,482878.0,0.0,0.0,642715.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 559,22,Chhattisgarh,Janjgir - Champa,379,37.4,low,5.0,0.0,0.0,17134.0,341134.0,0.0,0.0,328645.0,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
@@ -686,7 +686,7 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 684,11,Punjab,Fazilka,651,31.9,low,2.1,0.0,0.0,19218.0,212245.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 686,12,Punjab,Bathinda,28,31.8,low,0.2,0.0,0.0,20565.0,243300.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 687,73,Uttar Pradesh,Ballia,126,31.8,low,2.0,0.0,0.0,88729.0,534430.0,0.0,0.0,230563.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-688,12,Nagaland,Noklak,736,31.8,low,5.0,0.0,0.0,1729.0,5139.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+688,12,Nagaland,Noklak,736,31.8,low,5.0,0.0,0.0,1729.0,5139.0,0.0,,,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
 689,27,Karnataka,Tumakuru,548,31.7,low,7.6,0.0,0.0,29610.0,387609.0,0.0,0.0,527973.0,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
 691,35,Maharashtra,Pune,490,31.5,low,6.9,0.0,0.0,106355.0,1464147.0,0.0,0.0,1016945.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 690,24,Arunachal Pradesh,Lower Siang,719,31.5,low,2.0,0.0,0.0,314.0,2400.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
@@ -733,5 +733,5 @@ priority_rank_national,priority_rank_state,state,district,lgd,score,band,expecte
 731,12,Uttarakhand,Nainital,51,26.1,low,2.5,0.0,0.0,9964.0,101818.0,0.0,0.0,161405.0,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 732,23,Punjab,Hoshiarpur,33,25.9,low,3.6,0.0,0.0,14024.0,251933.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
 733,13,Uttarakhand,Udham Singh Nagar,56,23.6,low,4.2,0.0,0.0,34932.0,256475.0,0.0,0.0,,False,0.0,False,by 2026-11-15,by 2027-05-15,ensemble,rabi_2026_27,lanina
-734,1,Chandigarh,Chandigarh,44,22.8,low,2.9,0.0,,16288.0,193266.0,0.0,0.0,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
+734,1,Chandigarh,Chandigarh,44,22.8,low,2.9,0.0,,16288.0,193266.0,0.0,,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
 735,3,Andaman & Nicobar,South Andaman,602,22.8,low,1.8,0.0,0.0,2091.0,38070.0,0.0,0.0,,,0.0,False,by 2026-11-15,by 2027-05-15,neighbours,rabi_2026_27,lanina
