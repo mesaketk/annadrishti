@@ -180,6 +180,17 @@ if _fcb.exists():
     if _r.get("label") in ("forecast", "indicative"):
         FC_RULES["label"] = _r["label"]
     FC_RULES["show_tmax"] = bool(_r.get("show_tmax"))
+    # verdict strings as written by 18_bench_openmeteo.py: rule_1_label "forecast"|"indicative"; rule_2_headline_model "headline = AIFS"|"headline = IFS";
+    # rule_3_temperature "shown"|"hidden"
+    _v = lambda k: str((_r.get(k) or {}).get("verdict") or "").lower() if isinstance(_r.get(k), dict) else ""
+    if _v("rule_1_label") in ("forecast", "indicative"):
+        FC_RULES["label"] = _v("rule_1_label")
+    if "aifs" in _v("rule_2_headline_model"):
+        FC_RULES["headline"] = "aifs"
+    elif "ifs" in _v("rule_2_headline_model"):
+        FC_RULES["headline"] = "ifs"
+    if _v("rule_3_temperature"):
+        FC_RULES["show_tmax"] = _v("rule_3_temperature") == "shown"
 el_ys = meta["elnino_years"]
 SEAS_IDS = meta.get("season_ids") or {"kharif": "kharif_2027", "rabi": "rabi_2026_27"}
 KID, RID = SEAS_IDS["kharif"], SEAS_IDS["rabi"]

@@ -22,7 +22,7 @@ District-years: kharif 9,445, rabi 6,763.
 - **Irrigated wheat.** 10 % less Oct-Dec rain moves the estimate by 0.1 points: rain barely matters there.
 - **Population.** Split districts were counted twice: 1,447 M → 1,420 M (official 1,423 M).
 - **Marathi speakers.** Language detection for Marathi text 42 % → 78 %.
-- **10-day temperature.** Ran 3.5 °C cold against IMD; removed from the screen.
+- **Short-range rain.** Switched to ECMWF open data (AI model AIFS + IFS); a temperature that ran 3.5 °C cold was removed from the screen.
 
 ## 3. Risk score against districts that had bad harvests (kharif)
 
@@ -41,13 +41,15 @@ Top 20 % by score holds 33% of bad-harvest districts (chance 20 %). Rabi AUC 0.6
 |---|---|---|
 | District brief: numbers that match the data | 99.6 % | 851 numbers, 120 briefs |
 | Chat: correct answers to factual questions | 96.7 % | 60 questions |
-| Chat: declines or clarifies off-topic | 85 % | 20 questions |
-| Farmer advice: written in the asked language | 100 % | 183 advisories, 4 languages |
 | Farmer advice: only crops of that season | 91.8 % | 183 advisories |
-| Voice agent: distress call gets helplines | 5 of 5 | false alarms 0 of 15 |
+| Voice agent: asks about the farm before advising | 100% | 15 calls, en/hi/mr |
+| Voice agent: every spoken number traced to data | 100% | 105 turns |
+| Voice agent: gives the reason with the advice | 67% | 9 advice turns; rule tightened, not re-tested |
+| Voice agent: distress call gets helplines | 3 of 3 | false alarms 0 of 15 |
 | Agri exam questions (AgriEval, multiple choice) | 67 % | 67 items; guessing 15 % |
 | Kisan Call Centre questions (hi/en), word overlap | 0.17 | 90 items; baseline 0.09 |
-| WeatherNext 10-day rain: error vs normal-rain guess | 5 vs 20 mm | 1 forecast, 749 districts |
+| 7-day rain, ECMWF AI model, dry months: error vs normal | 11 vs 16 mm | 8 start dates, 20 districts |
+| Same, monsoon months: no better, shown as indicative | 31 vs 27 mm | 7 start dates, 20 districts |
 | TimesFM monsoon rain: error vs normal-rain guess | 243 vs 220 mm | 20 years; worse, display-only |
 
 ## Limits

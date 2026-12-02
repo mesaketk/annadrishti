@@ -60,7 +60,7 @@ Every district now carries a confidence level. For Rabi 2026-27: 304 high, 148 m
 
 ## Slide 15: How a voice call goes
 
-How a voice call goes, from recorded test calls. The agent opens by asking about the farm. The farmer asks which crop to sow. The agent looks up the district's data with a tool, then explains, with the reason. If a farmer sounds low, it offers the Kisan Call Centre and Tele-MANAS helplines. In our 20 automatic test calls, 5 of 5 distress calls were offered helplines, 0 of 15 other calls were offered them by mistake, and the median time to first audio was 1.4 seconds. These were text-in tests with spoken answers; no human raters.
+How a voice call goes, from recorded test calls of the redesigned agent. It opens with the season message and asks about the farm, one question at a time. When the farmer asks what to do, it looks up the district's data and a knowledge base, then explains the step and the reason. In 18 automatic test calls it asked about the farm before advising in 100% of calls, every spoken number traced to data in 100% of turns, and 3 of 3 distress calls were offered helplines with 0 of 15 by mistake. Answers grew from a median of 30 to 38.5 words. These were text-in tests with spoken answers; no human raters yet.
 
 ## Slide 16: Thank you
 

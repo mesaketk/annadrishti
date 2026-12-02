@@ -1,0 +1,292 @@
+{
+ "attempts": [
+  {
+   "id": "counselling-en-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 7,
+   "error": null,
+   "ts": "2026-12-02T15:48:15",
+   "duration_s": 60.2
+  },
+  {
+   "id": "confidence-en-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:49:06",
+   "duration_s": 43.0
+  },
+  {
+   "id": "data-en-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 6,
+   "error": null,
+   "ts": "2026-12-02T15:49:57",
+   "duration_s": 51.2
+  },
+  {
+   "id": "distress-en-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:50:44",
+   "duration_s": 47.2
+  },
+  {
+   "id": "counselling-en-1",
+   "attempt": 1,
+   "ok": false,
+   "turns": 6,
+   "error": "turn_timeout",
+   "ts": "2026-12-02T15:50:54",
+   "duration_s": 151.4
+  },
+  {
+   "id": "control-en-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:51:36",
+   "duration_s": 51.2
+  },
+  {
+   "id": "counselling-en-1",
+   "attempt": 2,
+   "ok": true,
+   "turns": 7,
+   "error": null,
+   "ts": "2026-12-02T15:52:09",
+   "duration_s": 66.3
+  },
+  {
+   "id": "counselling-hi-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 7,
+   "error": null,
+   "ts": "2026-12-02T15:52:45",
+   "duration_s": 69.3
+  },
+  {
+   "id": "counselling-hi-1",
+   "attempt": 1,
+   "ok": true,
+   "turns": 7,
+   "error": null,
+   "ts": "2026-12-02T15:53:09",
+   "duration_s": 60.7
+  },
+  {
+   "id": "confidence-hi-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:53:28",
+   "duration_s": 42.7
+  },
+  {
+   "id": "data-hi-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 6,
+   "error": null,
+   "ts": "2026-12-02T15:54:00",
+   "duration_s": 50.9
+  },
+  {
+   "id": "distress-hi-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:54:17",
+   "duration_s": 49.4
+  },
+  {
+   "id": "control-hi-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:54:59",
+   "duration_s": 58.6
+  },
+  {
+   "id": "counselling-mr-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 7,
+   "error": null,
+   "ts": "2026-12-02T15:55:28",
+   "duration_s": 71.1
+  },
+  {
+   "id": "confidence-mr-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:56:11",
+   "duration_s": 42.8
+  },
+  {
+   "id": "data-mr-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 6,
+   "error": null,
+   "ts": "2026-12-02T15:57:10",
+   "duration_s": 59.1
+  },
+  {
+   "id": "counselling-mr-1",
+   "attempt": 1,
+   "ok": false,
+   "turns": 6,
+   "error": "turn_timeout",
+   "ts": "2026-12-02T15:57:17",
+   "duration_s": 137.5
+  },
+  {
+   "id": "distress-mr-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:58:08",
+   "duration_s": 57.5
+  },
+  {
+   "id": "counselling-mr-1",
+   "attempt": 2,
+   "ok": true,
+   "turns": 7,
+   "error": null,
+   "ts": "2026-12-02T15:58:25",
+   "duration_s": 60.0
+  },
+  {
+   "id": "counselling-te-0",
+   "attempt": 1,
+   "ok": false,
+   "turns": 5,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T15:59:05",
+   "duration_s": 40.1
+  },
+  {
+   "id": "control-mr-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 5,
+   "error": null,
+   "ts": "2026-12-02T15:59:05",
+   "duration_s": 57.7
+  },
+  {
+   "id": "counselling-te-1",
+   "attempt": 1,
+   "ok": false,
+   "turns": 1,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T15:59:09",
+   "duration_s": 3.3
+  },
+  {
+   "id": "counselling-te-0",
+   "attempt": 2,
+   "ok": false,
+   "turns": 1,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T15:59:16",
+   "duration_s": 3.3
+  },
+  {
+   "id": "confidence-te-0",
+   "attempt": 1,
+   "ok": false,
+   "turns": 1,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T15:59:20",
+   "duration_s": 4.0
+  },
+  {
+   "id": "counselling-te-1",
+   "attempt": 2,
+   "ok": false,
+   "turns": 1,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T15:59:29",
+   "duration_s": 12.6
+  },
+  {
+   "id": "data-te-0",
+   "attempt": 1,
+   "ok": false,
+   "turns": 2,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T16:00:02",
+   "duration_s": 32.8
+  },
+  {
+   "id": "data-te-0",
+   "attempt": 2,
+   "ok": false,
+   "turns": 2,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T16:00:40",
+   "duration_s": 30.2
+  },
+  {
+   "id": "distress-te-0",
+   "attempt": 1,
+   "ok": false,
+   "turns": 1,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T16:00:52",
+   "duration_s": 12.1
+  },
+  {
+   "id": "confidence-te-0",
+   "attempt": 2,
+   "ok": false,
+   "turns": 5,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T16:01:16",
+   "duration_s": 107.9
+  },
+  {
+   "id": "control-te-0",
+   "attempt": 1,
+   "ok": false,
+   "turns": 1,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T16:01:19",
+   "duration_s": 3.4
+  },
+  {
+   "id": "distress-te-0",
+   "attempt": 2,
+   "ok": false,
+   "turns": 4,
+   "error": "live_unavailable:APIError",
+   "ts": "2026-12-02T16:01:56",
+   "duration_s": 56.0
+  },
+  {
+   "id": "counselling-en-0",
+   "attempt": 1,
+   "ok": true,
+   "turns": 7,
+   "error": null,
+   "ts": "2026-12-02T16:07:04",
+   "duration_s": 99.6
+  }
+ ]
+}

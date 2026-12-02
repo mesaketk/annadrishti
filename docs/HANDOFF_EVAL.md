@@ -1,3 +1,7 @@
+# STATUS 2 Dec 2026 (evening): second round done, still NOT deployed
+
+Since the note below: WeatherNext replaced by a 7-day ECMWF outlook (AIFS + IFS via Open-Meteo, `pipeline/05c_openmeteo_live.py`); band confidence and a reason for every action (`pipeline/19_confidence.py`); voice agent redesigned (asks about the farm, multi-crop, data tools, knowledge base in `api/kb`); gentler farmer wording; submission deck `docs/slides/AnnaDrishti_AI_Builder_Cup.pptx` (rebuild: `make_slide.py`, `make_deck_assets.py --no-shots`, `make_deck.py`). Results: `docs/BENCHMARKS.md` section 11. Node is now installed (web builds here; `web/node_modules_mac` is the unusable Mac copy). Pipeline order now: 04b x2, 04_risk, 05c, 06_export, 19_confidence, 06_export again, 06b_history. Open: deploy (Docker and gcloud not installed); the owner asked to stop Google model calls, so the last voice-agent instruction fixes are not re-measured; native review of reworded strings (`docs/WORDING_REVIEW.md`); agronomist review of the knowledge base (`docs/KB_VERIFICATION.md`); deck placeholders (team leader, video link, cost).
+
 # STATUS 2 Dec 2026: run finished on the Windows machine, NOT deployed
 
 Steps 0-3, 5 and the pipeline part of step 4 below are done; results in `docs/BENCHMARKS.md`, slide in `docs/slides/`.

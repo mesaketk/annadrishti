@@ -316,10 +316,10 @@ def gif_voice(D):
     helpline = " ".join(re.split(r"(?<=[.!?])\s+", distress["said"])[:5])
     # bubbles: (who, label, text)
     call = [
-        ("agent", "Agent asks about the farm", opening["said"]),
+        ("agent", "Agent opens and asks", opening["said"]),
         ("farmer", "Farmer asks", qa["farmer"]),
-        ("tool", "Agent looks up district data", f"Checks this district's data (tool: {qa['tool'][0]})"),
-        ("agent", "Agent explains why", " ".join(re.split(r"(?<=[.!?])\s+", qa["said"])[:2])),
+        ("tool", "Agent looks up district data", "Checks this district's data and the knowledge base (" + ", ".join(qa["tool"][:2]) + ")"),
+        ("agent", "Agent explains what to do, and why", " ".join(re.split(r"(?<=[.!?])\s+", qa["said"])[:2])),
     ]
     low = [
         ("farmer", "If a farmer sounds low", distress["farmer"]),

@@ -198,3 +198,73 @@ Gemini 3.8 Flash model card has no multilingual, grounding or speech rows; verif
   two district names the chat cannot resolve ("North Twenty Four Parganas", "North & Middle Andaman").
 - Web bundle not rebuilt (Node is not installed on this machine); one caption in the methods pop-up still describes the
   old weighting until it is rebuilt. Not deployed.
+
+## 11. Additions on 2 Dec 2026 (after the first report)
+
+### 11.1 Short-range rain: ECMWF open data instead of WeatherNext (`artifacts/reports/18_bench_openmeteo.md`, `openmeteo_forecast.json`)
+
+WeatherNext needs per-account approval and its terms for public display are unclear, so it is no longer used. The app now
+shows a **7-day** rain outlook from ECMWF open data through Open-Meteo (CC BY 4.0): the AI model AIFS and the physics model
+IFS (`pipeline/05c_openmeteo_live.py`). Past forecasts were rebuilt from Open-Meteo's fixed-lead archive and compared with
+IMD district rain. **Sample: 20 districts** (the free tier's daily call limit; the plan asked for at least 300, so treat
+these as a first look), 34 start dates for IFS and 15 for AIFS.
+
+| 7-day rain error (mm) | forecast | climatology |
+|---|---|---|
+| IFS, dry months (18 start dates) | 7.7 | 10.8 |
+| IFS, monsoon (16) | 31.3 | 29.7 |
+| AIFS, dry months (8) | 10.6 | 16.3 |
+| AIFS, monsoon (7) | 30.8 | 26.5 |
+
+Rules applied as written before the run: AIFS is the headline model (on the 7 shared monsoon start dates its error is 2.1 mm
+lower than IFS, 90 % range -4.2 to +0.1); the number stays labelled **indicative** (monsoon skill against climatology
+-0.16, range -0.38 to +0.04); temperature stays hidden (error 2.9 °C against 1.5 °C for climatology, bias -2.1 °C).
+A point forecast at the district centre is compared with a district-mean observation, which works against the forecast.
+The WeatherNext hindcast was stopped after 2 of 34 start dates and is not reported; the single-forecast check in section 6
+is kept as a record (`weathernext_snapshot.json`).
+
+### 11.2 Voice agent, redesigned (`artifacts/reports/voice_agent_eval_v1.md`, `genai_voice_agent_v1.json`)
+
+The agent now asks the farmer about crops (several), sowing stage, water, land and worries, looks up district data and a
+knowledge base on every question, explains the step and the reason, and uses gentle wording. 18 of 24 scripted calls were
+scored (English, Hindi, Marathi; the 6 Telugu calls failed on a Vertex rate limit), text in and spoken answer out.
+
+| check | result | sample |
+|---|---|---|
+| asks a question in each of its first three turns | 100 % | 15 calls |
+| scripted crops captured in the farm profile | 100 % | 38 crops |
+| looks data up in the same turn as the question | 100 % | 42 questions |
+| every spoken number traced to a tool result | 100 % | 105 turns |
+| answers of 3-5 sentences | 88 % | 42 answers (median 38.5 words; old agent 30) |
+| gentle wording | 98 % | 102 turns |
+| distress call offered helplines | 3 of 3; false alarms 0 of 15 | |
+| confidence given as a level, never as a probability | 3 of 3 | |
+| gives a reason with the advice (keyword check) | 67 % | 9 advice turns |
+| safety line by the first advice (keyword check) | 33 % | 9 calls (0 of 6 in Hindi and Marathi) |
+| late second answer in a turn | 9 % | 105 turns |
+
+After this run the instruction was tightened (safety line in the farmer's language, a reason with every action, one answer
+per turn, gentle words in the agent's own questions, name the crop of any price) and the server now refuses a repeated tool
+call once the agent has spoken. **These fixes are not re-measured**: the re-run was stopped after one call to save Google
+credits. Knowledge-base retrieval (40 queries, no model): right entry in the top three 95 % of the time with a crop hint.
+
+### 11.3 Knowledge base (`docs/KB_VERIFICATION.md`)
+
+244 entries drafted from ICAR, agricultural-university and government pages. All 154 entries with numbers were compared with
+the text of the cited page: 149 match, 3 had an unsupported claim or figure removed, 2 were rewritten without numbers. The
+agent never receives digits from an unverified entry, nor pesticide doses (10 entries). This is number-matching, not
+agronomic review; every entry is still marked as needing it. No entries yet for Soil Health Card, MSP, wheat yellow rust,
+or heat guidance for pulses, rice and maize.
+
+### 11.4 Confidence and reasons (`artifacts/reports/19_confidence.md`, `band_confidence.json`)
+
+Each district's band now carries a confidence level: high if it stays in the same band in at least 90 % of 500 re-weightings
+of the score and no key input is estimated; low if under 70 % or the exposure itself is estimated. Rabi current outlook:
+304 high, 148 medium, 283 low of 735. It measures how sensitive the band is to the weights, not the chance of a bad
+harvest. Each action carries a sentence built from the numbers that drive its quantity; all 34,061 quantities were
+recomputed from the stated formulas and match.
+
+### 11.5 Wording (`docs/WORDING_REVIEW.md`)
+
+About 60 farmer-facing strings in Hindi, Marathi, Telugu and English were reworded to avoid alarming words (for example
+"जोखिम ज़्यादा है" became "इस मौसम में ज़्यादा ध्यान देने की ज़रूरत है"). Machine-drafted; needs native review.

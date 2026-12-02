@@ -345,3 +345,28 @@ No response shape changes. Values change as follows (details: `docs/RISK_MODEL.m
 - `climate.live.wn_10d_tmax_c` is now always `null` (the field stays). Checked against IMD it ran about 3.5 °C cold and
   is not a daily maximum (`artifacts/benchmarks/weathernext.json`); the district tile then shows rain only.
   `climate.live.wn_10d_rain_mm` is floored at 0.
+
+## Addendum Q — 7-day outlook from ECMWF open data via Open-Meteo (v10, Dec 2026; additive)
+
+`climate.live` gains `fc_7d_rain_mm` (headline model), `fc_7d_rain_mm_ifs`, `fc_7d_rain_mm_aifs`, `fc_7d_tmax_c` (null
+unless the benchmark rule allows it), `fc_model` ("ifs" | "aifs"), `fc_label` ("forecast" | "indicative"), `fc_as_of`,
+`fc_window` [first day, last day]. `wn_10d_rain_mm` and `wn_10d_tmax_c` stay in the shape and are null. `kpis` gains
+`short_range_forecast` {as_of, window, days, source, attribution, attribution_url, licence, models, headline_model, label,
+temperature_shown, point, benchmark}. Wherever the number is shown the credit "Weather data by Open-Meteo.com" must be
+visible. Source file: `artifacts/forecast_live.json` (`pipeline/05c_openmeteo_live.py`, daily).
+
+## Addendum R — voice agent tools, profile frame, multi-crop profile (v10; additive)
+
+See `docs/SCHEMA_ADDENDUM_R_DRAFT.md` for the full text. Summary: WS `/api/live/{lgd}` may send a new frame
+`{"type":"profile","crops":[...],"stage","water","holding","worry"}`; `step` frames may name the new tools
+(`remember_farmer`, `get_crop_facts`, `get_weather_now`, `get_season_risk`, `get_actions`, `get_past_years`,
+`get_water_and_markets`, `search_knowledge`); `FarmerProfile` accepts optional `crops: string[]` (max 5; `crop` still
+works). Knowledge base: `api/kb/*.json`, served only through `search_knowledge`.
+
+## Addendum S — confidence and reasons (v10; additive)
+
+`risk[key].confidence` = {level: "high"|"medium"|"low", band_stability: 0..1, margin, nearest_line: "watch"|"act_now",
+side: "above"|"below", model_agreement: "agree"|"differ"|null, data_flags: object, reasons: string[]};
+`risk[key].actions_why` = {<action>: {why: string}}; `kpis.confidence_meta` = {definitions, level_rule, season_note,
+n_perturb, action_formulas, source}. Built by `pipeline/19_confidence.py` (run after `04_risk.py`, then `06_export.py`).
+Confidence is the stability of the band under re-weighting, not a probability of harvest loss.

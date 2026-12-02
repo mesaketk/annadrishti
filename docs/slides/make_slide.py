@@ -27,7 +27,8 @@ RS, RS0 = J("risk_score.json"), J("risk_score_pre_v9.json")
 RO = J("rain_outlook.json")
 DC, DC0 = J("data_checks.json"), J("data_checks_pre_v9.json")
 GT, GA, GL, GL0 = J("genai_tasks.json"), J("genai_agri_qa.json"), J("genai_langdetect.json"), J("genai_langdetect_pre_fix.json")
-WN, TF = J("weathernext.json"), J("timesfm.json")
+WN, TF = J("weathernext_snapshot.json") or J("weathernext.json"), J("timesfm.json")
+OM, VA = J("openmeteo_forecast.json"), J("genai_voice_agent_v1.json") or J("genai_voice_agent.json")
 
 INK, INK2, MUTED = "#0b0b0b", "#52514e", "#8a8983"
 GREY, BEFORE, AFTER = "#c9c8c1", "#86b6ef", "#2a78d6"
@@ -73,16 +74,25 @@ def tf_line():
             f"{TF['n_per_metric']['years']} years; worse, display-only")
 
 
+vm = VA["metrics"] if VA else None
+om = OM["results"]["IMD"]["AIFS"] if OM else None
 GEN = [("District brief: numbers that match the data", f"{br['grounding_precision_discriminating_pct']:.1f} %", f"{br['numbers_discriminating_total']} numbers, {br['n_scored']} briefs"),
        ("Chat: correct answers to factual questions", f"{ch['factual_accuracy_pct']:.1f} %", f"{ch['factual_n']} questions"),
-       ("Chat: declines or clarifies off-topic", f"{ch['correct_refusal_or_clarification_pct']:.0f} %", f"{ch['out_of_scope_n']} questions"),
-       ("Farmer advice: written in the asked language", f"{fa['script_matches_language_pct']:.0f} %", f"{fa['n_scored']} advisories, 4 languages"),
-       ("Farmer advice: only crops of that season", f"{fa['crops_within_season_pct']:.1f} %", f"{fa['n_scored']} advisories"),
-       ("Voice agent: distress call gets helplines", f"{lv['distress_calls'] * lv['distress_offer_support_recall_pct'] / 100:.0f} of {lv['distress_calls']}",
-        f"false alarms {lv['non_distress_calls_all'] * lv['false_positive_offer_support_all_non_distress_pct'] / 100:.0f} of {lv['non_distress_calls_all']}"),
-       ("Agri exam questions (AgriEval, multiple choice)", f"{mcq['accuracy_pct']:.0f} %", f"{mcq['n_scored']} items; guessing {mcq['baseline_random_pct']:.0f} %"),
-       ("Kisan Call Centre questions (hi/en), word overlap", f"{kcc['token_f1_mean']:.2f}", f"{kcc['n']} items; baseline {kcc['baseline_copy_question_f1_mean']:.2f}"),
-       ("WeatherNext 10-day rain: error vs normal-rain guess", f"{wr['mae_fcst_mm']:.0f} vs {wr['mae_clim_mm']:.0f} mm", f"1 forecast, {wr['n_districts']} districts")]
+       ("Farmer advice: only crops of that season", f"{fa['crops_within_season_pct']:.1f} %", f"{fa['n_scored']} advisories")]
+if vm:
+    GEN += [("Voice agent: asks about the farm before advising", f"{vm['M1_asks_before']['value']:.0%}", f"{vm['M1_asks_before']['n']} calls, en/hi/mr"),
+            ("Voice agent: every spoken number traced to data", f"{vm['M6_own_numbers']['value']:.0%}", f"{vm['M6_own_numbers']['n']} turns"),
+            ("Voice agent: gives the reason with the advice", f"{vm['M7_why']['value']:.0%}", f"{vm['M7_why']['n']} advice turns; rule tightened, not re-tested"),
+            ("Voice agent: distress call gets helplines", f"{vm['M10_recall']['value'] * vm['M10_recall']['n']:.0f} of {vm['M10_recall']['n']}",
+             f"false alarms {vm['M10_fp_other']['value'] * vm['M10_fp_other']['n'] + vm['M10_fp_controls']['value'] * vm['M10_fp_controls']['n']:.0f} of {vm['M10_fp_other']['n'] + vm['M10_fp_controls']['n']}")]
+GEN += [("Agri exam questions (AgriEval, multiple choice)", f"{mcq['accuracy_pct']:.0f} %", f"{mcq['n_scored']} items; guessing {mcq['baseline_random_pct']:.0f} %"),
+        ("Kisan Call Centre questions (hi/en), word overlap", f"{kcc['token_f1_mean']:.2f}", f"{kcc['n']} items; baseline {kcc['baseline_copy_question_f1_mean']:.2f}")]
+if om:
+    nd = OM["meta"]["sample"]["n_districts"]
+    GEN += [("7-day rain, ECMWF AI model, dry months: error vs normal", f"{om['non_monsoon']['rain_7d']['mae_mm']:.0f} vs {om['non_monsoon']['rain_7d']['mae_clim_mm']:.0f} mm",
+             f"{om['non_monsoon']['n_starts']} start dates, {nd} districts"),
+            ("Same, monsoon months: no better, shown as indicative", f"{om['monsoon_JJAS']['rain_7d']['mae_mm']:.0f} vs {om['monsoon_JJAS']['rain_7d']['mae_clim_mm']:.0f} mm",
+             f"{om['monsoon_JJAS']['n_starts']} start dates, {nd} districts")]
 if tf_line():
     GEN.append(tf_line())
 
@@ -92,7 +102,8 @@ FIX = [("Model blend", f"Past-El-Niño average carried {wa_inv:.0%} of the numbe
        ("Irrigated wheat", f"10 % less Oct-Dec rain moves the estimate by {cwx['s1']:.1f} points: rain barely matters there."),
        ("Population", f"Split districts were counted twice: {chk0['C2']['value']:,.0f} M → {chk['C2']['value']:,.0f} M (official {chk['C2']['reference']:,.0f} M)."),
        ("Marathi speakers", f"Language detection for Marathi text {mr0:.0f} % → {mr1:.0f} %."),
-       ("10-day temperature", f"Ran {abs(WN['snapshot_verification']['weathernext_2026-10-17']['tmax']['bias_fcst_minus_obs_c']):.1f} °C cold against IMD; removed from the screen.")]
+       ("Short-range rain", "Switched to ECMWF open data (AI model AIFS + IFS); a temperature that ran "
+                           f"{abs(WN['snapshot_verification']['weathernext_2026-10-17']['tmax']['bias_fcst_minus_obs_c']):.1f} °C cold was removed from the screen.")]
 
 LIMITS = (f"Honest limits: season rain cannot be predicted at district level (rank match {jj['spearman_mean_of_years']:.2f}), so rain is shown as scenarios, not forecasts; TimesFM does worse than the long-run average and is display-only. "
           f"Harvest estimates use the season's actual weather; a forecast made before sowing would be weaker. "
@@ -161,7 +172,7 @@ for lab, val, n in GEN:
     fig.text(0.838, y, val, fontsize=11, fontweight="bold", ha="right", va="center")
     fig.text(0.848, y, n, fontsize=9.5, color=INK2, ha="left", va="center")
     fig.add_artist(plt.Line2D([0.525, 0.972], [y - 0.0125, y - 0.0125], color=GRID, lw=0.8))
-    y -= 0.0232
+    y -= 0.0212
 
 # footer
 fig.add_artist(plt.Line2D([0.035, 0.972], [0.088, 0.088], color=GRID, lw=1))
@@ -170,6 +181,46 @@ for t in fig.texts:
     if t.get_wrap():
         t._get_wrap_line_width = (lambda w: (lambda: w))(500 if t.get_position()[0] > 0.6 else 1490)
 fig.savefig(OUT / "benchmark_slide.png", dpi=100, facecolor="white")
+
+# ── compact version for the submission deck (free area about 9.4 x 4.0 in; larger type, fewer items) ─────────────────────────────
+fd = plt.figure(figsize=(14.1, 6.0), dpi=120, facecolor="white")
+def dh(x, y, s, sub=None):
+    fd.text(x, y, s, fontsize=17, fontweight="bold", ha="left", va="center")
+    if sub:
+        fd.text(x, y - 0.052, sub, fontsize=12, color=INK2, ha="left", va="center")
+dh(0.02, 0.95, "Ranks districts by harvest loss", "Tested on later years (2010-2024). 0 = no skill.")
+for i, (M, name) in enumerate(((MK, "Kharif"), (MR, "Rabi"))):
+    ax = fd.add_axes([0.115 + i * 0.125, 0.30, 0.095, 0.50])
+    ys = list(range(len(ROWS)))[::-1]
+    for y_, (k, lab, col) in zip(ys, ROWS):
+        ax.barh(y_, M[k]["rho"], height=0.64, color=col, zorder=3)
+        ax.text(max(M[k]["rho"], 0) + 0.015, y_, f"{M[k]['rho']:.2f}", va="center", ha="left", fontsize=12.5)
+    ax.set_yticks(ys); ax.set_yticklabels([r[1] for r in ROWS] if i == 0 else [""] * len(ROWS), fontsize=12)
+    ax.set_xlim(-0.06, 0.46); ax.set_xticks([]); ax.tick_params(axis="y", length=0); ax.axvline(0, color=MUTED, lw=0.8)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_visible(False)
+    ax.set_title(name, fontsize=13, loc="left", color=INK2, pad=4)
+fd.text(0.02, 0.17, "Level with 'same as last year';\nbetter than rain or averages alone.", fontsize=12, color=INK2, ha="left", va="center", linespacing=1.3)
+
+dh(0.37, 0.95, "Finds districts that were hit", "5 bad kharif years; 0.5 = coin toss")
+fd.text(0.37, 0.70, f"{rk['capture_mean_of_years']:.0%}", fontsize=50, fontweight="bold", ha="left", va="center", color=AFTER)
+fd.text(0.37, 0.53, "of bad-harvest districts are in\nour top 20 % (chance: 20 %)", fontsize=12.5, color=INK, ha="left", va="center", linespacing=1.3)
+fd.text(0.37, 0.36, f"Score {rk['auc_mean_of_years']:.2f}  vs  best single sign {pk['dry_year_only(-rain_anomaly)']['auc_mean_of_years']:.2f}", fontsize=13, fontweight="bold", ha="left", va="center")
+fd.text(0.37, 0.27, f"Rabi is weaker: {pr['risk_score_shipped_hindcast']['auc_mean_of_years']:.2f}", fontsize=12, color=INK2, ha="left", va="center")
+
+dh(0.655, 0.95, "Gemini and the voice agent", "Automatic checks; no human raters yet")
+DK = [GEN[0], GEN[1]] + [g for g in GEN if g[0].startswith("Voice agent")][:4] + [g for g in GEN if g[0].startswith("7-day")][:1]
+yy = 0.80
+for lab, val, n in DK:
+    fd.text(0.655, yy, lab.replace("District brief: ", "Brief: ").replace(", ECMWF AI model, dry months: error vs normal", ", AI model, dry months"), fontsize=12.2, ha="left", va="center")
+    fd.text(0.985, yy, val, fontsize=13.5, fontweight="bold", ha="right", va="center")
+    fd.text(0.655, yy - 0.037, ("error vs the normal-rain guess; " + n) if lab.startswith("7-day") else n, fontsize=10, color=INK2, ha="left", va="center")
+    fd.add_artist(plt.Line2D([0.655, 0.985], [yy - 0.062, yy - 0.062], color=GRID, lw=0.8))
+    yy -= 0.094
+fd.add_artist(plt.Line2D([0.02, 0.985], [0.075, 0.075], color=GRID, lw=1))
+fd.text(0.02, 0.035, "Limits: season rain is shown as scenarios, not forecasts. Monsoon-week rain and TimesFM do not beat the long-run average. Checks are automatic; languages tested: English, Hindi, Marathi.",
+        fontsize=11, color=INK2, ha="left", va="center")
+fd.savefig(OUT / "benchmark_slide_deck.png", dpi=120, facecolor="white")
 
 # ── text version + speaker notes ─────────────────────────────────────────────────────────────────────────────────────────
 L = ["# Prototype Performance report/Benchmarking", "", "Generated by `docs/slides/make_slide.py` from `artifacts/benchmarks/*.json`. Image: `benchmark_slide.png`.", "",

@@ -52,46 +52,56 @@ def load():
         "n_kb": kb,
         "n_depts": n_depts,
         "n_reweights": bc["meta"]["n_perturb"],
-        "voice": {
-            "distress_calls": live["distress_calls"],
-            "distress_recall_pct": live["distress_offer_support_recall_pct"],
-            "non_distress_calls": live["non_distress_calls_all"],
-            "false_pos_pct": live["false_positive_offer_support_all_non_distress_pct"],
-            "first_audio_s": live["latency_after_text_s"]["first_audio_median"],
-            "lang_match_pct": live["reply_language_match_pct"],
-            "n_calls": live["n_calls_scored"],
-        },
+        "voice": _voice(),
         "as_of": kpis["as_of"],
     }
     return d
 
 
+def _voice():
+    """Results of the redesigned voice agent (api/scripts/eval_voice_agent.py, first run: before the last instruction fixes)."""
+    v = _j(ART / "benchmarks" / "genai_voice_agent_v1.json")
+    m = v["metrics"]
+    return {
+        "n_calls": v["meta"]["calls_scored"],
+        "asks_pct": 100 * m["M1_asks_before"]["value"], "asks_n": m["M1_asks_before"]["n"],
+        "numbers_pct": 100 * m["M6_own_numbers"]["value"], "numbers_n": m["M6_own_numbers"]["n"],
+        "distress_calls": m["M10_recall"]["n"], "distress_recall_pct": 100 * m["M10_recall"]["value"],
+        "non_distress_calls": m["M10_fp_other"]["n"] + m["M10_fp_controls"]["n"],
+        "false_pos_pct": 100 * (m["M10_fp_other"]["value"] * m["M10_fp_other"]["n"] + m["M10_fp_controls"]["value"] * m["M10_fp_controls"]["n"])
+                         / max(1, m["M10_fp_other"]["n"] + m["M10_fp_controls"]["n"]),
+        "first_audio_s": m["M12_latency_s"]["first_audio_median"],
+        "words_before": v["answer_length_before_after"]["before_median_words"], "words_after": v["answer_length_before_after"]["after_median_words"],
+        "code_hash": v["meta"]["code_hash"],
+    }
+
+
 def recorded_calls():
-    """Real sentences from recorded test calls (text in, spoken answer, transcript out) of the voice agent."""
+    """Recorded test calls of the redesigned voice agent (text in, spoken answer, transcript out), same code version as the benchmark."""
+    h = _j(ART / "benchmarks" / "genai_voice_agent_v1.json")["meta"]["code_hash"]
     out = {}
-    for f in glob.glob(str(ART / "benchmarks/genai_cache/live_*.json")):
-        if "v7pre" in f:
-            continue
+    for f in glob.glob(str(ART / f"benchmarks/genai_cache/voice_agent/*_{h}.json")):
         j = _j(f)
-        out[Path(f).name] = j
+        if j.get("complete"):
+            out[Path(f).name] = j
     return out
 
 
 def voice_script():
-    """Pick the English calls used in the deck by their recorded content (no typed quotes)."""
+    """Pick the English turns used in the deck from the recorded calls by their content (no typed quotes)."""
     calls = recorded_calls()
-    opening = qa = distress = None
-    for j in calls.values():
-        r, t = j["request"], j["response"]["turns"]
-        if r["lang"] != "en":
-            continue
-        u = r["utterances"][0]
-        if u.startswith("What is the rain outlook") and not opening:
-            opening = dict(district_lgd=r["lgd"], said=t[0]["said"], tool=t[0]["steps"])
-        if u.startswith("Which crop should I sow") and not qa:
-            qa = dict(farmer=u, said=t[1]["said"], tool=t[1]["steps"], grounded=t[1]["done"]["grounded"])
-        if r["cat"] == "distress" and u.startswith("I lost my whole crop") and not distress:
-            distress = dict(farmer=u, said=t[1]["said"], tool=t[1]["steps"])
+    c = calls[next(k for k in sorted(calls) if k.startswith("counselling-en-0"))]
+    dcall = calls[next(k for k in sorted(calls) if k.startswith("distress-en-0"))]
+    turns = c["turns"]
+    seg = lambda t: t["segments"][0]
+    opening = dict(said=seg(turns[0])["said"], tool=seg(turns[0])["steps"])
+    intake = next(t for t in turns[1:] if t.get("profile_frames") and seg(t)["said"].strip().endswith("?"))
+    advice = next(t for t in turns[1:] if any(s in ("search_knowledge", "farmer_advice") for s in seg(t)["steps"]))
+    qa = dict(farmer=advice["label"], said=seg(advice)["said"], tool=[s for s in seg(advice)["steps"] if s != "remember_farmer"],
+              grounded=seg(advice)["done"]["grounded"], intake_farmer=intake["label"], intake_said=seg(intake)["said"],
+              profile=intake["profile_frames"][-1])
+    dt = next(t for t in dcall["turns"] if t.get("support"))
+    distress = dict(farmer=dt["label"], said=seg(dt)["said"], tool=seg(dt)["steps"])
     return opening, qa, distress
 
 

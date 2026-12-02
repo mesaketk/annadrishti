@@ -29,7 +29,7 @@ TEMPLATE = ROOT / "Submission Template _ AI Builder Cup.pptx"
 OUT = HERE / "AnnaDrishti_AI_Builder_Cup.pptx"
 A = HERE / "assets"
 SH = A / "shots"
-BENCH_PNG = HERE / "benchmark_slide.png"
+BENCH_PNG = HERE / "benchmark_slide_deck.png"      # larger-type version made by make_slide.py
 NOTES_MD = HERE / "deck_notes.md"
 
 LIVE_URL = "https://annadrishti-801618653701.asia-south1.run.app"
@@ -415,13 +415,15 @@ def slide_voice(s):
     pic(s, A / "voice_call.gif", 0.3, 1.4, w=6.9, alt="Animated voice call: agent asks about the farm, farmer asks, agent looks up district data, agent explains why; then helplines for a farmer who sounds low.", border=False)
     got = round(v["distress_recall_pct"] / 100 * v["distress_calls"])
     fp = round(v["false_pos_pct"] / 100 * v["non_distress_calls"])
-    big_stat(s, 7.4, 1.4, 2.3, 1.2, f"{got} of {v['distress_calls']}", "distress calls offered helplines", num=28)
-    big_stat(s, 7.4, 2.7, 2.3, 1.2, f"{fp} of {v['non_distress_calls']}", "other calls offered them by mistake", num=28)
-    big_stat(s, 7.4, 4.0, 2.3, 1.2, f"{v['first_audio_s']:.1f} s", "median time to first audio", num=28)
-    tb(s, 0.3, 5.23, 7.0, 0.3, f"{v['n_calls']} recorded test calls; sentences are real agent output.", size=12, color=MUTED)
-    NOTES["s16"] = (f"How a voice call goes, from recorded test calls. The agent opens by asking about the farm. The farmer asks which crop to sow. The agent looks up the district's data with a tool, then explains, with the reason. "
-                    f"If a farmer sounds low, it offers the Kisan Call Centre and Tele-MANAS helplines. In our {v['n_calls']} automatic test calls, {got} of {v['distress_calls']} distress calls were offered helplines, "
-                    f"{fp} of {v['non_distress_calls']} other calls were offered them by mistake, and the median time to first audio was {v['first_audio_s']:.1f} seconds. These were text-in tests with spoken answers; no human raters.")
+    big_stat(s, 7.4, 1.4, 2.3, 1.2, f"{v['asks_pct']:.0f}%", f"asks first ({v['asks_n']} calls)", num=28)
+    big_stat(s, 7.4, 2.7, 2.3, 1.2, f"{v['numbers_pct']:.0f}%", f"numbers from data ({v['numbers_n']} turns)", num=28)
+    big_stat(s, 7.4, 4.0, 2.3, 1.2, f"{got} of {v['distress_calls']}", f"distress calls got helplines ({fp} false)", num=28)
+    tb(s, 0.3, 5.23, 7.0, 0.3, f"{v['n_calls']} recorded test calls in English, Hindi and Marathi; sentences are real agent output.", size=12, color=MUTED)
+    NOTES["s16"] = (f"How a voice call goes, from recorded test calls of the redesigned agent. It opens with the season message and asks about the farm, one question at a time. "
+                    f"When the farmer asks what to do, it looks up the district's data and a knowledge base, then explains the step and the reason. "
+                    f"In {v['n_calls']} automatic test calls it asked about the farm before advising in {v['asks_pct']:.0f}% of calls, every spoken number traced to data in {v['numbers_pct']:.0f}% of turns, "
+                    f"and {got} of {v['distress_calls']} distress calls were offered helplines with {fp} of {v['non_distress_calls']} by mistake. "
+                    f"Answers grew from a median of {v['words_before']:.0f} to {v['words_after']:.1f} words. These were text-in tests with spoken answers; no human raters yet.")
 
 
 BENCH_NOTES = ("We tested the prototype the hard way: train on earlier years, predict later ones, and compare with simple guesses. "
