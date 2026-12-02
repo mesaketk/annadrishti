@@ -228,3 +228,36 @@ Both are display-only inputs (neither enters the risk score). The question is wh
 
 Outputs: `pipeline/16_bench_timesfm.py`, `pipeline/17_bench_weathernext.py`, `artifacts/benchmarks/timesfm.json`,
 `weathernext.json`, `artifacts/reports/16_bench_timesfm.md`, `17_bench_weathernext.md`.
+
+## 12. Addendum (2 Dec 2026, written before any result): short-range outlook from ECMWF via Open-Meteo, replacing WeatherNext
+
+Decision by the project owner: WeatherNext (approval-only access, unclear terms for public display) is no longer used.
+The 10-day outlook becomes a **7-day** outlook from ECMWF open data served by Open-Meteo (CC BY 4.0, no approval):
+`ecmwf_ifs025` (physics model) and `ecmwf_aifs025_single` (ECMWF's AI model). The WeatherNext hindcast (section 11b) was
+stopped after 2 of 34 start dates and is not reported.
+
+- **Hindcast.** Start dates: 1st and 16th of every month, Jun 2024 - Oct 2025 (IFS); AIFS on the same dates from the first
+  one its archive covers. Forecast 7-day rain total for days D+1..D+7 = sum over k = 1..7 of the daily rain for day D+k as
+  predicted k days earlier (Open-Meteo Previous Runs API, `precipitation_previous_day<k>`); mean daily maximum temperature
+  the same way. This reconstructs a fixed-start forecast from fixed-lead archives; stated as an approximation.
+- **Points.** District centroids, all 753 if the free-tier call budget allows within two days; otherwise a fixed random
+  sample stratified by state (seed 11, at least 300), stated.
+- **Truth.** IMD district daily rain and tmax (as `02_climate.py`), aligned to the IMD rain day; ERA5 from Open-Meteo as a
+  second truth, reported separately. A point forecast at a centroid is compared with a district-mean observation: stated.
+- **Baselines.** Climatology (same 7-day window, 2000-2023 IMD), persistence (previous 7 days).
+- **Metrics.** MAE and MAE skill vs climatology, Spearman across districts per start date (mean of start dates), bias,
+  wet-spell (>= 35 mm in 7 days) and dry-spell (< 3.5 mm) hit and false-alarm rates; by lead day 1..7; monsoon (Jun-Sep)
+  and non-monsoon separately; block bootstrap over start dates (1,000, seed 11), 90 % CI.
+- **Rules (pre-registered).**
+  1. Label: the 7-day rain number may be called a "forecast" if the headline model's monsoon MAE skill vs climatology is
+     > 0 with the 90 % CI excluding 0; otherwise "indicative".
+  2. Headline model: on the start dates both models have, AIFS is the headline if its monsoon rain MAE is not
+     significantly worse than IFS (90 % CI of AIFS minus IFS includes 0 or is below 0); otherwise IFS. The other model is
+     shown as a cross-check.
+  3. Temperature is shown only if the headline model's tmax MAE is lower than climatology's (CI excluding 0) and the
+     mean bias is within ±1.5 °C; otherwise it stays hidden.
+- **Terms.** Open-Meteo free tier (non-commercial; at most 10,000 calls a day); attribution "Weather data by
+  Open-Meteo.com" and ECMWF shown wherever the numbers appear.
+
+Outputs: `pipeline/18_bench_openmeteo.py`, `artifacts/benchmarks/openmeteo_forecast.json`,
+`artifacts/reports/18_bench_openmeteo.md`, cache `artifacts/_om_cache/`.

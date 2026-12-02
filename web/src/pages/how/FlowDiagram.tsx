@@ -27,7 +27,7 @@ const EDGES: GEdge[] = (() => {
   const e: GEdge[] = []
   const add = (a: NodeId, b: NodeId) => e.push({ id: `${a}>${b}`, a, b })
   for (const g of SOURCE_GROUPS) for (const s of g.items) add(s.id, EE_SRC.includes(s.id) ? 'ee' : 'hub')
-  add('ee', 'hub'); add('ee', 'weathernext')
+  add('ee', 'hub')   // the 7-day outlook comes from ECMWF open data (Open-Meteo), not from Earth Engine
   for (const m of ['lgbm', 'timesfm', 'gemini'] as const) add('hub', m)
   add('gemini', 'tts')
   for (const m of MODELS) for (const o of MODEL_BY_ID[m].outs) add(m, o)
@@ -44,11 +44,11 @@ function activeEdges(f: NodeId | null): Set<string> {
   }
   const up = (m: Exclude<ModelId, 'bq'>) => {
     if (m === 'tts') { E.add('gemini>tts'); up('gemini'); return }
-    if (m === 'weathernext') { E.add('ee>weathernext'); return }
+    if (m === 'weathernext') return
     E.add(`hub>${m}`); MODEL_BY_ID[m].ins.forEach(srcUp)
   }
   if (f === 'hub') { EDGES.forEach((x) => E.add(x.id)); return E }
-  if (f === 'ee') { EE_SRC.forEach(srcUp); E.add('ee>weathernext'); down('weathernext'); return E }
+  if (f === 'ee') { EE_SRC.forEach(srcUp); return E }
   if ((MODELS as string[]).includes(f)) { const m = f as Exclude<ModelId, 'bq'>; up(m); down(m); return E }
   if (f === 'map' || f === 'brief' || f === 'farmer') {
     for (const m of MODELS) if (MODEL_BY_ID[m].outs.includes(f)) { E.add(`${m}>${f}`); up(m) }
@@ -152,7 +152,7 @@ const SRC_LINE: Record<SourceId, string> = {
 
 export function nodeInfo(id: NodeId, ctx: FactCtx, srcValue: (s: SourceId) => string | null): NodeInfo {
   if (id === 'hub') return { title: 'BigQuery', tag: 'GOOGLE CLOUD', line: MODEL_BY_ID.bq.fact(ctx) }
-  if (id === 'ee') return { title: 'Google Earth Engine', tag: 'GOOGLE CLOUD', line: 'Pulls satellite rain, crop greenness, soil moisture and the WeatherNext forecast for every district.' }
+  if (id === 'ee') return { title: 'Google Earth Engine', tag: 'GOOGLE CLOUD', line: 'Pulls satellite rain, crop greenness and soil moisture for every district.' }
   if ((MODELS as string[]).includes(id)) {
     const m = MODEL_BY_ID[id as ModelId]
     return { title: m.name, tag: 'AI', line: m.fact(ctx) ?? m.what, value: m.note ?? null }

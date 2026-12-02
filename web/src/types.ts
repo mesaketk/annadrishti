@@ -83,6 +83,14 @@ export interface Live {
   ndvi_anom: number | null
   chirps_30d_anom_pct: number | null
   wn_10d_rain_mm: number | null
+  /** Addendum Q: 7-day outlook from ECMWF open data via Open-Meteo (headline model chosen by benchmark). */
+  fc_7d_rain_mm?: number | null
+  fc_7d_rain_mm_ifs?: number | null
+  fc_7d_rain_mm_aifs?: number | null
+  fc_7d_tmax_c?: number | null
+  fc_model?: 'ifs' | 'aifs' | null
+  fc_label?: 'forecast' | 'indicative' | null
+  fc_as_of?: string | null
   as_of: string
 }
 export interface Climate {

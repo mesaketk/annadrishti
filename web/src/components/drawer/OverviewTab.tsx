@@ -67,7 +67,7 @@ export default function OverviewTab({ d, r, scenarioKey, seasonId, seasonLabel, 
             <ul className="divide-y divide-outline-variant">
               {live.ndvi_anom != null && <Signal label="Vegetation this month" value={ndviWords(live.ndvi_anom)} tone={ndviTone(live.ndvi_anom)} note={imputedNote(d, 'climate.live.ndvi_anom', 'climate.live')} src="satellite greenness" />}
               {live.chirps_30d_anom_pct != null && <Signal label="Rain last 30 days" value={rainWords(live.chirps_30d_anom_pct)} tone={rainTone(live.chirps_30d_anom_pct)} note={imputedNote(d, 'climate.live.chirps_30d_anom_pct', 'climate.live')} />}
-              {live.wn_10d_rain_mm != null && <Signal label="Next 10 days" value={`${live.wn_10d_rain_mm < 0.5 ? 'almost no' : `${live.wn_10d_rain_mm.toFixed(0)}${NB}mm`} rain expected`} tone={live.wn_10d_rain_mm < 5 ? 'ok' : 'good'} note={imputedNote(d, 'climate.live.wn_10d_rain_mm', 'climate.live')} src="Google WeatherNext" />}
+              {live.fc_7d_rain_mm != null && <Signal label="Next 7 days" value={`${live.fc_7d_rain_mm < 0.5 ? 'almost no' : `${live.fc_7d_rain_mm.toFixed(0)}${NB}mm`} rain expected`} tone={live.fc_7d_rain_mm < 5 ? 'ok' : 'good'} src="ECMWF via Open-Meteo" />}
             </ul>
             {live.as_of && <p className="mt-2 md-body-small text-muted">Updated {live.as_of}. Green dot: helpful, red dot: worrying, grey: neutral.</p>}
           </>

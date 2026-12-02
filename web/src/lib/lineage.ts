@@ -53,13 +53,15 @@ export const MODELS: ModelNode[] = [
   { id: 'bq', name: 'BigQuery', maker: 'Google Cloud', what: 'Joins every source by district and year',
     ins: ALL_SOURCES, outs: ['map', 'brief', 'farmer'],
     fact: () => 'Every source lines up by district and year, so one question can use rain, harvests, health and stocks together.' },
-  { id: 'weathernext', name: 'WeatherNext 2', maker: 'Google DeepMind',
-    what: 'Rain and heat for the next 10–15 days, 64 possible futures', ins: [], outs: ['brief', 'farmer'],
+  { id: 'weathernext', name: 'ECMWF AIFS + IFS', maker: 'ECMWF · via Open-Meteo',
+    what: 'Rain for the next 7 days from ECMWF’s AI weather model, checked against its physics model', ins: [], outs: ['brief', 'farmer'],
+    note: 'Open data (CC BY 4.0). Weather data by Open-Meteo.com.',
     fact: ({ d }) => {
       const live: any = (d as any)?.climate?.live
-      const mm = num(live?.wn_10d_rain_mm); const t = num(live?.wn_10d_tmax_c)
+      const mm = num(live?.fc_7d_rain_mm); const a = num(live?.fc_7d_rain_mm_aifs); const i = num(live?.fc_7d_rain_mm_ifs)
       if (!d || mm == null) return null
-      return `${d.district}, next 10 days: about ${Math.round(mm)} mm of rain${t != null ? ` and ${Math.round(t)} °C` : ''}. That goes straight into the farmer’s advice.`
+      const both = a != null && i != null ? ` (AI model ${Math.round(a)} mm, physics model ${Math.round(i)} mm)` : ''
+      return `${d.district}, next 7 days: about ${Math.round(mm)} mm of rain${both}.`
     } },
   { id: 'lgbm', name: 'Harvest model', maker: 'LightGBM',
     what: 'Learns how rain, heat and El Niño hit each district’s harvest', ins: ['imd', 'enso', 'crops', 'cgwb'],
@@ -109,7 +111,7 @@ export const TILE_LINEAGE: Record<TileId, LineageChip[]> = {
     { kind: 'data', label: 'IMD rain', source: 'imd' }, { kind: 'data', label: 'Crop yields', source: 'crops' },
     { kind: 'data', label: 'El Niño outlook', source: 'enso' }],
   rain30: [{ kind: 'data', label: 'CHIRPS satellite rain via Earth Engine', source: 'chirps' }],
-  next10: [{ kind: 'ai', label: 'WeatherNext 2, 64 futures', model: 'weathernext' }],
+  next10: [{ kind: 'ai', label: 'ECMWF AI weather model (AIFS) and IFS, via Open-Meteo', model: 'weathernext' }],
   stunting: [
     { kind: 'data', label: 'Health survey (NFHS)', source: 'nfhs' },
     { kind: 'data', label: 'Poshan Tracker, monthly', source: 'poshan' }],

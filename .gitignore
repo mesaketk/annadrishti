@@ -39,3 +39,5 @@ artifacts/_v7_pre_eval/
 artifacts/_v6_baseline/
 artifacts/_cropwx_mac_partial/
 artifacts/_nrega_pages/
+artifacts/_om_cache/
+web/node_modules_mac/

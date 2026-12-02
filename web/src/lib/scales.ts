@@ -56,10 +56,10 @@ export const LAYERS: { id: LayerId; name: string; icon: IconName; group: LayerGr
   { id: 'risk', name: 'Food-security risk', icon: 'traffic', group: 'Risk', hint: 'Act now, watch or low risk for the selected season and outlook' },
   { id: 'yield_shock', name: 'Expected harvest change', icon: 'trending_down', group: 'Risk', hint: 'How much the foodgrain harvest may fall below the usual trend' },
   { id: 'rain_anom', name: 'Rain this season vs normal', icon: 'rainy', group: 'Rain and crops', hint: 'Latest monsoon rain compared with the normal for the district' },
-  { id: 'season_rain', name: 'Upcoming season rain vs normal', icon: 'cloud', group: 'Rain and crops', hint: 'Expected rain for the coming season compared with normal, beyond the 10-day forecast', needs: 'season_outlook' },
+  { id: 'season_rain', name: 'Upcoming season rain vs normal', icon: 'cloud', group: 'Rain and crops', hint: 'Expected rain for the coming season compared with normal, beyond the 7-day outlook', needs: 'season_outlook' },
   { id: 'elnino_sens', name: 'How much El Niño cuts rain', icon: 'thermostat', group: 'Rain and crops', hint: 'Average monsoon rain change in past El Niño years' },
   { id: 'ndvi', name: 'Crop greenness now (satellite)', icon: 'satellite_alt', group: 'Rain and crops', hint: 'Satellite greenness compared with a normal year', needsLive: true },
-  { id: 'rain10d', name: 'Rain expected in 10 days', icon: 'umbrella', group: 'Rain and crops', hint: 'Forecast rain for the next 10 days', needsLive: true },
+  { id: 'rain10d', name: 'Rain expected in 7 days', icon: 'umbrella', group: 'Rain and crops', hint: 'ECMWF outlook for the next 7 days (Open-Meteo)', needsLive: true },
   { id: 'self_suff', name: 'Food grown vs food needed', icon: 'grass', group: 'People and food', hint: 'Grain a district grows compared with what its people need' },
   { id: 'stunting', name: "Children's nutrition (survey)", icon: 'child_care', group: 'People and food', hint: 'Children under 5 who are too short for their age, national health survey (NFHS)' },
   { id: 'anaemia', name: 'Children with anaemia (survey)', icon: 'bloodtype', group: 'People and food', hint: 'Children aged 6-59 months with low blood iron, national health survey (NFHS)' },
@@ -130,7 +130,7 @@ export function getScale(layer: LayerId, nfhs: NfhsRound = 'nfhs5', thr: BandThr
     case 'ndvi':
       return { kind: 'diverging', stops: ramp(DIV, -0.2, 0.2), unit: '', label: 'Crop greenness vs normal', format: (v) => (v > 0 ? '+' : '') + v.toFixed(2), lowLabel: 'Browner than normal', highLabel: 'Greener than normal' }
     case 'rain10d':
-      return { kind: 'sequential', stops: ramp(BLUE_SEQ, 0, 80), unit: 'mm', label: 'Rain expected in next 10 days', format: (v) => v.toFixed(0) + ' mm', lowLabel: 'Little rain', highLabel: 'Heavy rain (80+ mm)' }
+      return { kind: 'sequential', stops: ramp(BLUE_SEQ, 0, 80), unit: 'mm', label: 'Rain expected in next 7 days', format: (v) => v.toFixed(0) + ' mm', lowLabel: 'Little rain', highLabel: 'Heavy rain (80+ mm)' }
     case 'price_spike':
       return { kind: 'sequential', stops: ramp(ORANGE_SEQ, -5, 25), unit: '%', label: 'Price rise in El Niño years', format: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%', lowLabel: 'Steady prices', highLabel: 'Big price rise' }
     case 'gw_stress':
@@ -150,7 +150,7 @@ export function layerValue(d: District, layer: LayerId, scenario: ScenarioKey, n
     case 'rain_shift': { const r = rainShiftOf(d); return r?.trend == null ? null : r.significant ? r.trend : 0 }
     case 'elnino_sens': return d.climate?.elnino_mean_anomaly_pct ?? null
     case 'ndvi': return d.climate?.live?.ndvi_anom ?? null
-    case 'rain10d': return d.climate?.live?.wn_10d_rain_mm ?? null
+    case 'rain10d': return d.climate?.live?.fc_7d_rain_mm ?? d.climate?.live?.wn_10d_rain_mm ?? null
     case 'price_spike': return marketSpike(d) ?? null
     case 'gw_stress': return gwStress(d) ?? null
   }

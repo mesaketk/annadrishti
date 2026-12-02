@@ -1,0 +1,291 @@
+{
+ "meta": {
+  "versions": {
+   "python": "3.11.9",
+   "numpy": "1.26.4",
+   "pandas": "2.0.3",
+   "scipy": "1.11.4",
+   "earthengine-api": "1.7.53"
+  },
+  "generated": "2026-12-01T23:49:08",
+  "seed": 11,
+  "n_boot": 1000,
+  "thresholds": {
+   "wet_mm": 50.0,
+   "dry_mm": 5.0
+  },
+  "clim_years": "2000-2023",
+  "alignment": "forecast 00 UTC D+6h..D+240h vs IMD days D+1..D+10 (IMD rain day ends 03 UTC); offset 0 reported as sensitivity",
+  "access_route": "none: default Earth Engine credentials absent; service-account key rejected (ee-chvi: no serviceusage permission for the caller; aibuildercup-511905: not registered for Earth Engine)"
+ },
+ "references": [
+  {
+   "claim": "FGN (WeatherNext 2 model): CRPS better than GenCast on 99.9% of targets, avg 6.5%, max 18% (2023 test year, HRES-fc0 truth); ensemble-mean RMSE better on 100%, avg 5.8%",
+   "url": "https://arxiv.org/abs/2506.10772 (numbers read in https://arxiv.org/html/2506.10772v1)",
+   "status": "verified (opened)"
+  },
+  {
+   "claim": "FGN vs ECMWF ENS (00z/12z inits, 2023): CRPS better on 99.3% of targets, avg 10.8%, max 27.7%; GenCast vs ENS 96.5%, avg 4.7%",
+   "url": "https://arxiv.org/html/2506.10772v1",
+   "status": "verified (opened)"
+  },
+  {
+   "claim": "0.25 deg, 6-hourly, 15-day horizon, 64 members, inits 00/06/12/18 UTC, archive from 2022; total_precipitation is 6 h accumulated in metres, 2m_temperature in K; page now recommends WeatherNext 3 for new projects",
+   "url": "https://developers.google.com/weathernext/guides/models-wn2",
+   "status": "verified (opened)"
+  },
+  {
+   "claim": "Google announcement: beats WeatherNext Gen on 99.9% of variables and lead times (0-15 d), 8x faster; no rainfall, tropics or India verification stated",
+   "url": "https://blog.google/technology/google-deepmind/weathernext-2",
+   "status": "verified (opened)"
+  },
+  {
+   "claim": "Precipitation is excluded from the paper's main figures because ground-truth precipitation quality is doubted; precip RMSE/CRPS/SEEPS are in Appendix A.5.2 but those numbers were NOT read",
+   "url": "https://arxiv.org/html/2506.10772v1",
+   "status": "partly verified (exclusion stated; precip numbers unverified)"
+  },
+  {
+   "claim": "Tropical-cyclone track skill: ensemble-mean track about 24 h better than GenCast at 3-5.5 d leads (p<0.05, IBTrACS)",
+   "url": "https://arxiv.org/html/2506.10772v1",
+   "status": "verified (opened)"
+  },
+  {
+   "claim": "Any India-specific or tropical-rainfall verification of WeatherNext 2",
+   "url": null,
+   "status": "unverified: none found in the pages opened"
+  }
+ ],
+ "self_test_synthetic_metrics": {
+  "ens_crps_calibrated": 2.697132665279754,
+  "ens_crps_biased": 24.780753593141846,
+  "ok": true
+ },
+ "hindcast": {
+  "status": "not run",
+  "cached_hindcast_inits_present": 0
+ },
+ "snapshot_verification": {
+  "weathernext_2026-10-17": {
+   "init": "2026-10-17",
+   "meta": {
+    "model": "WeatherNext 2",
+    "asset": "projects/gcp-public-data-weathernext/assets/weathernext_2_0_0",
+    "init": "2026-10-17T00:00:00Z",
+    "lead_hours": [
+     6,
+     240
+    ],
+    "members_used": 64,
+    "aggregation": "mean over members of per-member (sum of precip leads<=240h; max of 6h-instantaneous 2m T)"
+   },
+   "alignment_offset_days": 1,
+   "status": "verified against IMD",
+   "window_obs": [
+    "2026-10-18",
+    "2026-10-27"
+   ],
+   "rain": {
+    "n_districts": 749,
+    "obs_mean_mm": 15.983875274658203,
+    "fcst_mean_mm": 16.4862849168423,
+    "clim_mean_mm": 21.796525955200195,
+    "n_clim_years": 24,
+    "mae_clim_mm": 20.097261428833008,
+    "mae_persistence_mm": 18.877832412719727,
+    "mae_fcst_mm": 5.338035773628626,
+    "mae_clim_median_mm": 13.022653579711914,
+    "mae_zero_mm": 15.983875274658203,
+    "mae_skill_vs_clim_median": 0.5900961550613011,
+    "mae_skill_vs_zero": 0.6660361969858544,
+    "top_observed_districts": [
+     {
+      "district": "Chennai",
+      "state": "Tamil Nadu",
+      "obs_mm": 312,
+      "fcst_mm": 162
+     },
+     {
+      "district": "Puducherry",
+      "state": "Puducherry",
+      "obs_mm": 269,
+      "fcst_mm": 151
+     },
+     {
+      "district": "Nagapattinam",
+      "state": "Tamil Nadu",
+      "obs_mm": 242,
+      "fcst_mm": 149
+     },
+     {
+      "district": "Thiruvallur",
+      "state": "Tamil Nadu",
+      "obs_mm": 229,
+      "fcst_mm": 145
+     },
+     {
+      "district": "Karaikal",
+      "state": "Puducherry",
+      "obs_mm": 227,
+      "fcst_mm": 147
+     },
+     {
+      "district": "KAnchipuram",
+      "state": "Tamil Nadu",
+      "obs_mm": 213,
+      "fcst_mm": 139
+     }
+    ],
+    "mean_fcst_where_obs_lt_5mm": 2.6486387013831623,
+    "rmse_fcst_mm": 13.243527461730054,
+    "mae_skill_vs_clim": 0.7343898922481902,
+    "mae_skill_vs_persistence": 0.7172325902187848,
+    "mae_skill_vs_clim_ci90_state_bootstrap": [
+     0.6678183724798852,
+     0.8049786208083464
+    ],
+    "spearman_across_districts": 0.7172261147855754,
+    "spearman_clim_vs_obs": 0.43104513380044446,
+    "bias_mm": -0.0283567273692619,
+    "wet_spell_ge50mm": {
+     "n_obs_events": 75,
+     "n_fcst_events": 76,
+     "hit_rate": 0.9733333333333334,
+     "false_alarm_ratio": 0.039473684210526314,
+     "false_alarm_rate": 0.004451038575667656
+    },
+    "dry_spell_lt5mm": {
+     "n_obs_events": 595,
+     "n_fcst_events": 541,
+     "hit_rate": 0.8773109243697479,
+     "false_alarm_ratio": 0.03512014787430684,
+     "false_alarm_rate": 0.12337662337662338
+    },
+    "sensitivity_offset0_mae_mm": 6.522501910683805,
+    "sensitivity_offset0_spearman": 0.7177812422487441,
+    "ensemble_metrics": "not available: snapshots hold only the ensemble mean (spread, coverage, CRPS need member data)"
+   },
+   "tmax": {
+    "n_districts": 747,
+    "stat_compared": "forecast wn_10d_tmax_c (mean over members of 10-day max of 6-hourly 2 m T) vs observed max over the 10 IMD daily tmax values",
+    "mae_fcst_c": 3.5214085554610355,
+    "bias_fcst_minus_obs_c": -3.4533609442567545,
+    "mae_clim_c": 1.1868773698806763,
+    "mae_persistence_c": 1.0410089492797852,
+    "spearman": 0.7318204051910646,
+    "spearman_clim": 0.6526713839883393,
+    "obs_max_mean_c": 32.886226654052734,
+    "fcst_mean_c": 29.4578665796028,
+    "bias_vs_obs_mean_of_daily_max_c": -2.3380177405908538,
+    "mae_skill_vs_clim": -1.9669523110168181,
+    "mae_skill_vs_clim_ci90_state_bootstrap": [
+     -2.8652295224335993,
+     -1.3646794715530017
+    ],
+    "fcst_lt_10c_n": 17,
+    "fcst_lt_10c_examples": [
+     {
+      "lgd": 1,
+      "district": "Anantnag",
+      "state": "Jammu & Kashmir",
+      "fcst_c": 5.3,
+      "obs_max_c": 25.5
+     },
+     {
+      "lgd": 6,
+      "district": "Kargil",
+      "state": "Ladakh",
+      "fcst_c": 0.2,
+      "obs_max_c": 22.1
+     },
+     {
+      "lgd": 9,
+      "district": "Leh",
+      "state": "Ladakh",
+      "fcst_c": -4.5,
+      "obs_max_c": 21.6
+     },
+     {
+      "lgd": 13,
+      "district": "Srinagar",
+      "state": "Jammu & Kashmir",
+      "fcst_c": 10.0,
+      "obs_max_c": 22.4
+     },
+     {
+      "lgd": 16,
+      "district": "Chamba",
+      "state": "Himachal Pradesh",
+      "fcst_c": 6.9,
+      "obs_max_c": 26.8
+     },
+     {
+      "lgd": 19,
+      "district": "Kinnaur",
+      "state": "Himachal Pradesh",
+      "fcst_c": 1.9,
+      "obs_max_c": 26.0
+     },
+     {
+      "lgd": 20,
+      "district": "Kullu",
+      "state": "Himachal Pradesh",
+      "fcst_c": 2.6,
+      "obs_max_c": 23.9
+     },
+     {
+      "lgd": 21,
+      "district": "Lahul & Spiti",
+      "state": "Himachal Pradesh",
+      "fcst_c": -2.6,
+      "obs_max_c": 24.9
+     }
+    ],
+    "abs_error_gt_5c_n": 102
+   },
+   "hand_check": {
+    "lgd": 1,
+    "district": "Anantnag",
+    "daily_obs_rain_mm": [
+     1.44,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.19,
+     1.05,
+     0.0,
+     0.0
+    ],
+    "sum_of_days_mm": 2.68,
+    "script_value_mm": 2.68,
+    "fcst_mm": 7.78
+   }
+  },
+  "weathernext_2026-11-30": {
+   "init": "2026-11-30",
+   "meta": {
+    "model": "WeatherNext 2",
+    "asset": "projects/gcp-public-data-weathernext/assets/weathernext_2_0_0",
+    "init": "2026-11-30T00:00:00Z",
+    "lead_hours": [
+     6,
+     240
+    ],
+    "members_used": 64,
+    "aggregation": "mean over members of per-member (sum of precip leads<=240h; max of 6h-instantaneous 2m T)"
+   },
+   "alignment_offset_days": 1,
+   "status": "not verifiable: observed rain missing for 2026-12-01..2026-12-10; observed data end 2026-11-30"
+  }
+ },
+ "rule_verdict": {
+  "label": "indicative",
+  "reason": "rule needs monsoon (Jun-Sep) MAE skill vs climatology with 90% CI > 0 over many inits; not testable here (no hindcast access; the only verifiable snapshot is an October, non-monsoon init, n=1). A missed/untested rule means the 10-day rain stays labelled indicative."
+ },
+ "needs_from_saket": [
+  "Run `earthengine authenticate` once on this machine with the Google account that has WeatherNext (Earth Engine) access (ee-chvi owner), then re-run `python pipeline/17_bench_weathernext.py --mode hindcast`; or",
+  "Grant the service account in aibuildercup-*.json both roles/serviceusage.serviceUsageConsumer on project ee-chvi AND Earth Engine/WeatherNext access, or register project aibuildercup-511905 for Earth Engine and have it approved for the WeatherNext asset",
+  "Estimated hindcast cost: ~34 inits x 16 members x 3 bands reduceRegions over 753 districts (EE request quota; no billing known)"
+ ]
+}

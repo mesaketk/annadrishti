@@ -168,6 +168,17 @@ meta = json.load(open(ART / "risk_meta.json"))
 enso = json.load(open(ART / "enso_status.json"))
 buf = json.load(open(ART / "buffer_stocks.json"))
 gee = json.load(open(ART / "gee_live.json")) if (ART / "gee_live.json").exists() else None
+# v10: short-range outlook from ECMWF open data via Open-Meteo (05c_openmeteo_live.py) + the benchmark's rule verdicts (18_bench_openmeteo.py)
+FC = json.load(open(ART / "forecast_live.json", encoding="utf-8")) if (ART / "forecast_live.json").exists() else None
+FC_RULES = {"headline": "ifs", "label": "indicative", "show_tmax": False}      # conservative defaults until the benchmark has run
+_fcb = ART / "benchmarks" / "openmeteo_forecast.json"
+if _fcb.exists():
+    _r = (json.load(open(_fcb, encoding="utf-8")).get("rules") or {})
+    if _r.get("headline_model") in ("ifs", "aifs"):
+        FC_RULES["headline"] = _r["headline_model"]
+    if _r.get("label") in ("forecast", "indicative"):
+        FC_RULES["label"] = _r["label"]
+    FC_RULES["show_tmax"] = bool(_r.get("show_tmax"))
 el_ys = meta["elnino_years"]
 SEAS_IDS = meta.get("season_ids") or {"kharif": "kharif_2027", "rabi": "rabi_2026_27"}
 KID, RID = SEAS_IDS["kharif"], SEAS_IDS["rabi"]
@@ -418,6 +429,21 @@ def climate_block(lgd):
                            # The value stays in gee_live.json; SHOW_WN_TMAX=1 restores the old behaviour.
                            "wn_10d_tmax_c": num(g.get("wn_10d_tmax_c"), 1) if os.environ.get("SHOW_WN_TMAX") else None,
                            "wn_10d_rain_mm": max(0.0, num(g.get("wn_10d_rain_mm"), 1)) if num(g.get("wn_10d_rain_mm"), 1) is not None else None}
+            if FC is not None and not os.environ.get("USE_WEATHERNEXT"):
+                # v10: WeatherNext is no longer shown (approval-only access, unclear terms for public display). Fields stay, values null.
+                out["live"]["wn_10d_rain_mm"] = None; out["live"]["wn_10d_tmax_c"] = None
+    if FC is not None:
+        # v10 (SCHEMA Addendum Q): 7-day outlook from ECMWF open data via Open-Meteo (05c_openmeteo_live.py). Headline model, label and whether
+        # temperature is shown are decided by the pre-registered rules in artifacts/benchmarks/openmeteo_forecast.json (EVAL_PLAN section 12).
+        f = (FC.get("districts") or {}).get(str(lgd)) or {}
+        hm = FC_RULES["headline"] if FC_RULES["headline"] in f else ("ifs" if "ifs" in f else ("aifs" if "aifs" in f else None))
+        if hm:
+            live = out.setdefault("live", {"ndvi_anom": None, "chirps_30d_anom_pct": None, "wn_10d_rain_mm": None, "as_of": FC.get("as_of"),
+                                           "chirps_30d_mm": None, "soilm_anom": None, "wn_10d_tmax_c": None})
+            live.update({"fc_7d_rain_mm": num(f[hm].get("rain_7d_mm"), 1), "fc_7d_rain_mm_ifs": num((f.get("ifs") or {}).get("rain_7d_mm"), 1),
+                         "fc_7d_rain_mm_aifs": num((f.get("aifs") or {}).get("rain_7d_mm"), 1),
+                         "fc_7d_tmax_c": num(f[hm].get("tmax_mean_c"), 1) if FC_RULES["show_tmax"] else None,
+                         "fc_model": hm, "fc_label": FC_RULES["label"], "fc_as_of": FC.get("as_of"), "fc_window": FC.get("window")})
     return out
 
 
@@ -746,6 +772,12 @@ def _model_change():
                     "top1": [top1(Db, key), top1(D, key)], "kalaburagi": {"v6": kal(Db, key), "v7": kal(D, key)}}
     return out
 kp["model_change"] = _model_change()
+if FC is not None:      # v10 (Addendum Q): source, credit and status of the 7-day outlook (new top-level key, nothing else changes)
+    kp["short_range_forecast"] = {"as_of": FC.get("as_of"), "window": FC.get("window"), "days": FC.get("days"), "source": FC.get("source"),
+                                  "attribution": FC.get("attribution"), "attribution_url": "https://open-meteo.com/", "licence": FC.get("licence"),
+                                  "models": FC.get("models"), "headline_model": FC_RULES["headline"], "label": FC_RULES["label"],
+                                  "temperature_shown": FC_RULES["show_tmax"], "point": FC.get("point"),
+                                  "benchmark": "artifacts/benchmarks/openmeteo_forecast.json" if _fcb.exists() else None}
 save_json(clean(kp), ART / "kpis.json")
 print(f"[{time.time() - T0:5.1f}s] kpis.json")
 

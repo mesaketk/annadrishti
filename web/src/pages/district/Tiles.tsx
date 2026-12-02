@@ -26,8 +26,11 @@ export function buildTiles({ d, key, seasonName, seasonId, nDistricts }: TileInp
   const shock = num(r?.expected_yield_shock_pct)
   const src = any.models?.expected_shock_source as string | undefined
   const chirps = num(live?.chirps_30d_anom_pct)
-  const mm = num(live?.wn_10d_rain_mm)
-  const tmax = num(live?.wn_10d_tmax_c)
+  const fc7 = num(live?.fc_7d_rain_mm)
+  const mm = fc7 ?? num(live?.wn_10d_rain_mm)
+  const tmax = fc7 != null ? num(live?.fc_7d_tmax_c) : num(live?.wn_10d_tmax_c)
+  const fcDays = fc7 != null ? 7 : 10
+  const fcNote = fc7 != null ? `ECMWF ${live?.fc_model === 'aifs' ? 'AI ' : ''}model · Open-Meteo${live?.fc_label === 'forecast' ? '' : ' · indicative'}` : undefined
   const stunt = num(any.nutrition?.nfhs6?.stunting) ?? num(any.nutrition?.nfhs5?.stunting)
   const stuntYear = num(any.nutrition?.nfhs6?.stunting) != null ? any.nutrition?.nfhs6?.year : any.nutrition?.nfhs5?.year
   const pulses = num(r?.actions?.pulses_preposition_t)
@@ -48,8 +51,8 @@ export function buildTiles({ d, key, seasonName, seasonId, nDistricts }: TileInp
       ? { id: 'rain30', empty: false, color: AD.ink, big: Math.abs(chirps) < 3 ? <>near normal</> : <>{Math.round(Math.abs(chirps))}% {unit(chirps < 0 ? 'less' : 'more')}</>, caption: 'rain than normal in the last 30 days' }
       : { id: 'rain30', color: AD.ink, caption: 'rain, last 30 days', ...na },
     mm != null
-      ? { id: 'next10', empty: false, color: AD.ink, big: <><span className="whitespace-nowrap">{mm < 10 ? mm.toFixed(0) : nf(mm)}{NB}mm{tmax != null ? <> · {Math.round(tmax)}{NB}°C</> : null}</span></>, caption: tmax != null ? 'rain and heat, next 10 days' : 'rain, next 10 days' }
-      : { id: 'next10', color: AD.ink, caption: 'rain and heat, next 10 days', ...na },
+      ? { id: 'next10', empty: false, color: AD.ink, big: <><span className="whitespace-nowrap">{mm < 10 ? mm.toFixed(0) : nf(mm)}{NB}mm{tmax != null ? <> · {Math.round(tmax)}{NB}°C</> : null}</span></>, caption: tmax != null ? `rain and heat, next ${fcDays} days` : `rain, next ${fcDays} days`, note: fcNote }
+      : { id: 'next10', color: AD.ink, caption: 'rain, next 7 days', ...na },
     stunt != null
       ? { id: 'stunting', empty: false, color: AD.ink, big: <>{Math.round(stunt)}%</>, caption: 'of young children are stunted', note: stuntYear ? `NFHS ${stuntYear}` : undefined }
       : { id: 'stunting', color: AD.ink, caption: 'of young children are stunted', ...na },

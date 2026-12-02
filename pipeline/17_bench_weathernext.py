@@ -289,19 +289,25 @@ def run_hindcast(ee, route, members_n):
     g05 = importlib.import_module("05_gee_live")
     chunks = g05.build_state_chunks()
     coll = ee.ImageCollection(WN2)
-    t0 = coll.aggregate_min("system:time_start").getInfo(); t1 = coll.aggregate_max("system:time_start").getInfo()
-    archive = [dt.datetime.utcfromtimestamp(t0 / 1000).isoformat(), dt.datetime.utcfromtimestamp(t1 / 1000).isoformat()]
-    log("archive range", archive)
+    # The min/max of system:time_start over the whole collection (tens of millions of images) does not return in reasonable time.
+    # Archive start is taken from Google's WeatherNext 2 documentation (2022); each init is checked for data when it is pulled.
+    archive = ["2022-01-01T00:00:00", "not queried (collection too large to aggregate); documented start 2022"]
+    log("archive range", archive, "(documented, not queried)")
     rain, tmax = load_daily("rain"), load_daily("tmax")
     inits = [pd.Timestamp(y, m, d) for y in (2024, 2025) for m in range(1, 13) for d in (1, 16)
              if pd.Timestamp(2024, 6, 1) <= pd.Timestamp(y, m, d) <= pd.Timestamp(2025, 10, 16)]
     inits = [i for i in inits if i >= pd.Timestamp(archive[0][:10])]
     rows = {}
-    for init in inits:
+    log(f"{len(inits)} inits to pull ({members_n} members each); cached ones are skipped")
+    for k_, init in enumerate(inits, 1):
         try:
+            t_ = time.time()
             d = pull_init(ee, g05, chunks, init, members_n)
+            log(f"init {k_}/{len(inits)} {init.date()} ok: {len(d['values'])} districts, {len(d['members'])} of {d['n_members_in_archive']} members, {time.time() - t_:.0f}s")
         except Exception as e:  # noqa
             log("init failed", init.date(), str(e)[:150]); continue
+        if not d["members"] or not d["values"]:
+            log("init has no data, skipped", init.date()); continue
         M = d["members"]
         v = d["values"]
         def arr(p):
