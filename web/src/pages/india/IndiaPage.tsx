@@ -5,7 +5,7 @@ import ActFirst from './ActFirst'
 import AskBox from './AskBox'
 import Headline, { topStates } from './Headline'
 import MapCard, { type MapTab } from './MapCard'
-import Prepare from './Prepare'
+import Prepare, { type TotalsWhy } from './Prepare'
 import { useIndiaActions } from './useIndiaActions'
 import { signedPct } from './units'
 
@@ -87,7 +87,7 @@ export default function IndiaPage() {
         </div>
         </div>
 
-        {rows && <Prepare totals={totals} gkey={gkey} rows={rows} />}
+        {rows && <Prepare totals={totals} gkey={gkey} rows={rows} why={(kpis as { actions_total_why?: Record<string, TotalsWhy> } | null)?.actions_total_why?.[gkey] ?? null} />}
 
         <section aria-label="Context" className="mt-14 grid gap-6 text-[15px] [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
           {national != null && <div className="border-t border-ad-rule pt-3.5"><b className="font-semibold">Harvest vs usual:</b> {signedPct(national, 1)} across India in this scenario. The loss is concentrated, not spread evenly.</div>}

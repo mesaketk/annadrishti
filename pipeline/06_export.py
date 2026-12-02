@@ -800,6 +800,47 @@ def _model_change():
                     "top1": [top1(Db, key), top1(D, key)], "kalaburagi": {"v6": kal(Db, key), "v7": kal(D, key)}}
     return out
 kp["model_change"] = _model_change()
+# v10 (Addendum S): why each NATIONAL "what to prepare" number is what it is. One plain sentence per action and scenario, built from the
+# district records (how many districts contribute, which states contribute most) plus the fixed description of the method used in 04_risk.py
+# (exact formulas: kpis.confidence_meta.action_formulas). Nothing here is typed per scenario; the counts and shares are computed.
+_WHY_METHOD = {
+    "grain_preposition_t": {"kharif": "Local harvest is compared with what people there eat in a year (180 kg of grain a person). Where this season's expected harvest falls short by more than in a normal year, the extra gap is the grain to move in.",
+                            "rabi": "Local harvest is compared with what people there eat in a year (180 kg of grain a person). Where this season's expected rabi harvest falls short by more than in a normal year, the extra gap is the grain to move in."},
+    "pulses_preposition_t": {"kharif": "Each district's usual pulses harvest times the expected fall in its pulses harvest this season.",
+                             "rabi": "Each district's usual rabi pulses harvest times the expected fall in its rabi harvest this season."},
+    "seed_bank_ha": {"kharif": "One fifth of the rain-fed cropped area in districts marked Watch or Act now, in case the first sowing fails.",
+                     "rabi": "One fifth of the rabi foodgrain area in districts marked Watch or Act now, in case the first sowing fails."},
+    "anganwadi_children": "Children under five times the share who are stunted (national health survey). It does not change with the weather scenario.",
+    "mgnrega_persondays": "A normal year of NREGA work in the Act now districts, from NREGA records, plus a small extra for the expected harvest loss.",
+    "women_anaemia_target": "People times the share who are women aged 15 to 49 times the share of women who are anaemic (national health survey).",
+    "pmfby_gap_farmers": "Farmers who cultivate their own land minus those already covered by crop insurance.",
+}
+
+
+def _actions_total_why():
+    out = {}
+    for d_ in D:
+        for k_, o_ in (d_.get("risk") or {}).items():
+            if ":" not in k_ or not o_ or not o_.get("actions"):
+                continue
+            for a_ in _WHY_METHOD:
+                q_ = o_["actions"].get(a_)
+                if isinstance(q_, (int, float)) and q_ > 0:
+                    e_ = out.setdefault(k_, {}).setdefault(a_, {"n": 0, "total": 0.0, "by_state": {}})
+                    e_["n"] += 1; e_["total"] += q_; e_["by_state"][d_["state"]] = e_["by_state"].get(d_["state"], 0.0) + q_
+    res = {}
+    for k_, acts in out.items():
+        season_ = "rabi" if k_.startswith("rabi") else "kharif"
+        for a_, e_ in acts.items():
+            m_ = _WHY_METHOD[a_]; m_ = m_[season_] if isinstance(m_, dict) else m_
+            top_ = sorted(e_["by_state"].items(), key=lambda t_: -t_[1])[:3]
+            share_ = round(100 * sum(v_ for _, v_ in top_) / e_["total"]) if e_["total"] > 0 else None
+            where_ = f"Added over {e_['n']} districts" + (f"; {share_}% of it is in {', '.join(s_ for s_, _ in top_[:-1])} and {top_[-1][0]}." if share_ is not None and len(top_) == 3 and e_["n"] > 3 else ".")
+            res.setdefault(k_, {})[a_] = {"why": m_ + " " + where_, "n_districts": e_["n"], "top_states": [s_ for s_, _ in top_], "top_states_share_pct": share_}
+    return res
+
+
+kp["actions_total_why"] = _actions_total_why()
 if CONF is not None:    # v10 (Addendum S): what "confidence" means and how the score did in past bad years
     _cm = CONF.get("meta") or {}
     kp["confidence_meta"] = {"definitions": _cm.get("definitions"), "level_rule": _cm.get("level_rule"), "season_note": _cm.get("season_note"),

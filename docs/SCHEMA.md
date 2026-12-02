@@ -370,3 +370,5 @@ side: "above"|"below", model_agreement: "agree"|"differ"|null, data_flags: objec
 `risk[key].actions_why` = {<action>: {why: string}}; `kpis.confidence_meta` = {definitions, level_rule, season_note,
 n_perturb, action_formulas, source}. Built by `pipeline/19_confidence.py` (run after `04_risk.py`, then `06_export.py`).
 Confidence is the stability of the band under re-weighting, not a probability of harvest loss.
+
+`kpis.actions_total_why[<scenario key>][<action>]` = {why: string, n_districts, top_states: string[], top_states_share_pct}: one sentence on how each national "What to prepare" total is worked out (method text plus computed district count and top states), shown under the totals on the India page.
