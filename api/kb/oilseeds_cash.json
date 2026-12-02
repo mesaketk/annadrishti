@@ -1,0 +1,472 @@
+[
+ {
+  "id": "mustard-sowing-1",
+  "crop": "mustard",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, sow raya and African sarson from mid October to mid November, and gobhi sarson from 10 to 30 October. Sow at the recommended time, because a late-sown crop is attacked more by insect pests and diseases.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-sowing-2",
+  "crop": "mustard",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, sow mustard with a seed drill in rows 30 cm apart (45 cm for gobhi sarson), about 4 to 5 cm deep, using about 1.5 kg seed per acre. If the soil is dry, mix the seed with moist soil and keep it overnight so it spreads evenly.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-sowing-3",
+  "crop": "mustard",
+  "topic": "sowing",
+  "stage": "vegetative",
+  "text_en": "In Punjab, thin the crop three weeks after sowing so plants stand 10 to 15 cm apart for toria, raya and African sarson, and 10 cm apart for gobhi sarson.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-variety-1",
+  "crop": "mustard",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "In Punjab, where sowing will be late (November to mid December), transplant gobhi sarson or African sarson seedlings instead of direct sowing. Raise the nursery about 30 days before transplanting.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-variety-2",
+  "crop": "mustard",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "Choose varieties suited to your conditions: Giriraj raya is described by PAU as tolerant to terminal heat stress, and PC 6 African sarson resists seed shattering. Several varieties are listed as free from or resistant to white rust.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-water-1",
+  "crop": "mustard",
+  "topic": "water",
+  "stage": "flowering",
+  "text_en": "Avoid water stress at flower initiation, pod formation and seed filling. In Punjab, raya and gobhi sarson sown after a heavy pre-sowing irrigation should get the first irrigation 3 to 4 weeks after sowing, and a second at flowering if needed, earlier if frost threatens.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-water-2",
+  "crop": "mustard",
+  "topic": "water",
+  "stage": "grain-filling",
+  "text_en": "In Punjab, give gobhi sarson its last irrigation in the second fortnight of February and none after that, as later water can make the crop lodge.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-pest-1",
+  "crop": "mustard",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Mustard aphid thrives in cold, cloudy weather and becomes serious around mid-January. In Punjab, sow on time (preferably by the third week of October), use only the recommended fertilizer dose, and check 12 to 16 scattered plants per acre twice a week from the first week of January. Spray only when the pest crosses the threshold, in the afternoon when pollinators are less active.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-pest-2",
+  "crop": "mustard",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Painted bug attacks germinating mustard in October and the mature crop in March-April. In Punjab, giving the first irrigation 3 to 4 weeks after sowing reduces its numbers significantly.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-pest-3",
+  "crop": "mustard",
+  "topic": "pest",
+  "stage": "flowering",
+  "text_en": "To lower the risk of Sclerotinia stem rot, which appears in January in cold, moist conditions, avoid irrigating rapeseed-mustard between 25 December and 15 January. For Alternaria blight, downy mildew and white rust, destroy diseased debris from the previous crop.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "mustard-harvest-storage-1",
+  "crop": "mustard",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Harvest mustard when the pods (siliquae) turn yellow; in Punjab raya matures in March and gobhi sarson in the first half of April. Gobhi sarson shatters, so harvest on time, and stack the cut crop for 7 to 10 days before threshing.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-sowing-1",
+  "crop": "groundnut",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, sow irrigated kharif groundnut from end April to end May after a pre-sowing irrigation, and sow rainfed groundnut with the monsoon in the last week of June or first week of July. Delayed sowing steadily reduces pod yield.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-sowing-2",
+  "crop": "groundnut",
+  "topic": "sowing",
+  "stage": "pre-sowing",
+  "text_en": "Hand-shell healthy pods about a fortnight before sowing and discard very small, shrivelled or blemished kernels. Treat kernels with a recommended fungicide or seed treatment before sowing to protect against seed and collar rot.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-sowing-3",
+  "crop": "groundnut",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, sow groundnut about 5 cm deep with a drill. For example, J 87 and TG 37A are sown at 30 x 22.5 cm spacing with 48 kg kernels per acre, and SG 99 at 30 x 15 cm with 32 kg per acre.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-variety-1",
+  "crop": "groundnut",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "Match the variety to the season: in Punjab, J 87 and TG 37A are recommended for spring sowing, and SG 99 is noted as tolerant to bud necrosis disease. Avoid sowing groundnut in the same field year after year, as soil-borne diseases build up.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-water-1",
+  "crop": "groundnut",
+  "topic": "water",
+  "stage": "flowering",
+  "text_en": "In Punjab, give the first irrigation to groundnut at flowering. If rain is short during pod formation, give one or two more, and one a few days before harvest so pods come out of the soil fully.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-drought-1",
+  "crop": "groundnut",
+  "topic": "drought",
+  "stage": "any",
+  "text_en": "Groundnut under rain-fed conditions needs well-distributed rain in July, August and September. After sowing, make small bunds around plots so a protective irrigation can be given if the rains fail.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-pest-1",
+  "crop": "groundnut",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Aphids become serious when rainfall is low. White grub can be reduced by ploughing the field twice in May-June to expose beetles, sowing early where possible, and treating seed with a recommended seed treatment.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-pest-2",
+  "crop": "groundnut",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Tikka (Cercospora leaf spot) develops fast at 25 to 30 degrees C with high humidity. Use healthy seed, treat it before sowing, and do not grow groundnut repeatedly in the same field. Root knot nematode in patches can be reduced by exposing the soil to sun in May and June.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "groundnut-harvest-storage-1",
+  "crop": "groundnut",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Groundnut is ready when leaves yellow uniformly and older leaves shed, and brown to black lines show inside the pod shell. Leave dug plants in small heaps for two days to cure, then sun-dry pods for 4 or 5 days before storage.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-sowing-1",
+  "crop": "soybean",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, sow soybean in the first fortnight of June in good moisture, after a pre-sowing irrigation before the monsoon sets in. Use 25 to 30 kg seed per acre in lines 45 cm apart, 2.5 to 5 cm deep. Heavy rain after sowing hurts germination.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-sowing-2",
+  "crop": "soybean",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "Mix soybean seed with Bradyrhizobium culture before sowing and dry it in shade. PAU says this inoculation raises grain yield by up to 8 percent. Cover the rows with wheat or paddy straw to help emergence.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-excess-rain-1",
+  "crop": "soybean",
+  "topic": "excess_rain",
+  "stage": "sowing",
+  "text_en": "In Punjab, on medium to heavy soils, sowing soybean on raised beds protects the crop from rain damage at emergence and saves about 20 to 30 percent irrigation water. Irrigate in furrows without flooding the beds.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-excess-rain-2",
+  "crop": "soybean",
+  "topic": "excess_rain",
+  "stage": "any",
+  "text_en": "In Assam, waterlogging harms soybean. Prepare a well pulverized bed with surface drains on a gentle slope so excess water drains away, and note that germination suffers if it rains within 72 hours of sowing.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Soybean (Assam Agricultural University)",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Soyabean.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-variety-1",
+  "crop": "soybean",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "Where yellow mosaic virus is a problem, grow resistant varieties. PAU lists SL 958, SL 744 and SL 525 as resistant for Punjab. The virus is spread by whitefly and shows as yellow and green patches on leaves.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-water-1",
+  "crop": "soybean",
+  "topic": "water",
+  "stage": "grain-filling",
+  "text_en": "In Punjab, soybean needs no irrigation if rains are good and well spread, otherwise 3 or 4 irrigations. One irrigation at pod filling is very useful.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-pest-1",
+  "crop": "soybean",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "In Assam, treat soybean seed with a recommended fungicide, and use Trichoderma seed treatment against dry root rot. To slow the spread of yellow mosaic, control its insect carrier in the field with the recommended spray.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Soybean (Assam Agricultural University)",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Soyabean.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-harvest-storage-1",
+  "crop": "soybean",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Harvest soybean when most leaves have fallen and pods change colour, and do not delay, or pods shatter. Avoid severe beating or trampling at threshing, which reduces seed quality and germination.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "soybean-harvest-storage-2",
+  "crop": "soybean",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Dry soybean grain before storage; in Assam the moisture should not exceed 10 percent (PAU Punjab advises not above 7 percent). Store in dry bins or air-tight bags kept on wooden racks off the ground.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Soybean (Assam Agricultural University)",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Soyabean.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-sowing-1",
+  "crop": "cotton",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, sow American cotton from 1 April to 15 May and finish by 15 May, in morning and evening hours, after a heavy pre-sowing irrigation. This gives better yield and escapes insect pests and diseases.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-sowing-2",
+  "crop": "cotton",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, sow cotton in lines 67.5 cm apart with a drill or planter. Sowing on ridges and irrigating in furrows saves a lot of irrigation water without lowering yield.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-heat-1",
+  "crop": "cotton",
+  "topic": "heat",
+  "stage": "any",
+  "text_en": "Cotton needs a daily minimum of 16 degrees C to germinate and 21 to 27 degrees C for growth. During fruiting it wants day temperatures of 27 to 32 degrees C with cool nights, and sunny weather for picking from mid-September to November.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-water-1",
+  "crop": "cotton",
+  "topic": "water",
+  "stage": "flowering",
+  "text_en": "Do not let cotton suffer water stress at flowering and fruiting, or flowers and bolls will shed heavily. In Punjab give the first irrigation 4 to 6 weeks after sowing and give the last one by end of September to hasten boll opening.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-excess-rain-1",
+  "crop": "cotton",
+  "topic": "excess_rain",
+  "stage": "vegetative",
+  "text_en": "Young cotton is very sensitive to standing water. Drain stagnant water quickly, and avoid sandy, saline or waterlogged soils since cotton needs good drainage during rains.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-pest-1",
+  "crop": "cotton",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Excess nitrogen increases insect pests in cotton, so use only the recommended dose. Where whitefly and leaf curl are high, prefer desi cotton, and avoid growing bhindi, moong, arhar or castor in and around cotton fields.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-pest-2",
+  "crop": "cotton",
+  "topic": "pest",
+  "stage": "flowering",
+  "text_en": "Monitor bollworms with pheromone traps from the start of flowering. In Punjab, check freshly shed squares, buds and young bolls twice a week; spray only if more than 5 percent show bollworm damage.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-pest-3",
+  "crop": "cotton",
+  "topic": "pest",
+  "stage": "post-harvest",
+  "text_en": "To cut pink bollworm carry-over, end the crop early with the last irrigation by end of September, shred the field after final picking, remove cotton sticks after last picking, and use acid-delinted seed for sowing.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "cotton-harvest-storage-1",
+  "crop": "cotton",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Pick cotton clean and dry, every 15 to 20 days, so kapas does not fall to the ground. Do not keep picked cotton in wet channels, keep first and last pickings apart, and store kapas in a dry godown.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-sowing-1",
+  "crop": "sugarcane",
+  "topic": "sowing",
+  "stage": "pre-sowing",
+  "text_en": "Use seed cane from a healthy, disease-free crop, and do not plant in a field where the previous crop had red rot or wilt. Use only the top two-thirds of selected canes for planting.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-sowing-2",
+  "crop": "sugarcane",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, the best time to plant spring sugarcane is mid-February to the end of March. Late planting reduces tillering and invites shoot borer; if planting must be late, choose a mid-late variety and use a higher seed rate.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-sowing-3",
+  "crop": "sugarcane",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Punjab, paired-row trench planting saves irrigation water, gives somewhat higher yield, makes propping easier and reduces lodging. Trenches are 20 to 25 cm deep; irrigate right after planting if moisture is short.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-drought-1",
+  "crop": "sugarcane",
+  "topic": "drought",
+  "stage": "vegetative",
+  "text_en": "In Punjab, the hot dry period of April to June is most critical for sugarcane. Irrigate every 7 to 12 days then, and do not let the crop suffer water stress in hot months. Straw mulch between rows conserves moisture.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-excess-rain-1",
+  "crop": "sugarcane",
+  "topic": "excess_rain",
+  "stage": "vegetative",
+  "text_en": "Drain excess water out of sugarcane fields that flood in the rainy season. To prevent lodging, earth up heavily at the end of June before the monsoon and prop the crop in late August or early September.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-heat-1",
+  "crop": "sugarcane",
+  "topic": "heat",
+  "stage": "any",
+  "text_en": "Protect sugarcane from frost by growing resistant varieties, preventing lodging, and giving irrigation, since moist soil stays warmer. In Punjab, irrigate around mid-December and again in the first week of January.",
+  "source_title": "Package of Practices for Crops of Punjab, Rabi 2025-26 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_rabi.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-pest-1",
+  "crop": "sugarcane",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Early shoot borer shows as dry dead-hearts from April to June. In Punjab, plant before mid-March, mulch, release Trichogramma cards at 10-day intervals from mid-April to end-June, and use pheromone traps.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-pest-2",
+  "crop": "sugarcane",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "For red rot, use disease-free seed, do not replant sugarcane in an affected field for one year, grow resistant varieties, rogue out and bury diseased canes pulling up entire clumps, and do not ratoon a diseased crop.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "sugarcane-harvest-storage-1",
+  "crop": "sugarcane",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Harvest cane at proper maturity, with ratoon crop first, removing roots, mud, trash and immature tops. Send cane to the mill soon after cutting without excessive binding, as staling lowers sugar recovery.",
+  "source_title": "Package of Practices for Crops of Punjab, Kharif 2026 (Punjab Agricultural University)",
+  "source_url": "https://www.pau.edu/content/ccil/pf/pp_kharif.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ }
+]

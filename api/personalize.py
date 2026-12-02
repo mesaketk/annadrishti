@@ -15,6 +15,7 @@ WATERS = ("rainfed", "partial", "irrigated")
 DEPARTMENTS = ("collector", "food_civil_supplies", "agriculture", "wcd_icds", "rural_development", "health",
                "animal_husbandry")
 DEFAULT_HOLDING, DEFAULT_WATER, DEFAULT_DEPARTMENT = "small", "rainfed", "collector"
+MAX_CROPS = 5
 
 HOLDING_TEXT = {"marginal": "marginal farmer, holding under 1 ha", "small": "small farmer, holding 1-2 ha",
                 "medium_large": "medium/large farmer, holding over 2 ha"}
@@ -49,18 +50,41 @@ def resolve_profile(raw: dict | None, d: dict, kind: str | None = None) -> dict:
     unknown crops are kept as given."""
     raw = {k: v for k, v in (raw or {}).items() if v is not None}
     tops = district_top_crops(d, kind)
+
+    def canon(c: str) -> str:
+        return next((t for t in tops if t.lower() == c.lower()), "other" if c.lower() == "other" else c)
+
+    # `crops` (max 5, multi-select) wins over the single `crop`; `crop` is then the first of them. The resolved
+    # profile carries `crops` only when more than one crop is named (single-crop shape unchanged).
+    multi = []
+    for c in raw.get("crops") or []:
+        c = canon(str(c).strip())
+        if c and c.lower() not in [m.lower() for m in multi]:
+            multi.append(c)
+    multi = multi[:MAX_CROPS]
     crop = str(raw.get("crop") or "").strip()
-    if not crop:
+    if multi:
+        crop = multi[0]
+    elif not crop:
         crop = tops[0] if tops else "other"
     else:
-        crop = next((t for t in tops if t.lower() == crop.lower()), "other" if crop.lower() == "other" else crop)
-    return {"holding": raw.get("holding") or DEFAULT_HOLDING, "water": raw.get("water") or DEFAULT_WATER,
-            "crop": crop, "livestock": bool(raw.get("livestock", False)), "tenant": bool(raw.get("tenant", False))}
+        crop = canon(crop)
+    out = {"holding": raw.get("holding") or DEFAULT_HOLDING, "water": raw.get("water") or DEFAULT_WATER,
+           "crop": crop, "livestock": bool(raw.get("livestock", False)), "tenant": bool(raw.get("tenant", False))}
+    if len(multi) > 1:
+        out["crops"] = multi
+    return out
+
+
+def profile_crops(p: dict) -> list[str]:
+    return list(p.get("crops") or [p.get("crop") or "other"])
 
 
 def profile_variant(p: dict) -> str:
     """Stable cache-key fragment (no '|')."""
-    return (f"{PROMPT_VERSION};h={p['holding']};w={p['water']};c={str(p['crop']).lower()};"
+    crops = p.get("crops")
+    cs = "+".join(sorted(str(c).lower() for c in crops)) if crops and len(crops) > 1 else str(p['crop']).lower()
+    return (f"{PROMPT_VERSION};h={p['holding']};w={p['water']};c={cs};"
             f"l={int(bool(p['livestock']))};t={int(bool(p['tenant']))}")
 
 
@@ -604,6 +628,19 @@ def profile_block(p: dict, d: dict, ctx: dict, season_kind: str | None = None, p
     else:
         lines += ["CROP PLAYBOOK: no specific row for this crop; give a general drought-tolerant substitution using "
                   "the crops actually listed for the district."]
+    if len(p.get("crops") or []) > 1:
+        lines += [f"MULTIPLE CROPS: the farmer grows {', '.join(p['crops'])}. Write ONE shared outlook bullet first, "
+                  f"then ONE short bullet per crop (its own move, using its CROP PLAYBOOK below if present, within "
+                  f"the season rules), then the common actions (water, insurance, help). Do not repeat the outlook "
+                  f"per crop; keep the total within the word limit."]
+        for extra in p["crops"][1:]:
+            xpb = crop_playbook(extra, season_kind, phase)
+            if xpb and (season_kind not in ("kharif", "rabi") or xpb["season"] in (season_kind, "annual")):
+                lines += [f"CROP PLAYBOOK for {xpb['label']} ({xpb['season']} crop; general agronomy, phrase as "
+                          f"'consider'): {xpb['advice']}"]
+            else:
+                lines += [f"CROP NOTE: {extra} - no playbook row or not a {season_kind or 'this-season'} crop; say so "
+                          f"in a few words and give no sowing advice for it now."]
     econ = (ctx.get("crops") or {}).get("economics")
     if econ:
         lines += ["CROP ECONOMICS: present. Use AT MOST ONE simple sentence comparing which crop earned more per "

@@ -531,6 +531,7 @@ def mock_advisory(d: dict, audience: str, language: str, scenario: str, profile:
     if audience == "farmer":
         p = personalize.resolve_profile(profile, d, kind)
         pb = personalize.crop_playbook(p["crop"], kind, phase)
+        extra_crops = [(c, personalize.crop_playbook(c, kind, phase)) for c in (p.get("crops") or [])[1:]]
         plain = seasons.plain_outlook(d, scenario, kpis)
         sow = sctx.get("sowing") or "data not available"
         season_en = f"{season_label} ({sctx.get('status') or 'status n/a'}; sowing {sow})"
@@ -553,6 +554,8 @@ def mock_advisory(d: dict, audience: str, language: str, scenario: str, profile:
                 b.append("- पशु: भूसा/चारा जमा करें, चारे के लिए ज्वार-बाजरा बोएँ; संकट में पशु न बेचें।")
             b.append("- बीमा: ज़मीन के कागज़ या मालिक की सहमति के बिना PMFBY नहीं मिलता; बैंक/CSC से WBCIS या FPO के समूह बीमा के बारे में पूछें।"
                      if p["tenant"] else "- फसल बीमा (PMFBY) की अंतिम तिथि से पहले नामांकन करें (तिथि स्थानीय रूप से देखें)।")
+            for c, xpb in extra_crops:
+                b.insert(3, f"- {c}: " + _HI_CROP.get(xpb["key"] if xpb else "", "कम पानी वाली फसल और कम अवधि की किस्में चुनें।"))
             b.append("- योजना: ICAR-CRIDA जिला आकस्मिक योजना, कृषि विज्ञान केंद्र से लें।")
             b.append("_यह पिछले वर्षों पर आधारित पूर्व-चेतावनी है, निश्चित पूर्वानुमान नहीं।_")
             return tag + title + "\n" + "\n".join(b)
@@ -573,6 +576,9 @@ def mock_advisory(d: dict, audience: str, language: str, scenario: str, profile:
         if p["livestock"]:
             b.append("- " + _EN_FLAGS["livestock"])
         b.append("- " + _EN_FLAGS["tenant" if p["tenant"] else "owner"])
+        for c, xpb in extra_crops:
+            b.insert(3 + extra_crops.index((c, xpb)), f"- Your {xpb['label']}: {xpb['advice']}" if xpb else
+                     f"- Your {c}: prefer short-duration, drought-tolerant choices and ask your KVK for seed.")
         b.append("- Contingency plan: ICAR-CRIDA district contingency plan (ask your KVK).")
         b.append(f"_Early warning for {season_label} based on past years, not a certain forecast._")
         return tag + note + title + "\n" + "\n".join(b)

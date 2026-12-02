@@ -230,6 +230,9 @@ class FarmerProfile(BaseModel):
     holding: Holding = personalize.DEFAULT_HOLDING
     water: Water = personalize.DEFAULT_WATER
     crop: str | None = Field(default=None, max_length=40, pattern=r"^[\w][\w ()/&.,'-]*$")
+    # multi-select (max 5); when present it wins over `crop`, which then becomes the first of them
+    crops: list[Annotated[str, Field(max_length=40, pattern=r"^[\w][\w ()/&.,'-]*$")]] | None = Field(
+        default=None, max_length=5)
     livestock: bool = False
     tenant: bool = False
 

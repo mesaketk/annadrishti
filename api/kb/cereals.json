@@ -1,0 +1,452 @@
+[
+ {
+  "id": "rice-sowing-1",
+  "crop": "rice",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "For direct-seeded rice in the north-western Indo-Gangetic plains, sow 10-15 days before the monsoon arrives so that seedlings have 2-3 leaves when rain starts. This early start helps roots establish and lets the crop compete with weeds; the source suggests sowing between the end of May and the third week of June.",
+  "source_title": "Management in direct seeded rice for enhancing resource use efficiency (Indian Farming 72(5), May 2022)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/112598/47259/326909",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-sowing-2",
+  "crop": "rice",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In direct-seeded rice, do not sow seed deeper than 3 cm. Deeper seed emerges poorly because the upper soil layer dries out quickly.",
+  "source_title": "Management in direct seeded rice for enhancing resource use efficiency (Indian Farming 72(5), May 2022)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/112598/47259/326909",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-sowing-3",
+  "crop": "rice",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In tribal Odisha canal-command trials, farmers raised a community nursery 20-30 days before transplanting and line-transplanted young seedlings (20-30 days old) at 20 cm x 15 cm. This improved crop establishment and grain yield.",
+  "source_title": "Enhancing water productivity and farm income through location-specific technologies: An FFP success story from tribal Odisha (Indian Farming 75(10), Oct 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/174440/64155/505251",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-variety-1",
+  "crop": "rice",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "Choose rice duration by soil and water: for direct-seeded irrigated rice on light sandy loam soils, early to medium varieties of 100-135 days are preferred, and on heavy soils medium to late varieties of 135-165 days. Pick varieties with early vigour that suit your local region.",
+  "source_title": "Management in direct seeded rice for enhancing resource use efficiency (Indian Farming 72(5), May 2022)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/112598/47259/326909",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-variety-2",
+  "crop": "rice",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "Swarna Samriddhi Dhan is a medium-duration rice (about 135-140 days) released for irrigated and rainfed shallow lowland fields in eastern India. It tolerates drought at the reproductive stage and 10-12 days of submergence at the vegetative stage.",
+  "source_title": "Swarna Samriddhi Dhan: A high yielding, multiple stress tolerant rice variety for irrigated and rainfed shallow lowland ecology (Indian Farming)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/view/131717",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-water-1",
+  "crop": "rice",
+  "topic": "water",
+  "stage": "any",
+  "text_en": "In summer-season rice trials in Odisha, irrigating 2-3 days after the ponded water had disappeared cut irrigation water use by 20-25% compared with continuous flooding.",
+  "source_title": "Enhancing water productivity and farm income through location-specific technologies: An FFP success story from tribal Odisha (Indian Farming 75(10), Oct 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/174440/64155/505251",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-water-2",
+  "crop": "rice",
+  "topic": "water",
+  "stage": "vegetative",
+  "text_en": "In direct-seeded rice, keep soil moist but not saturated from sowing until emergence. Once the rains begin, no further irrigation is needed unless there is a dry spell; alternate wetting and drying improves soil aeration and rooting and reduces lodging.",
+  "source_title": "Management in direct seeded rice for enhancing resource use efficiency (Indian Farming 72(5), May 2022)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/112598/47259/326909",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-drought-1",
+  "crop": "rice",
+  "topic": "drought",
+  "stage": "flowering",
+  "text_en": "In Odisha demonstrations, giving a life-saving irrigation at the flowering stage raised kharif rice yield by 10-20% compared with no irrigation. Raising field bunds and digging small ponds to hold rain water also helped crops through dry spells.",
+  "source_title": "Enhancing water productivity and farm income through location-specific technologies: An FFP success story from tribal Odisha (Indian Farming 75(10), Oct 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/174440/64155/505251",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-drought-2",
+  "crop": "rice",
+  "topic": "drought",
+  "stage": "any",
+  "text_en": "During a dry spell in direct-seeded rice, give life-saving irrigation especially at tillering, panicle initiation, flowering, milking and grain filling, which are the important developmental stages.",
+  "source_title": "Management in direct seeded rice for enhancing resource use efficiency (Indian Farming 72(5), May 2022)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/112598/47259/326909",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-excess_rain-1",
+  "crop": "rice",
+  "topic": "excess_rain",
+  "stage": "vegetative",
+  "text_en": "In flood-prone eastern India, a variety such as Swarna Samriddhi Dhan can stand 10-12 days of submergence at the vegetative stage. Choose a flood-tolerant variety for lowland fields that often go under water.",
+  "source_title": "Swarna Samriddhi Dhan: A high yielding, multiple stress tolerant rice variety for irrigated and rainfed shallow lowland ecology (Indian Farming)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/view/131717",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-pest-1",
+  "crop": "rice",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "In a basmati rice trial in Rohtak, Haryana, farmers monitored yellow stem borer with 5 pheromone traps per hectare and checked fields every week. They used neem (azadirachtin) at low infestation and safer chemical sprays only when pest numbers crossed the economic threshold.",
+  "source_title": "Large scale validation and refinement of integrated pest management strategy for basmati rice in farmers' participatory mode (Indian Journal of Agricultural Sciences 95(12), 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IJAgS/article/download/163712/64868/513236",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-pest-2",
+  "crop": "rice",
+  "topic": "pest",
+  "stage": "pre-sowing",
+  "text_en": "To reduce bakanae and sheath blight in basmati rice in Haryana trials, farmers soaked seed in 2% salt solution to discard unhealthy seed, treated seed with Trichoderma harzianum at 10 g/kg seed, and dipped seedling roots in Pseudomonas fluorescens for 30 minutes before transplanting.",
+  "source_title": "Large scale validation and refinement of integrated pest management strategy for basmati rice in farmers' participatory mode (Indian Journal of Agricultural Sciences 95(12), 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IJAgS/article/download/163712/64868/513236",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-pest-3",
+  "crop": "rice",
+  "topic": "pest",
+  "stage": "any",
+  "text_en": "In the Haryana basmati trial, the IPM fields used about 48% fewer pesticide applications and about 82% less active ingredient than farmer practice, and had more spiders (natural enemies) in the field. Avoid calendar-based spraying and keep helpful insects and spiders alive.",
+  "source_title": "Large scale validation and refinement of integrated pest management strategy for basmati rice in farmers' participatory mode (Indian Journal of Agricultural Sciences 95(12), 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IJAgS/article/download/163712/64868/513236",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-harvest_storage-1",
+  "crop": "rice",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "In the Odisha trials, farmers harvested rice at physiological maturity when 90% of grains had turned yellow, which avoided shattering loss. They then sun-dried the grain for 2-3 days and stored it at 14% grain moisture, which reduced storage insect damage.",
+  "source_title": "Enhancing water productivity and farm income through location-specific technologies: An FFP success story from tribal Odisha (Indian Farming 75(10), Oct 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/174440/64155/505251",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "rice-harvest_storage-2",
+  "crop": "rice",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Paddy is safe to store at about 14% moisture and milled rice at about 13%; above this limit fungi and insects multiply fast. Large day-night temperature differences cause condensation that drips onto grain and causes mould, so aerate the store when outside air is dry and close it when the air is humid.",
+  "source_title": "Manual of the prevention of post-harvest grain losses: The fundamentals of storage (FAO)",
+  "source_url": "https://www.fao.org/4/x5065e/x5065e04.htm",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-sowing-1",
+  "crop": "wheat",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "To avoid terminal heat stress in the Indo-Gangetic plains, start wheat sowing from 25 October and finish by 15 November. Early sowing avoids the hot, drying wind during flowering and grain filling.",
+  "source_title": "Terminal heat stress in wheat and its mitigation options through agronomic interventions (Indian Farming 73(5), May 2023)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/133793/50127/361734",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-sowing-2",
+  "crop": "wheat",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "Late sowing costs yield: the source reports wheat productivity falls by around 1.50 quintals per week if planted after mid-November, because late-sown crops face temperature stress and have a shorter period from heading to maturity.",
+  "source_title": "Terminal heat stress in wheat and its mitigation options through agronomic interventions (Indian Farming 73(5), May 2023)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/133793/50127/361734",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-sowing-3",
+  "crop": "wheat",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In rice-wheat areas, sowing wheat with zero tillage right after rice harvest allows early sowing and uses residual soil moisture. This helps the crop fill grain before heat arrives and saves the pre-sowing irrigation.",
+  "source_title": "Effect of abiotic stresses and mitigation strategy associated with their tolerance in wheat (Journal of Cereal Research 13(1), 2021)",
+  "source_url": "https://epubs.icar.org.in/index.php/JWR/article/download/111211/44465/297751",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-variety-1",
+  "crop": "wheat",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "Avoid long-duration paddy varieties before wheat, because they mature late and delay wheat sowing, pushing grain filling into hotter weather.",
+  "source_title": "Terminal heat stress in wheat and its mitigation options through agronomic interventions (Indian Farming 73(5), May 2023)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/133793/50127/361734",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-variety-2",
+  "crop": "wheat",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "A review of Indian wheat research lists DBW 14, K 9107 and HD 2733 as drought-tolerant for the North Eastern Plain Zone, and NI-5439, Raj-3765, WH-147 and HD-2733 for the North Western Plain Zone. Check with your local KVK which of these suit your area.",
+  "source_title": "Effect of abiotic stresses and mitigation strategy associated with their tolerance in wheat (Journal of Cereal Research 13(1), 2021)",
+  "source_url": "https://epubs.icar.org.in/index.php/JWR/article/download/111211/44465/297751",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-water-1",
+  "crop": "wheat",
+  "topic": "water",
+  "stage": "vegetative",
+  "text_en": "Do not let wheat run short of water at crown root initiation, jointing, anthesis and the grain milk stage. Tillering and anthesis are the stages most sensitive to water stress.",
+  "source_title": "Section 5: Problem description and solutions (FAO wheat crop management manual)",
+  "source_url": "https://www.fao.org/4/X8234E/x8234e08.htm",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-water-2",
+  "crop": "wheat",
+  "topic": "water",
+  "stage": "vegetative",
+  "text_en": "If irrigation water is very limited, give the available water at crown root initiation, about 21 to 30 days after sowing in warm areas. Avoid irrigating when high winds are expected, and mulch to conserve moisture.",
+  "source_title": "Section 5: Problem description and solutions (FAO wheat crop management manual)",
+  "source_url": "https://www.fao.org/4/X8234E/x8234e08.htm",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-drought-1",
+  "crop": "wheat",
+  "topic": "drought",
+  "stage": "any",
+  "text_en": "Water shortage in the vegetative phase reduces effective tillers, while drought after flowering damages pollination and shortens grain filling. Furrow-irrigated raised beds, sprinkler or drip irrigation help use scarce water efficiently.",
+  "source_title": "Effect of abiotic stresses and mitigation strategy associated with their tolerance in wheat (Journal of Cereal Research 13(1), 2021)",
+  "source_url": "https://epubs.icar.org.in/index.php/JWR/article/download/111211/44465/297751",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-heat-1",
+  "crop": "wheat",
+  "topic": "heat",
+  "stage": "grain-filling",
+  "text_en": "In hot spells, wheat needs enough soil moisture to keep itself cool through transpiration. Depending on rainfall, irrigate timely sown wheat up to the end of March, but not on windy days, to avoid lodging.",
+  "source_title": "Terminal heat stress in wheat and its mitigation options through agronomic interventions (Indian Farming 73(5), May 2023)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/133793/50127/361734",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-heat-2",
+  "crop": "wheat",
+  "topic": "heat",
+  "stage": "flowering",
+  "text_en": "One option against terminal heat, from KVK Kapurthala (Punjab) guidance, is two foliar sprays of 2% potassium nitrate (4 kg dissolved in 200 litres of water) at the boot leaf and anthesis stages. Potassium helps the crop keep its water balance under heat.",
+  "source_title": "Terminal heat stress in wheat and its mitigation options through agronomic interventions (Indian Farming 73(5), May 2023)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/133793/50127/361734",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-heat-3",
+  "crop": "wheat",
+  "topic": "heat",
+  "stage": "grain-filling",
+  "text_en": "Keeping rice residue as mulch in the rice-wheat system lowered wheat canopy temperature by 1-4 degrees C compared with the air, between 138-153 days after sowing, and conserved more water after flowering.",
+  "source_title": "Terminal heat stress in wheat and its mitigation options through agronomic interventions (Indian Farming 73(5), May 2023)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/133793/50127/361734",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-excess_rain-1",
+  "crop": "wheat",
+  "topic": "excess_rain",
+  "stage": "vegetative",
+  "text_en": "Waterlogging in wheat can cost 20-25% of yield and more than 50% when severe. Growing wheat on ridges or raised beds with furrows for drainage keeps roots away from standing water.",
+  "source_title": "Effect of abiotic stresses and mitigation strategy associated with their tolerance in wheat (Journal of Cereal Research 13(1), 2021)",
+  "source_url": "https://epubs.icar.org.in/index.php/JWR/article/download/111211/44465/297751",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-pest-1",
+  "crop": "wheat",
+  "topic": "pest",
+  "stage": "grain-filling",
+  "text_en": "In a Himachal Pradesh study, wheat aphids appeared from the second fortnight of February and peaked in the third to fourth week of March during grain development. Ladybird beetles and syrphid flies built up alongside the aphids, so watch fields from late February and protect these natural enemies.",
+  "source_title": "Abstracts of 4th International Group Meeting on Wheat Productivity Enhancement through Climate Smart Practices (Journal of Cereal Research)",
+  "source_url": "https://epubs.icar.org.in/index.php/JWR/article/download/90083/36774/231170",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-harvest_storage-1",
+  "crop": "wheat",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Harvest wheat on time, before shattering, pre-harvest sprouting, bird damage or weathering, but when the grain is dry enough for storage. Avoid cracking or breaking grain during threshing, as damaged grain gets mouldy and insect-infested more easily.",
+  "source_title": "Harvest and storage management of wheat (T.S. Payne, FAO)",
+  "source_url": "https://www.fao.org/4/y4011e/y4011e0u.htm",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-harvest_storage-2",
+  "crop": "wheat",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Store wheat below 12.5% moisture, below 10 degrees C where possible, and free of insects. Insects thrive at about 30 degrees C and 40-80% relative humidity, and drying is the only practical way to stop fungal damage.",
+  "source_title": "Harvest and storage management of wheat (T.S. Payne, FAO)",
+  "source_url": "https://www.fao.org/4/y4011e/y4011e0u.htm",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "wheat-harvest_storage-3",
+  "crop": "wheat",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Before storing wheat, clean out residual grain from bins, because a few resident insects can become a serious infestation. Keep the area around the store free of debris, make vents and doors rodent-proof, and check moisture, temperature and pests often.",
+  "source_title": "Harvest and storage management of wheat (T.S. Payne, FAO)",
+  "source_url": "https://www.fao.org/4/y4011e/y4011e0u.htm",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-sowing-1",
+  "crop": "maize",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In on-farm trials in Purnia and Katihar, Bihar, winter maize sown between 25 October and 7 November gave the best yields, while sowing in late November and December reduced yield by as much as 36%. Plan labour and inputs in advance to sow in this window.",
+  "source_title": "Optimizing winter maize production in Bihar (Indian Farming 75(5), May 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/157561/62901/493518",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-sowing-2",
+  "crop": "maize",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "For spring maize in the northern plains of India, the optimum sowing time is the second fortnight of February. Make ridges 60 cm apart, place seed 20 cm apart in the furrow, and give a pre-sowing irrigation if soil moisture is not enough for germination.",
+  "source_title": "Enhancing spring season maize productivity through ridge-furrow reversal technique (Indian Farming 75(9), Sept 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/144407/64548/507311",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-variety-1",
+  "crop": "maize",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "In Bihar winter-maize trials, the hybrids P 3355, Grover 4455 and Srikar 1818 gave the highest yields and held up against pests, drought and heat. Use a hybrid recommended for your own region.",
+  "source_title": "Optimizing winter maize production in Bihar (Indian Farming 75(5), May 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/157561/62901/493518",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-water-1",
+  "crop": "maize",
+  "topic": "water",
+  "stage": "flowering",
+  "text_en": "Maize is very sensitive to moisture shortage during the reproductive phase. For spring maize on loam soils, give the first irrigation when plants are 10-15 cm tall, then 6-8 irrigations in all, at 10-12 day intervals in the vegetative phase and 6-8 day intervals in the reproductive phase.",
+  "source_title": "Enhancing spring season maize productivity through ridge-furrow reversal technique (Indian Farming 75(9), Sept 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/144407/64548/507311",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-water-2",
+  "crop": "maize",
+  "topic": "water",
+  "stage": "vegetative",
+  "text_en": "In spring-maize demonstrations, sowing in furrows and irrigating in the furrow saved about 28.6% irrigation water and gave 25.7% higher grain yield than flat sowing, because water reaches the root zone directly.",
+  "source_title": "Enhancing spring season maize productivity through ridge-furrow reversal technique (Indian Farming 75(9), Sept 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/144407/64548/507311",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-drought-1",
+  "crop": "maize",
+  "topic": "drought",
+  "stage": "any",
+  "text_en": "When water is limited, raised-bed planting of maize saves irrigation water while keeping yield; in Bihar trials it saved about 15.5% water compared with flat beds. Match irrigation to germination, vegetative growth and grain filling, since too little water causes plant stress.",
+  "source_title": "Optimizing winter maize production in Bihar (Indian Farming 75(5), May 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/157561/62901/493518",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-excess_rain-1",
+  "crop": "maize",
+  "topic": "excess_rain",
+  "stage": "any",
+  "text_en": "Sowing maize on raised beds reduces waterlogging risk through better drainage and root aeration. In Bihar trials it yielded up to 13.4% more than flat beds, with the largest gains in poorly drained or waterlogged fields; avoid over-irrigation, which also causes waterlogging.",
+  "source_title": "Optimizing winter maize production in Bihar (Indian Farming 75(5), May 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/157561/62901/493518",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-excess_rain-2",
+  "crop": "maize",
+  "topic": "excess_rain",
+  "stage": "sowing",
+  "text_en": "Maize is extremely sensitive to excess moisture at the seedling stage. Earthing up soil around the stems (ridge-furrow reversal) also reduces lodging from high wind and excess moisture by covering stems up to 10-15 cm.",
+  "source_title": "Enhancing spring season maize productivity through ridge-furrow reversal technique (Indian Farming 75(9), Sept 2025)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/144407/64548/507311",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-pest-1",
+  "crop": "maize",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "For fall armyworm in kharif maize at Udaipur, the IPM package used 10 pheromone traps per hectare for monitoring, and neem (azadirachtin) early when about one moth per trap was caught. Biopesticide or chemical sprays began only after infestation exceeded about 1 larva per plant, with chemicals as the last option.",
+  "source_title": "Large scale field validation of integrated pest management strategies in maize through farmers' participatory approach (Indian Journal of Agricultural Sciences 96(6), 2026)",
+  "source_url": "https://epubs.icar.org.in/index.php/IJAgS/article/download/175307/67629/548117",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-pest-2",
+  "crop": "maize",
+  "topic": "pest",
+  "stage": "sowing",
+  "text_en": "The Udaipur fall armyworm IPM package also treated seed with Trichoderma asperellum at 10 g/kg seed and released Trichogramma chilonis at 1 card per acre. Fall armyworm infestation was 17.5% in IPM fields against 32.9% under farmers' calendar spraying.",
+  "source_title": "Large scale field validation of integrated pest management strategies in maize through farmers' participatory approach (Indian Journal of Agricultural Sciences 96(6), 2026)",
+  "source_url": "https://epubs.icar.org.in/index.php/IJAgS/article/download/175307/67629/548117",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-pest-3",
+  "crop": "maize",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Plants with window-pane damage on leaves or fresh droppings in the whorl are counted as fall armyworm infested. IPM fields in Udaipur used over 83% less chemical pesticide than farmer practice and had about double the number of predators.",
+  "source_title": "Large scale field validation of integrated pest management strategies in maize through farmers' participatory approach (Indian Journal of Agricultural Sciences 96(6), 2026)",
+  "source_url": "https://epubs.icar.org.in/index.php/IJAgS/article/download/175307/67629/548117",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-pest-4",
+  "crop": "maize",
+  "topic": "pest",
+  "stage": "flowering",
+  "text_en": "Major maize diseases in the Udaipur trial were Maydis leaf blight, banded leaf and sheath blight (a concern in humid regions) and post-flowering stalk rot. IPM fields, with balanced nutrition and less plant stress, had lower severity (Maydis leaf blight 14.6% against 23.2% in farmer practice).",
+  "source_title": "Large scale field validation of integrated pest management strategies in maize through farmers' participatory approach (Indian Journal of Agricultural Sciences 96(6), 2026)",
+  "source_url": "https://epubs.icar.org.in/index.php/IJAgS/article/download/175307/67629/548117",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-harvest_storage-1",
+  "crop": "maize",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Maize is safe to store at about 13% moisture. Above this level fungi and insects multiply and the grain spoils faster, so dry the grain well before storing.",
+  "source_title": "Manual of the prevention of post-harvest grain losses: The fundamentals of storage (FAO)",
+  "source_url": "https://www.fao.org/4/x5065e/x5065e04.htm",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "maize-harvest_storage-2",
+  "crop": "maize",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Stored-grain insects develop fastest at 28-33 degrees C and 60-80% relative humidity, and their breathing creates warm, damp hot spots in the grain. Cereals conduct heat poorly, so keep grain dry and cool and maintain good store hygiene.",
+  "source_title": "Manual of the prevention of post-harvest grain losses: The fundamentals of storage (FAO)",
+  "source_url": "https://www.fao.org/4/x5065e/x5065e04.htm",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ }
+]

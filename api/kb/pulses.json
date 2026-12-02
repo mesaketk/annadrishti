@@ -1,0 +1,442 @@
+[
+ {
+  "id": "gram-sowing-1",
+  "crop": "gram",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "For timely sown irrigated desi chickpea variety DBGC 3 in the north east plain zone, sow with a seed drill in the second to third week of November at 8-10 cm depth. The package uses 75 kg/ha seed and 30 cm between rows by 10 cm between plants.",
+  "source_title": "DBGC 3 - A promising genotype of desi chickpea for north east plain of India (Indian Farming, ICAR-RCER Patna, Jan 2024)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/141403/53894/553835",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "gram-heat-1",
+  "crop": "gram",
+  "topic": "heat",
+  "stage": "flowering",
+  "text_en": "In the north east plain zone (eastern UP, Bihar, Jharkhand, Assam, West Bengal), timely sowing of chickpea starts from the second week of November. Sowing after the 4th week of November sharply cuts grain yield because pod filling then meets heat stress.",
+  "source_title": "DBGC 3 - A promising genotype of desi chickpea for north east plain of India (Indian Farming, ICAR-RCER Patna, Jan 2024)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/141403/53894/553835",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "gram-water-1",
+  "crop": "gram",
+  "topic": "water",
+  "stage": "vegetative",
+  "text_en": "For irrigated chickpea (DBGC 3 package, north east plain), give the first irrigation at maximum branching, 5-6 weeks after sowing, and a second one at pod development if needed. Skip irrigation at podding if the soil still has enough moisture.",
+  "source_title": "DBGC 3 - A promising genotype of desi chickpea for north east plain of India (Indian Farming, ICAR-RCER Patna, Jan 2024)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/141403/53894/553835",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "gram-drought-1",
+  "crop": "gram",
+  "topic": "drought",
+  "stage": "grain-filling",
+  "text_en": "Chickpea is mostly grown on stored soil moisture, so it often faces drought towards the end of the season. Early-maturing, drought-tolerant varieties help the crop finish before the soil dries.",
+  "source_title": "Chickpea breeding for water-limited environments (ICRISAT, Gaur et al. 2017)",
+  "source_url": "https://oar.icrisat.org/10214/",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "gram-variety-1",
+  "crop": "gram",
+  "topic": "variety",
+  "stage": "any",
+  "text_en": "Chickpea grown with delayed planting can face heat during flowering and pod set. Choose varieties bred to set pods well under heat from late sowing, and sow in time.",
+  "source_title": "Chickpea breeding for water-limited environments (ICRISAT, Gaur et al. 2017)",
+  "source_url": "https://oar.icrisat.org/10214/",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "gram-variety-2",
+  "crop": "gram",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "Chickpea area in the north east plains fell partly because of Fusarium wilt, dry root rot and collar rot. Choose varieties with resistance or moderate resistance to these root diseases, such as DBGC 3 which is rated resistant to moderately resistant to wilt.",
+  "source_title": "DBGC 3 - A promising genotype of desi chickpea for north east plain of India (Indian Farming, ICAR-RCER Patna, Jan 2024)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/141403/53894/553835",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "gram-pest-1",
+  "crop": "gram",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Gram pod borer (Helicoverpa armigera) is the most damaging chickpea insect, feeding on leaves, flowers and pods. It can be controlled with insecticides, but growing varieties with host-plant resistance is the eco-friendly approach.",
+  "source_title": "DBGC 3 - A promising genotype of desi chickpea for north east plain of India (Indian Farming, ICAR-RCER Patna, Jan 2024)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/141403/53894/553835",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "gram-pest-2",
+  "crop": "gram",
+  "topic": "pest",
+  "stage": "sowing",
+  "text_en": "Treat chickpea seed before sowing to protect against soil diseases. The DBGC 3 package uses Trichoderma at 6-8 g/kg seed or Vitavax at 1 g/kg seed, plus Rhizobium at 200 g per 10 kg seed.",
+  "source_title": "DBGC 3 - A promising genotype of desi chickpea for north east plain of India (Indian Farming, ICAR-RCER Patna, Jan 2024)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/141403/53894/553835",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "gram-harvest-storage-1",
+  "crop": "gram",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Harvest chickpea when the whole crop has turned yellow-brown and the plants start to dry and senesce.",
+  "source_title": "DBGC 3 - A promising genotype of desi chickpea for north east plain of India (Indian Farming, ICAR-RCER Patna, Jan 2024)",
+  "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/141403/53894/553835",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-sowing-1",
+  "crop": "tur",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Assam, sow pigeon pea in June to July on well drained sandy loam to loamy soil. Use 12-15 kg/ha seed with 75 cm between rows and 30 cm between plants.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Pigeon pea (Arhar)",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Pigeonpea.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-variety-1",
+  "crop": "tur",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "In Assam, variety T-21 is recommended for all zones. It is a semi-spreading, medium tall plant (170-185 cm) that takes 170-200 days to mature.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Pigeon pea (Arhar)",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Pigeonpea.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-sowing-2",
+  "crop": "tur",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "On hill slopes of 20-25% in Assam, pigeon pea can be intercropped with green gram, black gram or sesame sown in lines across the slope. Sow both crops in the last week of July to first week of August.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Pigeon pea (Arhar)",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Pigeonpea.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-water-1",
+  "crop": "tur",
+  "topic": "water",
+  "stage": "flowering",
+  "text_en": "In irrigated pigeon pea (ICRISAT guide for Odisha), irrigate 2-3 times from flower initiation until pod development. In rainfed fields the need for irrigation depends on rainfall.",
+  "source_title": "Cultural Management Practices of Pigeonpea (ICRISAT, Odisha RKVY, 2015)",
+  "source_url": "https://oar.icrisat.org/8705/1/CulturalManagement.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-excess-rain-1",
+  "crop": "tur",
+  "topic": "excess_rain",
+  "stage": "pre-sowing",
+  "text_en": "Choose pigeon pea fields that are well drained, free from salinity and free from waterlogging. In Odisha trials, ridges 75 to 100 cm apart were used.",
+  "source_title": "Cultural Management Practices of Pigeonpea (ICRISAT, Odisha RKVY, 2015)",
+  "source_url": "https://oar.icrisat.org/8705/1/CulturalManagement.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-pest-1",
+  "crop": "tur",
+  "topic": "pest",
+  "stage": "any",
+  "text_en": "To manage Fusarium wilt in pigeon pea, rotate crops so it is not grown on wilt-infected fields. In Assam, pulling out and burning diseased plants partly helps control wilt.",
+  "source_title": "Cultural Management Practices of Pigeonpea (ICRISAT, Odisha RKVY, 2015)",
+  "source_url": "https://oar.icrisat.org/8705/1/CulturalManagement.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-pest-2",
+  "crop": "tur",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Sterility mosaic in pigeon pea is spread by an eriophyid mite, so uproot infected plants early. Also remove plants showing Phytophthora blight and plants that are off-type.",
+  "source_title": "Cultural Management Practices of Pigeonpea (ICRISAT, Odisha RKVY, 2015)",
+  "source_url": "https://oar.icrisat.org/8705/1/CulturalManagement.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-pest-3",
+  "crop": "tur",
+  "topic": "pest",
+  "stage": "flowering",
+  "text_en": "Pigeon pea pod damage comes from the pod borer (Helicoverpa armigera), Maruca vitrata and the Riptortus bug. Blister beetles can be hand-picked or caught with a net.",
+  "source_title": "Cultural Management Practices of Pigeonpea (ICRISAT, Odisha RKVY, 2015)",
+  "source_url": "https://oar.icrisat.org/8705/1/CulturalManagement.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "tur-harvest-storage-1",
+  "crop": "tur",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "For pigeon pea seed kept for the next season, store it with naphthalene balls at 1 piece per kg of seed (ICRISAT guide, Odisha).",
+  "source_title": "Cultural Management Practices of Pigeonpea (ICRISAT, Odisha RKVY, 2015)",
+  "source_url": "https://oar.icrisat.org/8705/1/CulturalManagement.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-sowing-1",
+  "crop": "moong",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Assam, sow kharif green gram from mid August to mid September on well drained sandy loam. In the Central Brahmaputra Valley, sowing can be delayed to the 1st week of September without PSB seed inoculation, or to the 2nd week with PSB at 50 g/kg seed.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Greengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-sowing-2",
+  "crop": "moong",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "Summer green gram in Assam is best sown from mid February to mid March. Use 22.5 kg/ha seed with 30 cm between rows and 10 cm between plants.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Summer green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Summergreengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-variety-1",
+  "crop": "moong",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "In Assam, choose green gram varieties resistant to Cercospora leaf spot and yellow mosaic virus where available. Some older varieties are susceptible to yellow mosaic virus or web blight.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Greengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-excess-rain-1",
+  "crop": "moong",
+  "topic": "excess_rain",
+  "stage": "vegetative",
+  "text_en": "Green gram needs a well drained field. In Assam, level the land and cut surface drainage channels 25 cm wide and 15 cm deep, 6 m apart, to remove excess rain water.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Greengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-pest-1",
+  "crop": "moong",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "Yellow mosaic virus in green gram is checked by controlling the whitefly that spreads it. In Assam, the first whitefly spray is given 10 days after germination, with later sprays at 15-day intervals depending on whitefly numbers.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Greengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-pest-2",
+  "crop": "moong",
+  "topic": "pest",
+  "stage": "sowing",
+  "text_en": "Treat green gram seed with Trichoderma at 5 g/kg to manage damping off, root rot and seedling blight caused by Rhizoctonia solani.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Greengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-pest-3",
+  "crop": "moong",
+  "topic": "pest",
+  "stage": "sowing",
+  "text_en": "To manage root-knot nematode (Meloidogyne incognita) in green gram, treat seed with neem seed kernel powder at 5 g/kg or Trichoderma viride at 5 g/kg.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Greengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-harvest-storage-1",
+  "crop": "moong",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Harvest kharif green gram when 75% of the pods turn darkish and are brittle on slight pressure. For summer green gram in Assam, finish harvest in 2-3 pickings.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Greengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "moong-harvest-storage-2",
+  "crop": "moong",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Mix properly dried green gram seed with black pepper seed powder at 3 g/kg to protect against bruchid beetles in storage. Keep treated seed in poly bags with an outer gunny bag cover.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Green gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Greengram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-sowing-1",
+  "crop": "urad",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Assam, sow kharif black gram from mid August to mid September; the variety Saoniamah is sown from mid July to mid August in the Central Brahmaputra Valley. Use 22.5 kg/ha seed with 30 cm between rows and 10 cm between plants.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Blackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-sowing-2",
+  "crop": "urad",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "Summer black gram in Assam is best sown from mid February to March, in sandy loam soil where possible. Take one weeding at 20-25 days after sowing.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Summer black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Summerblackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-variety-1",
+  "crop": "urad",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "For delayed kharif sowing in Assam, up to 30 September, the black gram varieties Beki and Kolong are recommended. Both are resistant to Cercospora leaf spot, yellow mosaic virus and web blight.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Blackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-excess-rain-1",
+  "crop": "urad",
+  "topic": "excess_rain",
+  "stage": "pre-sowing",
+  "text_en": "Level black gram fields and provide surface drains so excess water leaves the field quickly after heavy rain.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Blackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-pest-1",
+  "crop": "urad",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "The spread of yellow mosaic virus in black gram is checked by controlling whitefly (Bemisia tabaci). Use resistant varieties and watch whitefly numbers early in the crop.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Blackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-pest-2",
+  "crop": "urad",
+  "topic": "pest",
+  "stage": "sowing",
+  "text_en": "Treat black gram seed with Trichoderma at 5 g/kg to manage Rhizoctonia damping off, root rot and seedling blight. The same fungus causes web blight in the standing crop.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Blackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-pest-3",
+  "crop": "urad",
+  "topic": "pest",
+  "stage": "vegetative",
+  "text_en": "In summer black gram in Assam, watch for leaf spot, blight and powdery mildew. Aphids, jassids and pod borer are the main insect pests.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Summer black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Summerblackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-harvest-storage-1",
+  "crop": "urad",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Start harvesting kharif black gram when 75% of the pods are fully dark and brittle on slight pressure. Summer black gram is harvested in 2 to 3 pickings.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Blackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "urad-harvest-storage-2",
+  "crop": "urad",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Mix properly dried black gram seed with black pepper seed powder at 3 g/kg to protect against bruchid beetles in storage, and keep it in poly bags inside gunny bags.",
+  "source_title": "Package of Practices for Kharif Crops of Assam, 2021: Black gram",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/kharif/Blackgram.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "lentil-sowing-1",
+  "crop": "lentil",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "In Assam, sow lentil from mid October to mid November in loam or silty loam soil after 3-4 ploughings. Sow in lines 25 cm apart with 5-7 cm between seeds, at 30 kg/ha.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Lentil",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Lentil.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "lentil-sowing-2",
+  "crop": "lentil",
+  "topic": "sowing",
+  "stage": "sowing",
+  "text_en": "For zero-tilled lentil after rice in Assam, broadcast 45 kg/ha seed straight after rice harvest in moist loamy soil, leaving 30 cm rice stubble. Finish sowing within November.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Lentil",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Lentil.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "lentil-sowing-3",
+  "crop": "lentil",
+  "topic": "sowing",
+  "stage": "pre-sowing",
+  "text_en": "Soak lentil seed for 6 hours and dry it in shade back to almost its original weight before sowing (seed priming). Inoculate seed with Rhizobium and PSB, each at 50 g/kg seed.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Lentil",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Lentil.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "lentil-variety-1",
+  "crop": "lentil",
+  "topic": "variety",
+  "stage": "pre-sowing",
+  "text_en": "In Assam, lentil variety HUL 57 is resistant to rust and tolerant to wilt, and Axom Masur 1 and 2 are moderately resistant to wilt. HUL 57 and KLS 218 suit rice utera (relay) sowing.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Lentil",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Lentil.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "lentil-water-1",
+  "crop": "lentil",
+  "topic": "water",
+  "stage": "grain-filling",
+  "text_en": "Lentil in Assam is grown mostly on residual moisture. If water is available, give one light irrigation at the pod-filling stage.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Lentil",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Lentil.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "lentil-pest-1",
+  "crop": "lentil",
+  "topic": "pest",
+  "stage": "any",
+  "text_en": "Rust, wilt and wet rot (white blight) are the main lentil diseases in Assam. Collect infected plants together with the sclerotia and burn them.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Lentil",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Lentil.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "lentil-harvest-storage-1",
+  "crop": "lentil",
+  "topic": "harvest_storage",
+  "stage": "harvest",
+  "text_en": "Harvest lentil when 70-80% of the pods turn yellow to brownish.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Lentil",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Lentil.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ },
+ {
+  "id": "lentil-harvest-storage-2",
+  "crop": "lentil",
+  "topic": "harvest_storage",
+  "stage": "post-harvest",
+  "text_en": "Mix properly dried lentil seed with black pepper seed powder at 3 g/kg to protect against bruchids in storage. Keep treated seed in poly bags with an outer gunny bag cover.",
+  "source_title": "Package of practices for Rabi crops of Assam, 2021: Lentil",
+  "source_url": "https://kvkchirang.aau.ac.in/pdf/package_of_practice/Rabi/Lentil.pdf",
+  "review_status": "machine-drafted from cited source; needs agronomist review"
+ }
+]
