@@ -91,7 +91,7 @@ if om:
     nd = OM["meta"]["sample"]["n_districts"]
     GEN += [("7-day rain, ECMWF AI model, dry months: error vs normal", f"{om['non_monsoon']['rain_7d']['mae_mm']:.0f} vs {om['non_monsoon']['rain_7d']['mae_clim_mm']:.0f} mm",
              f"{om['non_monsoon']['n_starts']} start dates, {nd} districts"),
-            ("Same, monsoon months: no better, shown as indicative", f"{om['monsoon_JJAS']['rain_7d']['mae_mm']:.0f} vs {om['monsoon_JJAS']['rain_7d']['mae_clim_mm']:.0f} mm",
+            ("Same, monsoon months: not clearly better (indicative)", f"{om['monsoon_JJAS']['rain_7d']['mae_mm']:.0f} vs {om['monsoon_JJAS']['rain_7d']['mae_clim_mm']:.0f} mm",
              f"{om['monsoon_JJAS']['n_starts']} start dates, {nd} districts")]
 if tf_line():
     GEN.append(tf_line())

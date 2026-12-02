@@ -206,22 +206,27 @@ Gemini 3.8 Flash model card has no multilingual, grounding or speech rows; verif
 WeatherNext needs per-account approval and its terms for public display are unclear, so it is no longer used. The app now
 shows a **7-day** rain outlook from ECMWF open data through Open-Meteo (CC BY 4.0): the AI model AIFS and the physics model
 IFS (`pipeline/05c_openmeteo_live.py`). Past forecasts were rebuilt from Open-Meteo's fixed-lead archive and compared with
-IMD district rain. **Sample: 20 districts** (the free tier's daily call limit; the plan asked for at least 300, so treat
-these as a first look), 34 start dates for IFS and 15 for AIFS.
+IMD district rain for **all 753 districts** (a first run with 20 districts is kept as `openmeteo_forecast_n20.json`; its
+verdicts were the same).
 
 | 7-day rain error (mm) | forecast | climatology |
 |---|---|---|
-| IFS, dry months (18 start dates) | 7.7 | 10.8 |
-| IFS, monsoon (16) | 31.3 | 29.7 |
-| AIFS, dry months (8) | 10.6 | 16.3 |
-| AIFS, monsoon (7) | 30.8 | 26.5 |
+| IFS, dry months (18 start dates) | 9.2 | 10.8 |
+| IFS, monsoon (16 start dates) | 38.2 | 36.0 |
+| AIFS, dry months (8 start dates) | 11.4 | 14.9 |
+| AIFS, monsoon (7 start dates) | 31.5 | 33.4 |
 
-Rules applied as written before the run: AIFS is the headline model (on the 7 shared monsoon start dates its error is 2.1 mm
-lower than IFS, 90 % range -4.2 to +0.1); the number stays labelled **indicative** (monsoon skill against climatology
--0.16, range -0.38 to +0.04); temperature stays hidden (error 2.9 °C against 1.5 °C for climatology, bias -2.1 °C).
-A point forecast at the district centre is compared with a district-mean observation, which works against the forecast.
-The WeatherNext hindcast was stopped after 2 of 34 start dates and is not reported; the single-forecast check in section 6
-is kept as a record (`weathernext_snapshot.json`).
+Rules applied as written before the run:
+- Label: **indicative**. AIFS monsoon (JJAS) 7-day rain MAE skill vs IMD climatology = 0.058, 90% CI [-0.024, 0.145] over 7 start dates. 'forecast' needs skill > 0 with the CI lower bound > 0.
+- Headline model: **AIFS**. On 7 common monsoon start dates AIFS-IFS rain MAE = -4.908 mm, 90% CI [-6.554, -3.445]. AIFS is the headline only if the CI lower bound is <= 0 (not significantly worse); lower bound = -6.554. The other model is the cross-check.
+- Temperature: **hidden**. AIFS tmax (all 15 start dates, IMD truth): MAE 2.64 C vs climatology MAE 1.43 C, skill -0.848 90% CI [-1.121, -0.630] (condition 'lower than climatology, CI excluding 0': NOT met); mean bias -2.25 C (condition |bias| <= 1.5 C: NOT met).
+
+In dry months both models clearly beat climatology; in the monsoon AIFS is slightly better but not clearly so. Caveats: a
+point forecast at the district centre is compared with a district-mean observation; one AIFS run (1 Aug 2025) is stored
+cumulatively in the archive and was dropped by a screen added after the results were seen (rules 1 and 2 give the same
+verdicts without the screen); the temperature miss looks like a point-versus-district or definition difference, since the
+same forecasts match ERA5 temperature well. The WeatherNext hindcast was stopped after 2 of 34 start dates and is not
+reported; the single-forecast check in section 6 is kept as a record (`weathernext_snapshot.json`).
 
 ### 11.2 Voice agent, redesigned (`artifacts/reports/voice_agent_eval_v1.md`, `genai_voice_agent_v1.json`)
 

@@ -20,7 +20,8 @@ Usage:  python pipeline/18_bench_openmeteo.py --fetch --n-districts 120   (netwo
         python pipeline/18_bench_openmeteo.py                              (evaluate from cache only)
 """
 from __future__ import annotations
-import argparse, datetime as dt, gzip, hashlib, json, math, os, sys, time, warnings, urllib.request, urllib.error
+import argparse, datetime as dt, gzip, hashlib, json, math, os, sys, threading, time, warnings, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,6 +47,11 @@ CLIM_YEARS = range(2000, 2024)
 MODELS = {"IFS": "ecmwf_ifs025", "AIFS": "ecmwf_aifs025_single"}
 PREV_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
 ERA_URL = "https://archive-api.open-meteo.com/v1/archive"
+CUST_PREV_URL = "https://customer-previous-runs-api.open-meteo.com/v1/forecast"
+CUST_ERA_URL = "https://customer-archive-api.open-meteo.com/v1/archive"
+KEY_ENV = "open_met_key"          # variable NAME in .env; the value is never printed, logged, cached or written to any output
+KEY = ""                          # filled in main() from the environment at run time
+MIN_REMAINING = 300000.0          # with a key: stop if the plan's X-RateLimit-Remaining falls below this (leave headroom for the product)
 VARS14 = [f"precipitation_previous_day{k}" for k in range(1, 8)] + [f"temperature_2m_previous_day{k}" for k in range(1, 8)]
 ERA_START, ERA_END = dt.date(2024, 5, 24), dt.date(2025, 10, 24)
 CAPS = {"minute": 400.0, "hour": 4000.0, "day": 7950.0}        # call-equivalents; free tier is 600 / 5000 / 10000
@@ -58,8 +64,13 @@ master = districts().reset_index(drop=True)
 LGDS = master.lgd.values
 
 
+def redact(x) -> str:
+    x = str(x)
+    return x.replace(KEY, "***") if KEY else x
+
+
 def log(*a):
-    print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
+    print(f"[{time.strftime('%H:%M:%S')}]", *[redact(i) for i in a], flush=True)
 
 
 # ------------------------------------------------------------------ sample / plan
@@ -125,13 +136,13 @@ def wait_for_budget(cost: float):
     while True:
         rows = ledger_rows()
         now = time.time()
-        d = PRIOR_USED_TODAY + sum(r["cost"] for r in rows if now - r["t"] <= 86400)
+        d = PRIOR_USED_TODAY + sum(r["cost"] for r in rows if now - r["t"] <= 86400) + _state["inflight"]
         if d + cost > CAPS["day"]:
             raise StopRun(f"daily cap {CAPS['day']} would be exceeded (used {d:.0f} in rolling 24 h, request ~{cost:.0f})")
         wait = 0.0
         for win, cap in ((60, CAPS["minute"]), (3600, CAPS["hour"])):
             inwin = sorted((r["t"], r["cost"]) for r in rows if now - r["t"] <= win)
-            tot = sum(c for _, c in inwin)
+            tot = sum(c for _, c in inwin) + _state["inflight"]
             if tot + cost > cap:
                 # time until enough old entries age out
                 acc, need = tot, tot + cost - cap
@@ -154,14 +165,15 @@ def http_json(url: str):
     last = None
     for attempt in range(4):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            req = urllib.request.Request(url + (f"&apikey={KEY}" if KEY else ""), headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=180) as f:
                 body = json.loads(f.read())
-                return body, float(f.headers.get("X-RateLimit-Cost", "nan")), dict(f.headers)
+                hdr = {k: v for k, v in f.headers.items() if k.lower().startswith("x-ratelimit")}
+                return body, float(f.headers.get("X-RateLimit-Cost", "nan")), hdr
         except urllib.error.HTTPError as e:
-            msg = e.read().decode("utf8", "ignore")[:300]
+            msg = redact(e.read().decode("utf8", "ignore")[:300])
             if e.code == 429:
-                if "inute" in msg and attempt < 3:
+                if ("inute" in msg or KEY) and attempt < 3:
                     log("429 minutely limit, waiting 70 s:", msg[:120])
                     time.sleep(70)
                     continue
@@ -172,7 +184,11 @@ def http_json(url: str):
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             last = e
             time.sleep(10 * (attempt + 1))
-    raise RuntimeError(f"network failure: {last}")
+    raise RuntimeError(redact(f"network failure: {last}"))
+
+
+_lock = threading.Lock()
+_state = {"stop": None, "inflight": 0.0}
 
 
 def cache_path(kind: str, model: str, a: dt.date, b: dt.date, bi: int) -> Path:
@@ -187,13 +203,21 @@ def fetch_one(kind: str, model: str, a: dt.date, b: dt.date, bi: int, idx: np.nd
     lon = ",".join(f"{master.centroid_lon.values[i]:.4f}" for i in idx)
     days = (b - a).days + 1
     if kind == "prev":
-        url = f"{PREV_URL}?latitude={lat}&longitude={lon}&hourly={','.join(VARS14)}&models={MODELS[model]}&start_date={a}&end_date={b}&timezone=GMT"
+        url = f"{CUST_PREV_URL if KEY else PREV_URL}?latitude={lat}&longitude={lon}&hourly={','.join(VARS14)}&models={MODELS[model]}&start_date={a}&end_date={b}&timezone=GMT"
         cost_est = est_cost("prev", len(idx), days)
     else:
-        url = f"{ERA_URL}?latitude={lat}&longitude={lon}&hourly=precipitation,temperature_2m&models=era5&start_date={a}&end_date={b}&timezone=GMT"
+        url = f"{CUST_ERA_URL if KEY else ERA_URL}?latitude={lat}&longitude={lon}&hourly=precipitation,temperature_2m&models=era5&start_date={a}&end_date={b}&timezone=GMT"
         cost_est = est_cost("era", len(idx), days)
-    wait_for_budget(cost_est)
-    body, cost, hdr = http_json(url)
+    with _lock:
+        wait_for_budget(cost_est)
+        _state["inflight"] += cost_est
+    try:
+        body, cost, hdr = http_json(url)
+    finally:
+        with _lock:
+            _state["inflight"] -= cost_est
+    if KEY and "X-RateLimit-Remaining" in hdr and float(hdr["X-RateLimit-Remaining"]) < MIN_REMAINING:
+        _state["stop"] = f"plan remaining {hdr['X-RateLimit-Remaining']} below reserve {MIN_REMAINING:.0f}"
     if not isinstance(body, list):
         body = [body]
     if len(body) != len(idx):
@@ -206,31 +230,45 @@ def fetch_one(kind: str, model: str, a: dt.date, b: dt.date, bi: int, idx: np.nd
     p.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(p, "wt", encoding="utf8") as f:
         json.dump(rec, f)
-    with open(LEDGER, "a") as f:
-        f.write(json.dumps({"t": time.time(), "cost": cost, "kind": kind, "model": model, "start": str(a), "n_loc": len(idx), "days": days,
-                            "est_cost": cost_est}) + "\n")
+    with _lock:
+        with open(LEDGER, "a") as f:
+            f.write(json.dumps({"t": time.time(), "cost": cost, "kind": kind, "model": model, "start": str(a), "n_loc": len(idx), "days": days,
+                                "est_cost": cost_est, "key": bool(KEY), "remaining": hdr.get("X-RateLimit-Remaining")}) + "\n")
     return True
 
 
-def run_fetch(n_districts: int):
+def run_fetch(n_districts: int, workers: int = 1):
     order = fixed_order()
     nb = math.ceil(n_districts / BS)
-    log(f"fetch: {nb} batches x {BS} districts; planned cost/district {plan_cost_per_district():.1f}; ledger rolling-24h used {used_within(86400):.0f}")
-    stopped = None
-    try:
-        for bi in range(nb):
-            idx = order[bi * BS:(bi + 1) * BS]
-            for model in MODELS:
-                for a, b in month_ranges(model):
-                    if fetch_one("prev", model, a, b, bi, idx):
-                        log(f"batch {bi} {model} {a}..{b} ok")
-            if fetch_one("era5", "ERA5", ERA_START, ERA_END, bi, idx):
-                log(f"batch {bi} ERA5 ok")
-            log(f"batch {bi} complete; rolling-24h used {used_within(86400):.0f}")
-    except StopRun as e:
-        stopped = str(e)
-        log("STOPPED:", stopped)
-    return stopped
+    log(f"fetch: {nb} batches x {BS} districts; planned cost/district {plan_cost_per_district():.1f}; ledger rolling-24h used {used_within(86400):.0f}; "
+        f"hosts: {'customer (api key from env ' + KEY_ENV + ')' if KEY else 'free'}; workers {workers}")
+    tasks = []
+    for bi in range(nb):
+        idx = order[bi * BS:(bi + 1) * BS]
+        for model in MODELS:
+            for a, b in month_ranges(model):
+                tasks.append(("prev", model, a, b, bi, idx))
+        tasks.append(("era5", "ERA5", ERA_START, ERA_END, bi, idx))
+    tasks = [t for t in tasks if not cache_path(t[0], t[1], t[2], t[3], t[4]).exists()]
+    log(f"{len(tasks)} uncached requests")
+    err = {"msg": None}
+
+    def work(t):
+        if _state["stop"] or err["msg"]:
+            return
+        try:
+            if fetch_one(*t):
+                log(f"batch {t[4]} {t[1]} {t[2]}..{t[3]} ok")
+        except StopRun as e:
+            _state["stop"] = str(e)
+        except Exception as e:  # noqa  (no retry loops: record and stop; the cache lets a re-run resume)
+            err["msg"] = redact(e)
+            log("ERROR (stopping):", redact(e))
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        list(ex.map(work, tasks))
+    log(f"done; rolling-24h used {used_within(86400):.0f}; stop={_state['stop']} err={err['msg']}")
+    return _state["stop"] or err["msg"]
 
 
 # ------------------------------------------------------------------ load cached hourly -> daily forecast arrays
@@ -688,7 +726,7 @@ def write_md(out):
     L += out["summary_lines"]
     L += ["", "## Design and sample", ""]
     L += [f"- Sample: {m['sample']['n_districts']} of 753 districts, a fixed state-stratified random order (seed {SEED}); any prefix of the order is ~proportionally stratified. "
-          f"The pre-registered minimum of 300 was NOT reached: {m['budget_note']}",
+          f"Budget / access: {m['budget_note']}",
           f"- Start dates: IFS {m['start_dates']['IFS'][0]}..{m['start_dates']['IFS'][-1]} ({len(m['start_dates']['IFS'])}); AIFS {m['start_dates']['AIFS'][0]}..{m['start_dates']['AIFS'][-1]} ({len(m['start_dates']['AIFS'])}).",
           f"- Call weight measured from the X-RateLimit-Cost header: {m['call_weight_measured']}. Calls used by this script: {m['calls_used_total']:.1f} call-equivalents ({m['http_requests']} HTTP requests).",
           "- Alignment: " + m["alignment"], "- Truth mismatch: " + m["truth_mismatch"], ""]
@@ -758,12 +796,22 @@ def versions():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fetch", action="store_true", help="call the Open-Meteo APIs for uncached pieces (otherwise cache only)")
-    ap.add_argument("--n-districts", type=int, default=120)
+    ap.add_argument("--n-districts", type=int, default=753)
+    ap.add_argument("--workers", type=int, default=1)
     a = ap.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
+    global KEY
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    except Exception:  # noqa
+        pass
+    KEY = os.environ.get(KEY_ENV, "").strip()
+    if KEY:
+        CAPS.update({"minute": 6000.0, "hour": 45000.0, "day": 60000.0})      # plan: 5M calls / month, no minutely/hourly/daily limit; own pacing only
     stopped = None
     if a.fetch:
-        stopped = run_fetch(a.n_districts)
+        stopped = run_fetch(a.n_districts, a.workers)
     order = fixed_order()
     batches = complete_batches(math.ceil(753 / BS))
     if not batches:
@@ -830,7 +878,7 @@ def main():
         if q.get("n_starts"):
             sm.append(f"{mname} monsoon: 7-day rain MAE {f1(q['rain_7d']['mae_mm'])} mm vs climatology {f1(q['rain_7d']['mae_clim_mm'])} mm; skill {f1(q['rain_7d']['mae_skill_vs_clim'], 3)} {ci_s(q['rain_7d']['mae_skill_vs_clim_ci90'], 3)}; rank correlation across districts {f1(q['rain_7d']['spearman_mean_over_starts'], 2)}.")
     sm += [f"Rule 1 (label): {rule1['verdict']}. Rule 2 (headline): {head}. Rule 3 (temperature): {rule3['verdict']}.",
-           f"Truth is IMD district-mean rain compared with a point forecast at the district centroid; this penalises the forecast somewhat, and the sample is {len(cols)} districts, not all 753."]
+           f"Truth is IMD district-mean rain compared with a point forecast at the district centroid; this penalises the forecast somewhat; sample = {len(cols)} of 753 districts."]
     out = {"meta": {"versions": versions(), "generated": dt.datetime.now().isoformat(timespec="seconds"), "seed": SEED, "n_boot": NBOOT, "ci": "90% percentile, block bootstrap over start dates",
                     "thresholds": {"wet_mm_7d": WET_MM, "dry_mm_7d": DRY_MM}, "clim_years": "2000-2023 (IMD)", "models": MODELS,
                     "sample": {"definition": f"fixed state-stratified random order of the 753 districts (seed {SEED}); first {len(cols)} (= {len(batches)} batches of {BS}) evaluated",
@@ -846,8 +894,9 @@ def main():
                                              "ERA5 archive hourly 2 variables: 1.0 per location up to ~70 days, then days/70 (509 d = 7.3, 214 d = 3.06); one-location probes: 1.0. "
                                              "Header X-RateLimit-Cost is recorded per request in artifacts/_om_cache/_ledger.jsonl; ledger per-location costs seen: " + json.dumps(meas_s)),
                     "calls_used_total": float(sum(r["cost"] for r in rows)), "http_requests": len(rows),
-                    "budget_note": (f"measured cost is ~{plan_cost_per_district():.0f} call-equivalents per district for IFS (17 months merged) + AIFS (8 months) + ERA5; the owner's ~8,000/day budget therefore buys ~120 districts; "
-                                    f"300 districts needs ~{300 * plan_cost_per_district():,.0f} (about 3 days), all 753 about {753 * plan_cost_per_district():,.0f} (about 6 days). Re-run with --fetch --n-districts N on later days to extend from cache."),
+                    "budget_note": (f"measured cost ~{plan_cost_per_district():.0f} call-equivalents per district (IFS 17 monthly requests + AIFS 8 + ERA5 1); all 753 = ~{753 * plan_cost_per_district():,.0f}. "
+                                    f"Access: {'customer hosts with an API key read from env var ' + KEY_ENV + ' (value never recorded)' if KEY else 'free hosts (10,000 call-equivalents/day)'}."),
+                    "access": "customer hosts (customer-previous-runs-api, customer-archive-api) with apikey=*** (plan limit header 5,000,000)" if KEY else "free hosts",
                     "fetch_stopped": stopped, "attribution": ATTRIBUTION},
            "qc": {"rule": f"a (model, start date) is dropped from rain AND tmax-paired comparisons if its district-median 7-day rain total exceeds {QC_RATIO}x the ERA5 district-median total (and {QC_MIN_MM} mm). Chosen AFTER seeing results: AIFS init 2025-08-01 (cumulative values, e.g. 84, 170, 264 ... mm per day) was inflating AIFS monsoon MAE x3. Unscreened numbers are reported under no_qc.",
                   "masked": QC_STATS,
@@ -855,8 +904,8 @@ def main():
                   "no_qc_paired_monsoon": noqc_paired},
            "results": R, "paired_aifs_minus_ifs": paired, "paired_aifs_minus_ifs_era5_truth": paired_era, "rules": rules, "self_checks": {"hand_recompute": sc},
            "needs_from_saket": [
-               "Free tier is non-commercial only: confirm the hackathon / public-product use is acceptable, or buy an Open-Meteo API key for commercial use (the 7-day outlook step in the live product needs the same attribution).",
-               f"To reach the pre-registered >=300 districts (or all 753) the fetch has to be re-run on later days: `python pipeline/18_bench_openmeteo.py --fetch --n-districts N` (cache resumes; ~{plan_cost_per_district():.0f} call-equivalents per extra district; keep under 10,000/day per IP)."],
+               "Confirm the Open-Meteo plan behind the key covers the intended use of the 7-day outlook in the public product; attribution (Open-Meteo.com, ECMWF CC BY 4.0) is still required wherever the numbers appear.",
+               "To extend or refresh: `python pipeline/18_bench_openmeteo.py --fetch --n-districts N --workers 6` (cache resumes; the key is read from .env at run time)."],
            "limitations": [
                "Reconstructed fixed-start forecasts: day D+k comes from the run k days earlier (Previous Runs API), so within a day the hours may come from the nearest run to that lead, not exactly the 00 UTC run of D.",
                f"Sample of {len(cols)} of 753 districts (fixed random, state-stratified); results are district-level means over the sample, state-level conclusions are weak.",

@@ -48,8 +48,8 @@ Top 20 % by score holds 33% of bad-harvest districts (chance 20 %). Rabi AUC 0.6
 | Voice agent: distress call gets helplines | 3 of 3 | false alarms 0 of 15 |
 | Agri exam questions (AgriEval, multiple choice) | 67 % | 67 items; guessing 15 % |
 | Kisan Call Centre questions (hi/en), word overlap | 0.17 | 90 items; baseline 0.09 |
-| 7-day rain, ECMWF AI model, dry months: error vs normal | 11 vs 16 mm | 8 start dates, 20 districts |
-| Same, monsoon months: no better, shown as indicative | 31 vs 27 mm | 7 start dates, 20 districts |
+| 7-day rain, ECMWF AI model, dry months: error vs normal | 11 vs 15 mm | 8 start dates, 753 districts |
+| Same, monsoon months: not clearly better (indicative) | 31 vs 33 mm | 7 start dates, 753 districts |
 | TimesFM monsoon rain: error vs normal-rain guess | 243 vs 220 mm | 20 years; worse, display-only |
 
 ## Limits
