@@ -334,3 +334,227 @@ if __name__ == "__main__":
     Dd = deck_data.load()
     gif_usecase(Dd)
     gif_arch(Dd)
+
+
+# =================================================================================================
+# Simple flow diagrams in the style of the How page (web/src/pages/how/FlowDiagram.tsx): paper background,
+# circles for data and people, a dashed ring for the joined district record, indigo boxes for AI,
+# thin connectors with moving dots. Canvas 1280 x 460 shown 9.3 in wide: 28 px = 14.6 pt on the slide.
+# Writes assets/usecase_flow.{png,gif} and assets/architecture_flow.{png,gif}. The older diagrams above stay.
+# =================================================================================================
+import math
+
+FW, FH = 1280, 460
+PAPER_F, CARD_F, RULE_F, EDGE_F = M.PAPER, "#FFFFFF", M.RULE, "#7D8A76"
+FPX = 28                                         # smallest label, px
+
+
+def _bez(p0, p1, p2, p3, n=40):
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        a, b, c, e = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3
+        pts.append((a * p0[0] + b * p1[0] + c * p2[0] + e * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + e * p3[1]))
+    return pts
+
+
+def _hpath(x0, y0, x1, y1):
+    """Horizontal S-curve, the same shape as edgePath() on the How page."""
+    h = (x1 - x0) / 2
+    return _bez((x0, y0), (x0 + h, y0), (x1 - h, y1), (x1, y1))
+
+
+def _edge(d, pts, color=EDGE_F, w=3, head=13):
+    d.line([(x * S, y * S) for x, y in pts], fill=color, width=w * S, joint="curve")
+    (xa, ya), (xb, yb) = pts[-2], pts[-1]
+    a = math.atan2(yb - ya, xb - xa)
+    tri = [(xb, yb), (xb - head * math.cos(a - 0.45), yb - head * math.sin(a - 0.45)), (xb - head * math.cos(a + 0.45), yb - head * math.sin(a + 0.45))]
+    d.polygon([(x * S, y * S) for x, y in tri], fill=color)
+
+
+def _dot(d, pts, t, r=7):
+    x, y = pts[min(len(pts) - 1, int(t * (len(pts) - 1)))]
+    d.ellipse(((x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S), fill=MODEL)
+
+
+def _circle(d, cx, cy, r, fill=CARD_F, outline=INK, w=3, dashed=False):
+    box = ((cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S)
+    if not dashed:
+        d.ellipse(box, fill=fill, outline=outline, width=w * S)
+        return
+    d.ellipse(box, fill=fill)
+    for k in range(0, 360, 20):
+        d.arc(box, k, k + 12, fill=outline, width=w * S)
+
+
+def _ring(d, cx, cy, r):
+    d.ellipse(((cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S), outline=M.WATCH, width=5 * S)
+
+
+def _person(d, cx, cy, color, k=1.0):
+    r = 13 * k
+    d.ellipse(((cx - r) * S, (cy - 26 * k) * S, (cx + r) * S, (cy - 26 * k + 2 * r) * S), fill=color)
+    d.pieslice(((cx - 26 * k) * S, (cy + 4 * k) * S, (cx + 26 * k) * S, (cy + 56 * k) * S), 180, 360, fill=color)
+
+
+def _phone(d, cx, cy, color):
+    d.rounded_rectangle(((cx - 19) * S, (cy - 32) * S, (cx + 19) * S, (cy + 32) * S), radius=7 * S, outline=color, width=4 * S)
+    d.ellipse(((cx - 4) * S, (cy + 19) * S, (cx + 4) * S, (cy + 27) * S), fill=color)
+
+
+def _db(d, cx, cy, color, k=1.0):
+    w, h, e = 26 * k, 18 * k, 9 * k
+    for i in (-1, 0, 1):
+        y = cy + i * h
+        d.arc(((cx - w) * S, (y - e) * S, (cx + w) * S, (y + e) * S), 0, 180, fill=color, width=4 * S)
+    d.ellipse(((cx - w) * S, (cy - h - e) * S, (cx + w) * S, (cy - h + e) * S), outline=color, width=4 * S)
+    d.line(((cx - w) * S, (cy - h) * S, (cx - w) * S, (cy + h) * S), fill=color, width=4 * S)
+    d.line(((cx + w) * S, (cy - h) * S, (cx + w) * S, (cy + h) * S), fill=color, width=4 * S)
+
+
+def _aibox(d, cx, cy, w, h, title, sub=None, ring=False):
+    if ring:
+        M.rrect(d, (cx - w / 2 - 8, cy - h / 2 - 8, cx + w / 2 + 8, cy + h / 2 + 8), None, outline=M.WATCH, r=20, w=5)
+    M.rrect(d, (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), MODEL, r=14)
+    if sub:
+        T(d, cx, cy - 35, title, px=FPX, color="#FFFFFF", bold=True, maxw=w - 10, anchor="c")
+        T(d, cx, cy + 1, sub, px=FPX, color="#DDE2F5", maxw=w - 10, anchor="c")
+    else:
+        T(d, cx, cy - FPX * 0.6, title, px=FPX, color="#FFFFFF", bold=True, maxw=w - 10, anchor="c")
+
+
+# ------------------------------------------------------------------------------------------------ use-case flow
+def kalaburagi_lookups():
+    """Step-4 lookups that actually return data for Kalaburagi (the district of the recorded test call)."""
+    import json
+    ds = json.loads((M.HERE.parents[1] / "artifacts" / "districts.json").read_text(encoding="utf-8"))
+    d = next(x for x in ds if x.get("district") == "Kalaburagi")
+    lv = (d.get("climate") or {}).get("live") or {}
+    num = lambda v: isinstance(v, (int, float))
+    gw = d.get("groundwater") or {}
+    out = []
+    if any(num(r.get("score")) for r in (d.get("risk") or {}).values()):
+        out.append("Season outlook")
+    if num(lv.get("chirps_30d_anom_pct")) or num(lv.get("fc_7d_rain_mm")):
+        out.append("Rain")
+    if num(gw.get("decline_m_per_yr")) or num(gw.get("premonsoon_depth_m")):
+        out.append("Groundwater")
+    if num((d.get("yield_sensitivity") or {}).get("foodgrain_elnino_pct")) or d.get("hindcast"):
+        out.append("Past years")
+    return out
+
+
+UC_X = [128, 384, 640, 896, 1152]
+UC_Y, UC_R = 168, 60
+
+
+def usecase_flow_frame(lookups, step=None, t=None):
+    im, d = M.canvas(FW, FH, PAPER_F)
+    heads = ["Farmer", "App", "Advisor asks", "District record", "Farmer"]
+    hx = [UC_X[0], UC_X[1], UC_X[2] - 22, UC_X[3] + 22, UC_X[4]]      # nudge the two long headers apart
+    body = [["“Enough rain", "for my wheat", "and gram?”"], ["District,", "language,", "tap Call"],
+            ["Which crops?", "Sown yet?", "How watered?"], lookups, ["What to do,", "and why"]]
+    half = [UC_R, UC_R, 108, UC_R, UC_R]
+    paths = [_hpath(UC_X[i] + half[i] + 6, UC_Y, UC_X[i + 1] - half[i + 1] - 8, UC_Y) for i in range(4)]
+    for i, p in enumerate(paths):
+        _edge(d, p, MODEL if step == i + 1 else EDGE_F)
+    for i, cx in enumerate(UC_X):
+        on = step == i
+        T(d, hx[i], 28, heads[i].upper(), px=FPX, color=MODEL if on else MUTED, bold=True, maxw=300, anchor="c")
+        if i == 2:
+            _aibox(d, cx, UC_Y, 216, 92, "Voice advisor", "Gemini", ring=on)
+        elif i == 3:
+            if on:
+                _ring(d, cx, UC_Y, UC_R + 10)
+            _circle(d, cx, UC_Y, UC_R, outline=MODEL, w=4, dashed=True)
+            _db(d, cx, UC_Y, MODEL)
+        else:
+            last = i == 4
+            if on:
+                _ring(d, cx, UC_Y, UC_R + 10)
+            _circle(d, cx, UC_Y, UC_R, fill=INK if last else CARD_F)
+            if i == 1:
+                _phone(d, cx, UC_Y, INK)
+            else:
+                _person(d, cx, UC_Y - 6, "#FFFFFF" if last else INK)
+        y = 252
+        for ln in body[i]:
+            T(d, cx, y, ln, px=FPX, color=INK, maxw=300, anchor="c")
+            y += 35
+    T(d, UC_X[4], 252 + 35 * 2 + 8, "Decides before", px=FPX, color=MODEL, bold=True, maxw=300, anchor="c")
+    T(d, UC_X[4], 252 + 35 * 3 + 8, "sowing", px=FPX, color=MODEL, bold=True, maxw=300, anchor="c")
+    if step and t is not None:
+        _dot(d, paths[step - 1], t)
+    return im
+
+
+def gif_usecase_flow(D=None):
+    lookups = kalaburagi_lookups()
+    full = usecase_flow_frame(lookups)
+    full.save(ASSETS / "usecase_flow.png")
+    ims, dur = [full], [2600]
+    ims.append(usecase_flow_frame(lookups, 0)); dur.append(1100)
+    for s in range(1, 5):
+        for t, ms in ((0.3, 260), (0.75, 260)):
+            ims.append(usecase_flow_frame(lookups, s, t)); dur.append(ms)
+        ims.append(usecase_flow_frame(lookups, s)); dur.append(1300 if s < 4 else 2200)
+    return M.save_gif([M.finish(i, FW, FH) for i in ims], dur, ASSETS / "usecase_flow.gif", colors=96)
+
+
+# ------------------------------------------------------------------------------------------------ architecture flow
+def arch_flow_frame(groups, t=None):
+    im, d = M.canvas(FW, FH, PAPER_F)
+    ys = [130, 222, 314]
+    sx, hub, mx, gx, fx = 292, (462, 222), 735, 1000, 1200
+    T(d, 170, 28, "PUBLIC DATA", px=FPX, color=MUTED, bold=True, anchor="c")
+    T(d, hub[0], 28, "JOINED", px=FPX, color=MUTED, bold=True, anchor="c")
+    T(d, (mx + gx) / 2 + 30, 28, "READ BY AI", px=FPX, color=MUTED, bold=True, anchor="c")
+    T(d, fx, 28, "PEOPLE", px=FPX, color=MUTED, bold=True, anchor="c")
+    my = [150, 294]
+    paths = [_hpath(sx + 30, y, hub[0] - 70, hub[1]) for y in ys]
+    paths += [_hpath(hub[0] + 68, hub[1], mx - 142, y) for y in my]
+    paths += [_hpath(mx + 138, y, gx - 83, hub[1] + (-18 if y < hub[1] else 18)) for y in my]
+    paths.append(_hpath(gx + 77, hub[1] - 14, fx - 60, hub[1] - 14))
+    back = _bez((fx, hub[1] + 58), (fx, hub[1] + 150), (gx, hub[1] + 150), (gx, hub[1] + 60))
+    for p in paths:
+        _edge(d, p)
+    _edge(d, back, MODEL)
+    T(d, (gx + fx) / 2, hub[1] + 134, "asks", px=FPX, color=MODEL, bold=True, anchor="c")
+    f = M.font(FPX)
+    for g, y in zip(groups, ys):
+        w = d.textlength(g, font=f) / S
+        d.text(((sx - 40 - w) * S, (y - FPX * 0.6) * S), g, font=f, fill=INK)
+        _circle(d, sx, y, 24, w=3)
+    _circle(d, hub[0], hub[1], 62, outline=MODEL, w=4, dashed=True)
+    _db(d, hub[0], hub[1], MODEL)
+    T(d, hub[0], hub[1] + 74, "One district", px=FPX, color=INK, bold=True, anchor="c")
+    T(d, hub[0], hub[1] + 74 + 33, "record", px=FPX, color=INK, bold=True, anchor="c")
+    T(d, hub[0], hub[1] + 74 + 72, "BigQuery + Storage", px=FPX, color=MUTED, anchor="c")
+    _aibox(d, mx, my[0], 272, 76, "Harvest model")
+    _aibox(d, mx, my[1], 272, 76, "ECMWF AI weather")
+    _aibox(d, gx, hub[1], 150, 104, "Gemini", "Vertex AI")
+    _circle(d, fx, hub[1], 52, fill=INK)
+    _person(d, fx, hub[1] - 6, "#FFFFFF", k=0.9)
+    T(d, fx, hub[1] - 96, "Farmer", px=FPX, color=INK, bold=True, anchor="c")
+    T(d, 900, 412, "Runs on Cloud Run  ·  also serves officers and planners", px=FPX, color=MUTED, anchor="c", maxw=900)
+    if t is not None:
+        for p in paths:
+            _dot(d, p, t)
+        _dot(d, back, t)
+    return im
+
+
+def gif_arch_flow(D=None):
+    import deck_data
+    groups = deck_data.lineage()["groups"]
+    full = arch_flow_frame(groups)
+    full.save(ASSETS / "architecture_flow.png")
+    ims, dur = [full], [2400]
+    for k in range(8):
+        ims.append(arch_flow_frame(groups, (k + 0.5) / 8)); dur.append(240)
+    return M.save_gif([M.finish(i, FW, FH) for i in ims], dur, ASSETS / "architecture_flow.gif", colors=96)
+
+
+if __name__ == "__main__":
+    gif_usecase_flow()
+    gif_arch_flow()

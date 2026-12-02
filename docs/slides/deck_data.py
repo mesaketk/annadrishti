@@ -55,7 +55,55 @@ def load():
         "voice": _voice(),
         "as_of": kpis["as_of"],
     }
+    lin = lineage()
+    d["n_datasets"] = lin["n_datasets"]
+    d["sectors"] = lin["groups"]
+    d["n_sectors"] = len(lin["groups"])
+    st = (kpis.get("models") or {}).get("skill_table") or []
+    d["n_district_years"] = next((r["n"] for r in st if r.get("model") == "lgbm"), None)
     return d
+
+
+def lineage():
+    """Dataset groups (sectors) and dataset count from web/src/lib/lineage.ts, the How page's own source list."""
+    src = (ROOT / "web/src/lib/lineage.ts").read_text(encoding="utf-8")
+    block = src.split("export const SOURCE_GROUPS", 1)[1].split("export const ALL_SOURCES", 1)[0]
+    groups = re.findall(r"\{ name: '([^']+)', items:", block)
+    ids = re.findall(r"\{ id: '(\w+)', label:", block)
+    return {"groups": groups, "n_datasets": len(ids)}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# EXTERNAL EVIDENCE: the only figures in the deck that do NOT come from the project's own files.
+# Each was read on the page named in `url` (web research, 2 Dec 2026). `figure` is the wording the slide shows.
+# ---------------------------------------------------------------------------------------------------------------
+EXTERNAL_EVIDENCE = {
+    "small_holdings": {
+        "figure": "86% of holdings are under 2 ha",
+        "detail": "126.06 million of 146.45 million operational holdings are marginal or small; the average holding is 1.08 ha",
+        "source": "Agriculture Census 2015-16 (PIB, Ministry of Agriculture, 17 Dec 2024)",
+        "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2085181"},
+    "rainfed": {
+        "figure": "over half of sown land is rainfed",
+        "detail": "51% of net sown area; a May 2026 PIB backgrounder says 'nearly 60 percent'",
+        "source": "ICAR-CRIDA authors, Indian Farming, Jan 2025",
+        "url": "https://epubs.icar.org.in/index.php/IndFarm/article/download/163877/59160/452052"},
+    "advice_access": {
+        "figure": "Fewer than half of farm households got any advice",
+        "detail": "48.7% (Jul-Dec 2018) and 42.2% (Jan-Jun 2019) of agricultural households accessed technical advice",
+        "source": "NSS 77th round, Report 587",
+        "url": "https://ruralindiaonline.org/en/library/resource/situation-assessment-of-agricultural-households-and-land-and-livestock-holdings-of-households-in-rural-india/"},
+    "forecast_timing": {
+        "figure": "Farmers changed sown area by a fifth when given an early forecast",
+        "detail": "Telangana, 250 villages: farmers told 4-6 weeks ahead that the monsoon would be later than they expected cut cultivated land by 22% (working paper)",
+        "source": "Burlig, Jina, Kelley, Lane and Sahai, NBER Working Paper 32173, 2024",
+        "url": "https://www.nber.org/digest/202406/weather-forecasts-and-farming-practices-india"},
+    "voice_uptake": {
+        "figure": "90% of invited households used a voice line",
+        "detail": "Avaaj Otalo phone line, Gujarat, 1,200 households: 90% called in, 22 calls each on average; no overall yield gain was found; a phone line, not a web app",
+        "source": "Cole and Fernando, J-PAL evaluation summary",
+        "url": "https://www.povertyactionlab.org/evaluation/mobile-phone-based-agricultural-extension-india"},
+}
 
 
 def _voice():

@@ -35,6 +35,8 @@ NOTES_MD = HERE / "deck_notes.md"
 LIVE_URL = "https://annadrishti-801618653701.asia-south1.run.app"
 REPO_URL = "https://github.com/mesaketk/annadrishti"
 MEMBERS = "Arulsrinivaasan, Nymisha Herrera Nimmagadda, Saket Kumar"
+TEAM_LEADER = "Arulsrinivaasan"
+EV = deck_data.EXTERNAL_EVIDENCE
 
 INK, INK2, MUTED = RGBColor(0x13, 0x24, 0x1A), RGBColor(0x2D, 0x3D, 0x32), RGBColor(0x55, 0x63, 0x5A)
 BRAND, BAND, PAPER, RULE = RGBColor(0x1F, 0x5C, 0x38), RGBColor(0xE7, 0xEC, 0xE2), RGBColor(0xF4, 0xF6, 0xF1), RGBColor(0xD3, 0xDB, 0xCB)
@@ -43,6 +45,12 @@ WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 FONT = "Arial"
 
 D = deck_data.load()
+
+
+def usp_line():
+    """The data-and-AI integration line; every count is read from the project files."""
+    return (f"{D['n_datasets']} public datasets  ·  {D['n_sectors']} sectors  ·  {D['n_districts']} districts  ·  "
+            "one record per district, read by AI")
 NOTES = {}      # slide key -> speaker notes
 
 
@@ -174,6 +182,18 @@ def crore(v):
     return f"{v:.1f} crore"
 
 
+_NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+              "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+
+
+def _words(n):
+    return _NUM_WORDS[n] if 0 <= n < len(_NUM_WORDS) else str(n)
+
+
+def _thousands(n):
+    return _words(round(n / 1000))
+
+
 # ------------------------------------------------------------------------------------------------ slides
 def slide1(s):
     box = [sh for sh in s.shapes if sh.has_text_frame and "Team name" in sh.text_frame.text][0]
@@ -186,14 +206,42 @@ def slide1(s):
         label._r.addnext(r)
 
     fill(paras[2], "Sangam (theme: Sustainability & Social Impact)")
-    fill(paras[3], f"to be confirmed. Members: {MEMBERS}")
-    fill(paras[4], "El Niño-type weather shocks reach India's food system before officials and farmers know how to prepare.")
+    fill(paras[3], f"{TEAM_LEADER}. Members: {MEMBERS}")
+    fill(paras[4], "A small farmer must decide what to sow, and when, before knowing the season, and fewer than half get any expert advice.")
     blank = paras[1]._p.find(qn("a:endParaRPr"))     # shrink the template's empty spacer line so the text fits
     if blank is not None:
         blank.set("sz", "600")
-    NOTES["s1"] = (f"Team Sangam: {MEMBERS}. Team leader name still to be confirmed by the owner. "
-                   "The problem: a weather shock such as El Niño reaches India's food system before officials and farmers know what to prepare. "
-                   f"AnnaDrishti answers that for each of the {D['n_districts']} districts, before every sowing season.")
+    NOTES["s1"] = (f"Team Sangam, led by {TEAM_LEADER}. Members: {MEMBERS}. "
+                   "The problem: a small farmer must decide what to sow, and when, before knowing how the season will turn out. Most farm rain-fed land of about one hectare, "
+                   "fewer than half get any expert advice, and the facts that could help sit in separate public datasets they never see. "
+                   f"AnnaDrishti joins those datasets for each of the {D['n_districts']} districts and answers before every sowing season.")
+
+
+def slide_problem(s):
+    """The farmer's problem: situation, outside evidence (deck_data.EXTERNAL_EVIDENCE), and what the prototype gives."""
+    rows = [
+        ("Small, rain-fed farm", f"{EV['small_holdings']['figure']}; {EV['rainfed']['figure']}", "A season outlook for their district, before sowing"),
+        ("No expert to ask", EV["advice_access"]["figure"], "An advisor that asks about their crops, then answers"),
+        ("Timing decides the season", EV["forecast_timing"]["figure"], "Recent rain, the week ahead and groundwater, in one answer"),
+        ("Advice must be heard, not read", EV["voice_uptake"]["figure"], f"A voice call in {D['n_langs']} languages"),
+    ]
+    xs, ws = (0.35, 2.95, 6.35), (2.45, 3.25, 3.3)
+    for x, w, h in zip(xs, ws, ("The farmer's situation", "Evidence", "What AnnaDrishti gives")):
+        tb(s, x + 0.12, 1.4, w - 0.2, 0.3, h.upper(), size=12, bold=True, color=MUTED)
+    for i, (a, b, c) in enumerate(rows):
+        y = 1.75 + i * 0.83
+        card(s, xs[0], y, ws[0] + ws[1] + 0.05, 0.73, fill=WHITE, line=RULE)
+        card(s, xs[2], y, ws[2], 0.73, fill=BAND)
+        tb(s, xs[0] + 0.15, y, ws[0] - 0.25, 0.73, a, size=15, bold=True, color=INK, anchor=MSO_ANCHOR.MIDDLE)
+        tb(s, xs[1] + 0.05, y, ws[1] - 0.2, 0.73, b, size=14, color=INK2, anchor=MSO_ANCHOR.MIDDLE)
+        tb(s, xs[2] + 0.15, y, ws[2] - 0.3, 0.73, c, size=14, bold=True, color=BRAND, anchor=MSO_ANCHOR.MIDDLE)
+    tb(s, 0.35, 5.1, 9.3, 0.3, "Sources: Agriculture Census 2015-16; NSS 77th round; ICAR-CRIDA; Burlig et al. 2024; Cole & Fernando. Links in the notes.", size=12, color=MUTED)
+    src = " ".join(f"{e['figure']}: {e['detail']} ({e['source']}, {e['url']})." for e in EV.values())
+    NOTES["sP"] = ("Start with the farmer. Before sowing they must choose crop, variety and date without knowing the season. "
+                   "Most farms are small and rain-fed, fewer than half of farm households get any expert advice, timing matters, and advice works better heard than read. "
+                   "Each row pairs one of those facts with what the prototype gives the farmer today. "
+                   "The evidence figures on this slide are from outside sources, not from our data. " + src +
+                   " Honest limits: the voice study was a phone line, ours is a web app; we have not yet tested with real farmers.")
 
 
 def slide3(s):
@@ -205,9 +253,9 @@ def slide3(s):
     big_stat(s, 3.55, y, 3.0, 1.3, f"{D['n_act_now']}", f"need to act now, {D['season_label']}", color=ACT)
     big_stat(s, 6.75, y, 3.0, 1.3, crore(D["people_high_crore"]), "people live in those districts")
     roles = [
-        ("State planner", "India map and a ranked list: where to act first."),
-        ("District officer", f"A brief and actions for {D['n_depts']} departments, each with a reason."),
         ("Farmer", f"Advice for the farm and a voice call, in {D['n_langs']} languages."),
+        ("District officer", f"A brief and actions for {D['n_depts']} departments, each with a reason."),
+        ("State planner", "India map and a ranked list: where to act first."),
     ]
     for i, (h, t) in enumerate(roles):
         x = 0.35 + i * 3.2
@@ -216,7 +264,7 @@ def slide3(s):
         tb(s, x + 0.18, 4.32, 2.65, 0.9, t, size=14, color=INK)
     NOTES["s3"] = (f"One sentence: before each sowing season, every one of the {D['n_districts']} districts gets a plain answer: how much attention does its food system need, why, and what should be prepared. "
                    f"For {D['season_label']}, which is sowing now, {D['n_act_now']} districts are in the Act now band, and {crore(D['people_high_crore'])} people live in them (assuming El Niño holds). "
-                   f"Three people use it: the state planner, the district officer ({D['n_depts']} departments), and the farmer, who can also talk to it in {D['n_langs']} languages.")
+                   f"Three people use it, all from the same district record: the farmer, who can talk to it in {D['n_langs']} languages, the district officer ({D['n_depts']} departments), and the state planner.")
 
 
 def slide4(s):
@@ -229,7 +277,7 @@ def slide4(s):
     cols = [
         ("How is it different?", ["Ranked action list for every district", "Shows confidence and a reason for each action", "Publishes what failed in testing too"]),
         ("How does it solve the problem?", ["Warns before sowing, while action is possible", f"What to prepare, how much, for {D['n_depts']} departments", "Voice advice for farmers, in their language"]),
-        ("Our edge (USP)", ["A voice advisor that checks district data first", "Explains why, in gentle words, with helplines", "Built on Google Cloud, Gemini and open data"]),
+        ("Our edge (USP)", [f"{D['n_datasets']} public datasets from {D['n_sectors']} sectors, joined for {D['n_districts']} districts", "One record per district, read by AI models", "So one answer uses rain, groundwater, past harvests and prices together"]),
     ]
     for i, (h, items) in enumerate(cols):
         x = 0.35 + i * 3.2
@@ -238,7 +286,10 @@ def slide4(s):
         tb(s, x + 0.2, 2.45, 2.65, 2.6, items, size=15, color=INK, space_after=12)
     NOTES["s4"] = ("How is it different: most tools show weather or crop numbers. We turn them into a ranked action list for every district, show how confident we are, give a reason for each action, and publish what failed in our tests. "
                    f"How it solves the problem: it warns before sowing, when action is still possible, and says what to prepare and how much for {D['n_depts']} departments; farmers get advice by voice in their language. "
-                   "USP: a voice advisor that asks about the farm, checks district data before it answers, explains why, speaks gently, and offers helplines.")
+                   f"USP: depth of data joined across sectors. {D['n_datasets']} public datasets from {D['n_sectors']} sectors ({', '.join(D['sectors'])}) are joined into one record for each of {D['n_districts']} districts. "
+                   f"A harvest model tested on about {D['n_district_years']:,} district-years, ECMWF's AI weather model for 7-day rain, and Gemini all read that record, "
+                   "so a farmer's answer can combine the season outlook, recent rain, groundwater, past harvests and prices instead of one fact at a time. "
+                   "Built today: the join, the models, the advice and the voice call. Planned: a phone line, agronomist review of the knowledge base, a field pilot.")
 
 
 def slide5(s):
@@ -261,7 +312,13 @@ def slide5(s):
 
 
 def slide6(s):
-    pic(s, A / "usecase.gif", 0.35, 1.35, w=9.3, alt="Use-case diagram: State planner, District officer and Farmer, five use cases each, and the shared back-end they trigger. Animated: back-end, then each actor in turn.", border=False)
+    tb(s, 0.35, 1.3, 9.3, 0.36, "One farmer, one call, one decision", size=18, bold=True, color=BRAND)
+    pic(s, A / "usecase_flow.gif", 0.35, 1.72, w=9.3, alt="Flow in five steps: a farmer worried about rain for wheat and gram opens the app, picks district and language and taps Call; the voice advisor (Gemini) asks which crops, whether sown and how watered; it checks the district record; the farmer hears what to do and why and decides before sowing.", border=False)
+    tb(s, 0.35, 5.12, 9.3, 0.3, usp_line(), size=14, color=INK2, align=PP_ALIGN.CENTER)
+    NOTES["s6"] = ("Meet a farmer in Kalaburagi who grows wheat and gram and worries there will be too little rain. Before sowing, they open AnnaDrishti on a phone, pick their district and language, and tap call. "
+                   "The advisor first asks what they grow and whether it is sown yet. Then it looks up that district: the season outlook, recent rain and the week ahead, groundwater, and how these crops fared in past El Niño years. "
+                   "It answers in their language, one step at a time, with the reason, such as choosing an early-maturing gram variety and keeping moisture in the soil. The farmer decides before the seed goes in.")
+    return
     nd = D["n_depts"]
     NOTES["s6"] = (f"Frame 1 is the whole picture: three actors inside one system, five use cases each, and the same back-end behind them. "
                    "Frame 2, the back-end that all three trigger: data refresh feeds the models, the models feed a risk band with a confidence level, the band drives actions with reasons, and Gemini turns those results into briefs, advice and speech. "
@@ -284,6 +341,15 @@ def slide7(s):
 
 
 def slide8(s):
+    tb(s, 0.35, 1.3, 9.3, 0.36, "From public data to a spoken answer", size=18, bold=True, color=BRAND)
+    pic(s, A / "architecture_flow.gif", 0.35, 1.72, w=9.3, alt="Flow: public data in three sectors (weather and climate, farms and food, people) is joined into one district record in BigQuery and Cloud Storage; a harvest model and ECMWF AI weather read it; Gemini on Vertex AI answers the farmer, who asks back. Runs on Cloud Run; also serves officers and planners.", border=False)
+    tb(s, 0.35, 5.12, 9.3, 0.3, usp_line(), size=14, color=INK2, align=PP_ALIGN.CENTER)
+    NOTES["s8"] = (f"Behind that call are four blocks. First, {_words(D['n_datasets'])} public datasets from {_words(D['n_sectors'])} sectors: weather and climate, farms and food, and people. "
+                   f"Second, we join them into one record for each of {D['n_districts']} districts. That join is our core. "
+                   f"Third, models read the record: a harvest model tested on {_thousands(D['n_district_years'])} thousand district-years, and ECMWF's AI weather model for the week's rain. "
+                   "Fourth, Gemini on Vertex AI turns the record into advice and speaks it, and it must look every number up, never guess. Everything is served from Cloud Run. "
+                   "The same record gives officers their action list, so farmer and officer hear one story.")
+    return
     pic(s, A / "architecture.gif", 0.35, 1.35, w=9.3, alt="Layered architecture: public sources, Python batch pipeline, BigQuery and Cloud Storage, Cloud Run FastAPI app with Vertex AI Gemini, React clients, and build and deploy. Two flows: batch data (green) and live requests (indigo). Animated.", border=False)
     NOTES["s8"] = ("Frame 1 shows the two flows. Green is the batch data flow, bottom to top: public sources (IMD, NOAA, crop statistics, NFHS and Poshan, Census, groundwater, prices, PDS, NREGA, satellite layers from Earth Engine, and the ECMWF rain outlook through Open-Meteo) "
                    "go into a Python pipeline that runs daily, monthly or each season. It maps everything to 753 districts, fills gaps, runs the harvest model (LightGBM, with crop water and heat features for rabi), the risk score and bands, the confidence check with 500 re-weightings, the action reasons and the 7-day outlook, then exports JSON artifacts. "
@@ -449,28 +515,37 @@ def main():
 
     # structural work first
     extra_b = clone_into_new_slide(prs, t[15])
+    extra_p = clone_into_new_slide(prs, t[15])         # the farmer's problem (cloned before t[15] gets its own title)
+    clone_title(t[13], extra_p, "One decision, made without advice")
     clone_title(t[13], t[15], "How confident, and why")
     clone_title(t[13], extra_b, "How a voice call goes")
-    move_slide(prs, extra_b, len(prs.slides) - 2)      # before the closing slide
     drop_slide(prs, t[2])                              # organisers' note
+    move_slide(prs, extra_p, 1)
+    move_slide(prs, extra_b, len(prs.slides) - 2)      # before the closing slide
 
-    slide1(t[1]); slide3(t[3]); slide4(t[4]); slide5(t[5]); slide6(t[6]); slide7(t[7]); slide8(t[8])
+    slide1(t[1]); slide_problem(extra_p); slide3(t[3]); slide4(t[4]); slide5(t[5]); slide6(t[6]); slide7(t[7]); slide8(t[8])
     slide9(t[9]); slide10(t[10]); slide11(t[11]); slide12(t[12]); slide13(t[13]); slide14(t[14])
     slide_conf(t[15]); slide_voice(extra_b)
 
-    order = [("s1", t[1]), ("s3", t[3]), ("s4", t[4]), ("s5", t[5]), ("s6", t[6]), ("s7", t[7]), ("s8", t[8]), ("s9", t[9]),
+    order = [("s1", t[1]), ("sP", extra_p), ("s3", t[3]), ("s4", t[4]), ("s5", t[5]), ("s6", t[6]), ("s7", t[7]), ("s8", t[8]), ("s9", t[9]),
              ("s10", t[10]), ("s11", t[11]), ("s12", t[12]), ("s13", t[13]), ("s14", t[14]), ("s15", t[15]), ("s16", extra_b)]
     NOTES["closing"] = "Thank you. Team Sangam: " + MEMBERS + ". Live product and code links are on the links slide."
     order.append(("closing", t[16]))
-    md = ["# AnnaDrishti: speaker notes (about 3 minutes if you use slides 3, 6, 8, 11, 12 and 15)\n",
+    md = ["# AnnaDrishti: speaker notes (slides 6 and 8 together take about 90 seconds)\n",
           f"Numbers are read from the project files by `make_deck.py` (data as of {D['as_of']}).\n"]
     for n, (k, sl) in enumerate(order, 1):
         title = next((sh.text_frame.paragraphs[0].text for sh in sl.shapes if sh.has_text_frame and sh.text_frame.text.strip() and sh.top < Inches(1.4) and sh.top > Inches(0.5)), "Team Details" if k == "s1" else "Thank you")
         set_notes(sl, NOTES[k])
         md.append(f"## Slide {n}: {title.strip()}\n\n{NOTES[k]}\n")
     NOTES_MD.write_text("\n".join(md), encoding="utf-8")
-    prs.save(str(OUT))
-    print("saved", OUT, len(prs.slides), "slides")
+    out = OUT
+    try:
+        prs.save(str(out))
+    except PermissionError:                 # the deck is open in PowerPoint: write next to it instead of failing
+        out = OUT.with_name(OUT.stem + "_new.pptx")
+        prs.save(str(out))
+        print("NOTE:", OUT.name, "is open in another program; saved to", out.name, "instead")
+    print("saved", out, len(prs.slides), "slides")
 
 
 if __name__ == "__main__":

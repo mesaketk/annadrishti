@@ -365,6 +365,8 @@ def main():
     import make_diagrams                      # use-case + layered architecture (replace the older simple GIFs)
     make_diagrams.gif_usecase(D)
     make_diagrams.gif_arch(D)
+    make_diagrams.gif_usecase_flow(D)         # simple How-page-style flows used on the use-case and architecture slides
+    make_diagrams.gif_arch_flow(D)
     gif_tour(D)
     gif_voice(D)
 
