@@ -362,8 +362,9 @@ def main():
     D = deck_data.load()
     if "--no-shots" not in sys.argv:
         shots()
-    gif_process(D)
-    gif_arch(D)
+    import make_diagrams                      # use-case + layered architecture (replace the older simple GIFs)
+    make_diagrams.gif_usecase(D)
+    make_diagrams.gif_arch(D)
     gif_tour(D)
     gif_voice(D)
 

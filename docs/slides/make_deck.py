@@ -261,9 +261,14 @@ def slide5(s):
 
 
 def slide6(s):
-    pic(s, A / "process_flow.gif", 0.3, 1.4, w=9.4, alt="Process flow: Data, Models, Decisions, People. Animated: each step lights up with one sentence.", border=False)
-    NOTES["s6"] = ("This picture plays in slideshow mode, one step at a time. Step 1: public data for all districts. Step 2: models estimate the harvest change and score how much attention each district needs. "
-                   "Step 3: each district gets a band, a confidence level and what to prepare and how much. Step 4: planners, officers and farmers each get their own view in their own language. Every action comes with a reason built from the data.")
+    pic(s, A / "usecase.gif", 0.35, 1.35, w=9.3, alt="Use-case diagram: State planner, District officer and Farmer, five use cases each, and the shared back-end they trigger. Animated: back-end, then each actor in turn.", border=False)
+    nd = D["n_depts"]
+    NOTES["s6"] = (f"Frame 1 is the whole picture: three actors inside one system, five use cases each, and the same back-end behind them. "
+                   "Frame 2, the back-end that all three trigger: data refresh feeds the models, the models feed a risk band with a confidence level, the band drives actions with reasons, and Gemini turns those results into briefs, advice and speech. "
+                   "Frame 3, the state planner: reads the India map and ranked list for a season and weather scenario, exports what to prepare with how each total is worked out, downloads the district action table as CSV, replays past years, and can ask questions in chat. "
+                   f"Frame 4, the district officer: opens a district, sees the band with its confidence and reasons, gets a brief for one of {nd} departments written by Gemini from the district's own numbers, reads each action with quantity, date and why, and asks follow-ups in chat. "
+                   "Frame 5, the farmer: picks district and language, selects several crops, gets written advice they can listen to, or starts a voice call where the agent asks about the farm, looks up district data and the knowledge base, and explains what to do and why. "
+                   "If the farmer sounds distressed it offers helplines, and when it cannot help it hands off to the Kisan Call Centre. The picture animates in slideshow mode.")
 
 
 def slide7(s):
@@ -279,9 +284,13 @@ def slide7(s):
 
 
 def slide8(s):
-    pic(s, A / "architecture.gif", 0.97, 1.4, h=3.95, alt="Architecture: Public data, Earth Engine and BigQuery, Models, Gemini, the Cloud Run app, three users. Animated left to right.", border=False)
-    NOTES["s8"] = ("The data path, left to right. Public data goes into Earth Engine and BigQuery, where it is joined and checked. Models read it: the harvest model, the risk score and the ECMWF rain outlook. "
-                   "Gemini on Vertex AI writes the briefs and advice and runs the voice agent. The app runs on Cloud Run in asia-south1 and serves the three users. The picture animates in slideshow mode.")
+    pic(s, A / "architecture.gif", 0.35, 1.35, w=9.3, alt="Layered architecture: public sources, Python batch pipeline, BigQuery and Cloud Storage, Cloud Run FastAPI app with Vertex AI Gemini, React clients, and build and deploy. Two flows: batch data (green) and live requests (indigo). Animated.", border=False)
+    NOTES["s8"] = ("Frame 1 shows the two flows. Green is the batch data flow, bottom to top: public sources (IMD, NOAA, crop statistics, NFHS and Poshan, Census, groundwater, prices, PDS, NREGA, satellite layers from Earth Engine, and the ECMWF rain outlook through Open-Meteo) "
+                   "go into a Python pipeline that runs daily, monthly or each season. It maps everything to 753 districts, fills gaps, runs the harvest model (LightGBM, with crop water and heat features for rabi), the risk score and bands, the confidence check with 500 re-weightings, the action reasons and the 7-day outlook, then exports JSON artifacts. "
+                   "Those are loaded into BigQuery (TimesFM is a display-only second opinion) and stored as JSON that the app reads at start-up. "
+                   "Indigo is the live request flow, top to bottom: the React web app calls the FastAPI app on Cloud Run in asia-south1 over REST or a WebSocket. The app has rate limits, daily caps and a grounding check, so every number spoken or written must come from the data. "
+                   "Frame 3, an officer brief: the app reads the district's numbers and Gemini 3.8 Flash on Vertex AI writes the brief. Frame 4, a voice call: audio goes over the WebSocket to Gemini Live, which calls data tools and searches the cited knowledge base, then explains why; audio and tool calls travel both ways. "
+                   "Frame 5, delivery: GitHub, Cloud Build, Artifact Registry, then a new Cloud Run revision.")
 
 
 def slide9(s):
