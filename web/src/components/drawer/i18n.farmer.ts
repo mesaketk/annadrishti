@@ -6,6 +6,7 @@ import type { Lang } from '../../types'
 type Dict = Record<string, string>
 
 const en: Dict = {
+  'form.crops': 'Crops you grow', 'form.crops.hint': 'Pick all that you grow (1 to {n})', 'form.crops.max': 'You can pick up to {n} crops. Tap a crop again to remove it.',
   'form.water': 'Water / irrigation source',
   'tab.trends': 'Past years',
   'season.pick': 'Season',
@@ -31,6 +32,7 @@ const en: Dict = {
 }
 
 const hi: Dict = {
+  'form.crops': 'आप कौन सी फसलें उगाते हैं', 'form.crops.hint': 'जितनी उगाते हैं सब चुनें (1 से {n})', 'form.crops.max': 'आप अधिकतम {n} फसलें चुन सकते हैं। हटाने के लिए फसल पर फिर दबाएँ।',
   'form.water': 'पानी / सिंचाई का स्रोत', 'tab.trends': 'पिछले साल', 'season.pick': 'मौसम',
   'ask.fab': 'सवाल पूछें', 'ask.input': 'अपना सवाल लिखें…', 'ask.label': 'आपका सवाल', 'ask.answer': 'आपका जवाब',
   'ask.note': 'जवाब आपके ज़िले के आँकड़ों से', 'ask.thinking': 'सोच रहा है…', 'ask.send': 'भेजें',
@@ -54,6 +56,7 @@ const hi: Dict = {
 }
 
 const mr: Dict = {
+  'form.crops': 'तुम्ही कोणती पिके घेता', 'form.crops.hint': 'घेत असलेली सर्व निवडा (1 ते {n})', 'form.crops.max': 'तुम्ही जास्तीत जास्त {n} पिके निवडू शकता. काढण्यासाठी पिकावर पुन्हा दाबा.',
   'form.water': 'पाणी / सिंचनाचा स्रोत', 'tab.trends': 'मागील वर्षे', 'season.pick': 'हंगाम',
   'ask.fab': 'प्रश्न विचारा', 'ask.input': 'तुमचा प्रश्न लिहा…', 'ask.label': 'तुमचा प्रश्न', 'ask.answer': 'तुमचे उत्तर',
   'ask.note': 'उत्तरे तुमच्या जिल्ह्याच्या माहितीवरून', 'ask.thinking': 'विचार करत आहे…', 'ask.send': 'पाठवा',
@@ -77,6 +80,7 @@ const mr: Dict = {
 }
 
 const te: Dict = {
+  'form.crops': 'మీరు పండించే పంటలు', 'form.crops.hint': 'మీరు పండించేవన్నీ ఎంచుకోండి (1 నుండి {n})', 'form.crops.max': 'మీరు గరిష్టంగా {n} పంటలు ఎంచుకోవచ్చు. తీసివేయడానికి పంటను మళ్ళీ నొక్కండి.',
   'form.water': 'నీరు / సాగునీటి వనరు', 'tab.trends': 'గత సంవత్సరాలు', 'season.pick': 'సీజన్',
   'ask.fab': 'ప్రశ్న అడగండి', 'ask.input': 'మీ ప్రశ్న రాయండి…', 'ask.label': 'మీ ప్రశ్న', 'ask.answer': 'మీ జవాబు',
   'ask.note': 'జవాబులు మీ జిల్లా సమాచారం నుంచి', 'ask.thinking': 'ఆలోచిస్తోంది…', 'ask.send': 'పంపండి',
@@ -100,10 +104,10 @@ const te: Dict = {
 }
 
 // short labels only
-const bn: Dict = { 'form.water': 'জল / সেচের উৎস', 'tab.trends': 'আগের বছরগুলো', 'season.pick': 'মরসুম', 'ask.fab': 'প্রশ্ন করুন', 'ask.input': 'আপনার প্রশ্ন লিখুন…', 'ask.label': 'আপনার প্রশ্ন', 'help.mind': 'মন খারাপ বা হতাশ? টেলি-মানস 14416', 'help.mind.d': 'বিনামূল্যে, যেকোনো সময়, আপনার ভাষায়' }
-const ta: Dict = { 'form.water': 'நீர் / பாசன ஆதாரம்', 'tab.trends': 'கடந்த ஆண்டுகள்', 'season.pick': 'பருவம்', 'ask.fab': 'கேள்வி கேளுங்கள்', 'ask.input': 'உங்கள் கேள்வியை எழுதுங்கள்…', 'ask.label': 'உங்கள் கேள்வி', 'help.mind': 'மனம் சோர்வா? டெலி-மானஸ் 14416', 'help.mind.d': 'இலவசம், எப்போதும், உங்கள் மொழியில்' }
-const kn: Dict = { 'form.water': 'ನೀರು / ನೀರಾವರಿ ಮೂಲ', 'tab.trends': 'ಹಿಂದಿನ ವರ್ಷಗಳು', 'season.pick': 'ಹಂಗಾಮು', 'ask.fab': 'ಪ್ರಶ್ನೆ ಕೇಳಿ', 'ask.input': 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ…', 'ask.label': 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ', 'help.mind': 'ಮನಸ್ಸು ಭಾರವೇ? ಟೆಲಿ-ಮಾನಸ್ 14416', 'help.mind.d': 'ಉಚಿತ, ಯಾವಾಗ ಬೇಕಾದರೂ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ' }
-const gu: Dict = { 'form.water': 'પાણી / સિંચાઈનો સ્ત્રોત', 'tab.trends': 'પાછલાં વર્ષો', 'season.pick': 'ઋતુ', 'ask.fab': 'પ્રશ્ન પૂછો', 'ask.input': 'તમારો પ્રશ્ન લખો…', 'ask.label': 'તમારો પ્રશ્ન', 'help.mind': 'મન ઉદાસ કે નિરાશ? ટેલી-માનસ 14416', 'help.mind.d': 'મફત, ગમે ત્યારે, તમારી ભાષામાં' }
-const or: Dict = { 'form.water': 'ପାଣି / ଜଳସେଚନ ଉତ୍ସ', 'tab.trends': 'ଗତ ବର୍ଷଗୁଡ଼ିକ', 'season.pick': 'ଋତୁ', 'ask.fab': 'ପ୍ରଶ୍ନ ପଚାରନ୍ତୁ', 'ask.input': 'ଆପଣଙ୍କ ପ୍ରଶ୍ନ ଲେଖନ୍ତୁ…', 'ask.label': 'ଆପଣଙ୍କ ପ୍ରଶ୍ନ', 'help.mind': 'ମନ ଦୁଃଖୀ ବା ନିରାଶ? ଟେଲି-ମାନସ 14416', 'help.mind.d': 'ମାଗଣା, ଯେକୌଣସି ସମୟରେ, ଆପଣଙ୍କ ଭାଷାରେ' }
+const bn: Dict = { 'form.water': 'জল / সেচের উৎস', 'tab.trends': 'আগের বছরগুলো', 'season.pick': 'মরসুম', 'ask.fab': 'প্রশ্ন করুন', 'ask.input': 'আপনার প্রশ্ন লিখুন…', 'ask.label': 'আপনার প্রশ্ন', 'help.mind': 'মন খারাপ বা হতাশ? টেলি-মানস 14416', 'help.mind.d': 'বিনামূল্যে, যেকোনো সময়, আপনার ভাষায়', 'form.crops': 'আপনি কোন ফসল চাষ করেন', 'form.crops.hint': 'যা যা চাষ করেন সব বেছে নিন (১ থেকে {n})', 'form.crops.max': 'সর্বোচ্চ {n}টি ফসল বাছতে পারবেন। বাদ দিতে ফসলটিতে আবার চাপুন।' }
+const ta: Dict = { 'form.water': 'நீர் / பாசன ஆதாரம்', 'tab.trends': 'கடந்த ஆண்டுகள்', 'season.pick': 'பருவம்', 'ask.fab': 'கேள்வி கேளுங்கள்', 'ask.input': 'உங்கள் கேள்வியை எழுதுங்கள்…', 'ask.label': 'உங்கள் கேள்வி', 'help.mind': 'மனம் சோர்வா? டெலி-மானஸ் 14416', 'help.mind.d': 'இலவசம், எப்போதும், உங்கள் மொழியில்', 'form.crops': 'நீங்கள் பயிரிடும் பயிர்கள்', 'form.crops.hint': 'பயிரிடுவதை எல்லாம் தேர்ந்தெடுங்கள் (1 முதல் {n})', 'form.crops.max': 'அதிகபட்சம் {n} பயிர்கள் தேர்ந்தெடுக்கலாம். நீக்க பயிரை மீண்டும் தொடுங்கள்.' }
+const kn: Dict = { 'form.water': 'ನೀರು / ನೀರಾವರಿ ಮೂಲ', 'tab.trends': 'ಹಿಂದಿನ ವರ್ಷಗಳು', 'season.pick': 'ಹಂಗಾಮು', 'ask.fab': 'ಪ್ರಶ್ನೆ ಕೇಳಿ', 'ask.input': 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ…', 'ask.label': 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ', 'help.mind': 'ಮನಸ್ಸು ಭಾರವೇ? ಟೆಲಿ-ಮಾನಸ್ 14416', 'help.mind.d': 'ಉಚಿತ, ಯಾವಾಗ ಬೇಕಾದರೂ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ', 'form.crops': 'ನೀವು ಬೆಳೆಯುವ ಬೆಳೆಗಳು', 'form.crops.hint': 'ನೀವು ಬೆಳೆಯುವ ಎಲ್ಲವನ್ನೂ ಆರಿಸಿ (1 ರಿಂದ {n})', 'form.crops.max': 'ಗರಿಷ್ಠ {n} ಬೆಳೆಗಳನ್ನು ಆರಿಸಬಹುದು. ತೆಗೆಯಲು ಬೆಳೆಯನ್ನು ಮತ್ತೆ ಒತ್ತಿ.' }
+const gu: Dict = { 'form.water': 'પાણી / સિંચાઈનો સ્ત્રોત', 'tab.trends': 'પાછલાં વર્ષો', 'season.pick': 'ઋતુ', 'ask.fab': 'પ્રશ્ન પૂછો', 'ask.input': 'તમારો પ્રશ્ન લખો…', 'ask.label': 'તમારો પ્રશ્ન', 'help.mind': 'મન ઉદાસ કે નિરાશ? ટેલી-માનસ 14416', 'help.mind.d': 'મફત, ગમે ત્યારે, તમારી ભાષામાં', 'form.crops': 'તમે ઉગાડો છો તે પાકો', 'form.crops.hint': 'જે ઉગાડો છો તે બધા પસંદ કરો (1 થી {n})', 'form.crops.max': 'વધુમાં વધુ {n} પાક પસંદ કરી શકો. કાઢવા માટે પાક ફરી દબાવો.' }
+const or: Dict = { 'form.water': 'ପାଣି / ଜଳସେଚନ ଉତ୍ସ', 'tab.trends': 'ଗତ ବର୍ଷଗୁଡ଼ିକ', 'season.pick': 'ଋତୁ', 'ask.fab': 'ପ୍ରଶ୍ନ ପଚାରନ୍ତୁ', 'ask.input': 'ଆପଣଙ୍କ ପ୍ରଶ୍ନ ଲେଖନ୍ତୁ…', 'ask.label': 'ଆପଣଙ୍କ ପ୍ରଶ୍ନ', 'help.mind': 'ମନ ଦୁଃଖୀ ବା ନିରାଶ? ଟେଲି-ମାନସ 14416', 'help.mind.d': 'ମାଗଣା, ଯେକୌଣସି ସମୟରେ, ଆପଣଙ୍କ ଭାଷାରେ', 'form.crops': 'ଆପଣ ଚାଷ କରୁଥିବା ଫସଲ', 'form.crops.hint': 'ଯାହା ଚାଷ କରନ୍ତି ସବୁ ବାଛନ୍ତୁ (1 ରୁ {n})', 'form.crops.max': 'ସର୍ବାଧିକ {n} ଫସଲ ବାଛିପାରିବେ। ହଟାଇବାକୁ ଫସଲକୁ ପୁଣି ଦବାନ୍ତୁ।' }
 
 export const FARMER: Partial<Record<Lang, Dict>> = { en, hi, mr, te, bn, ta, kn, gu, or }

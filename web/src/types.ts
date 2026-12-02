@@ -22,7 +22,9 @@ export type Water = 'rainfed' | 'partial' | 'irrigated'
 export interface FarmerProfile {
   holding: Holding
   water: Water
-  crop: string            // one of district top crops, or 'other'
+  crop: string            // first selected crop (kept for backward compatibility), or 'other'
+  /** All crops the farmer grows (1 to 5). Sent alongside `crop`. */
+  crops?: string[]
   livestock: boolean
   tenant: boolean
 }
@@ -120,6 +122,19 @@ export interface Actions {
   priority_rank_state: number | null
   priority_rank_national: number | null
 }
+/** Optional: how much to trust the band. Produced by the pipeline; rendered only when present. */
+export interface Confidence {
+  band_stability?: number | null
+  level?: 'high' | 'medium' | 'low' | string | null
+  margin?: number | null
+  nearest_line?: 'watch' | 'act_now' | string | null
+  side?: 'above' | 'below' | string | null
+  model_agreement?: 'agree' | 'differ' | boolean | null
+  data_flags?: Record<string, unknown> | string[] | null
+  reasons?: string[] | null
+}
+/** Optional: why each action is recommended, with the numbers that drive it. */
+export interface ActionWhy { why?: string | null; inputs?: Record<string, unknown> | null; formula?: string | null }
 export interface Risk {
   score: number | null
   band: Band | null
@@ -129,6 +144,8 @@ export interface Risk {
   expected_yield_shock_pct: number | null
   drivers: Driver[]
   actions?: Actions | null
+  confidence?: Confidence | null
+  actions_why?: Record<string, ActionWhy> | null
 }
 export interface District {
   lgd: number

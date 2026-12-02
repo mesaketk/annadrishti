@@ -117,7 +117,7 @@ function AppV2() {
   const body = (() => {
     if (loading) return <div className="grid min-h-[40vh] place-items-center"><Spinner label="Loading district data…" /></div>
     if (error) return <div className="grid min-h-[40vh] place-items-center p-8 text-center text-lg text-ad-act">Could not load data: {error}</div>
-    if (page === 'how') return <HowPage />
+    if (page === 'how') return <HowPage onMethods={() => setMethods(true)} />
     if (page === 'planner') return <IndiaPage />
     if (page === 'officer') return lgd != null ? <DistrictPage lgd={lgd} /> : <div className="grid min-h-[40vh] place-items-center"><Spinner label="Finding your district…" /></div>
     if (page === 'ask') return <VoicePage lgd={lgd ?? useStore.getState().myLgd ?? undefined} />

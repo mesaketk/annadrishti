@@ -5,6 +5,7 @@ import { useStore } from '../../lib/store'
 import type { Department } from '../../types'
 import { DepartmentBriefing } from '../advisory'
 import PrepositionCard from './Actions'
+import { ConfidenceBadge } from './Confidence'
 import OverviewTab from './OverviewTab'
 import { driversOf, headline, outlookPhrase, seasonName, seasonWhen } from './copy'
 import { OfficerTrends } from './TrendsTab'
@@ -63,6 +64,7 @@ export default function DistrictOfficerView({ lgd, department, year, onClose }: 
           {onClose && <IconButton icon="close" label="Close district details" onClick={onClose} className="-mr-1" />}
         </div>
         <p className="mt-3 md-body text-on-surface" data-testid="headline">{sentence}</p>
+        <ConfidenceBadge r={r} className="mt-2" />
       </header>
       <Tabs tabs={TABS} value={tab} onChange={setTab} idPrefix={idp} label="District details" />
       <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4" key={lgd}>

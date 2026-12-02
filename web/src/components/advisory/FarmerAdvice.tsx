@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, getAdvisory, getAdvisoryAudio } from '../../lib/api'
-import { defaultProfile, profileKey } from '../../lib/extra'
+import { MAX_CROPS, defaultProfile, profileCrops, profileKey } from '../../lib/extra'
 import { useStore } from '../../lib/store'
 import { useScenario } from '../../lib/useScenario'
 import type { District, FarmerProfile, Holding, Lang, Water } from '../../types'
@@ -34,6 +34,28 @@ function Chips<T extends string>({ label, value, options, onChange }: { label: s
     </fieldset>
   )
 }
+/** Multi-select toggle chips: at least `min`, at most `max` selected. */
+function MultiChips({ label, hint, values, options, max, min = 1, onChange, maxNote }: {
+  label: string; hint: string; values: string[]; options: { id: string; label: string }[]; max: number; min?: number; onChange: (v: string[]) => void; maxNote: string
+}) {
+  const full = values.length >= max
+  const toggle = (id: string) => {
+    if (values.includes(id)) { if (values.length > min) onChange(values.filter((v) => v !== id)) }
+    else if (!full) onChange([...values, id])
+  }
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-1 md-title-medium text-on-surface">{label}</legend>
+      <p className="mb-3 md-body-small text-muted" aria-live="polite">{full ? maxNote : hint}</p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+        {options.map((o) => {
+          const on = values.includes(o.id)
+          return <Chip key={o.id} size="lg" aria-pressed={on} selected={on} disabled={!on && full} onClick={() => toggle(o.id)}>{o.label}</Chip>
+        })}
+      </div>
+    </fieldset>
+  )
+}
 function YesNo({ label, value, lang, onChange }: { label: string; value: boolean; lang: Lang; onChange: (v: boolean) => void }) {
   return <Chips label={label} value={value ? 'y' : 'n'} onChange={(v) => onChange(v === 'y')} options={[{ id: 'n', label: t(lang, 'no') }, { id: 'y', label: t(lang, 'yes') }]} />
 }
@@ -51,8 +73,16 @@ export default function FarmerAdvice({ d, scenarioKey, lang, onLanguageChange }:
   const crops = useMemo(() => [...new Set(cropsForSeason(d, season).map((c) => c.crop))], [d, season])
   // keep the selected crop valid when the season (and so the crop list) changes
   useEffect(() => {
-    setProfile((p) => (p.crop === 'other' || crops.includes(p.crop) || !crops.length ? p : { ...p, crop: crops[0] }))
+    setProfile((p) => {
+      if (!crops.length) return p
+      const cur = profileCrops(p)
+      const valid = cur.filter((c) => c === 'other' || crops.includes(c))
+      if (valid.length === cur.length) return p
+      const next = valid.length ? valid : [crops[0]]
+      return { ...p, crop: next[0], crops: next }
+    })
   }, [crops])
+  const setCrops = (v: string[]) => { setProfile((p) => ({ ...p, crop: v[0], crops: v })); setErr(null) }
   const set = <K extends keyof FarmerProfile>(k: K, v: FarmerProfile[K]) => { setProfile((p) => ({ ...p, [k]: v })); setErr(null) }
 
   const run = useCallback(async (force = false) => {
@@ -81,7 +111,9 @@ export default function FarmerAdvice({ d, scenarioKey, lang, onLanguageChange }:
         <h3 className="md-title-large text-on-surface">{t(lang, 'form.title')}</h3>
         <Chips label={t(lang, 'form.holding')} value={profile.holding} onChange={(v) => set('holding', v)} options={HOLDINGS.map((h) => ({ id: h, label: t(lang, `holding.${h}`) }))} />
         <Chips label={t(lang, 'form.water')} value={profile.water} onChange={(v) => set('water', v)} options={WATERS.map((w) => ({ id: w, label: t(lang, `water.${w}`) }))} />
-        <Chips label={t(lang, 'form.crop')} value={profile.crop} onChange={(v) => set('crop', v)} options={[...crops.map((c) => ({ id: c, label: c })), { id: 'other', label: t(lang, 'crop.other') }]} />
+        <MultiChips label={t(lang, 'form.crops')} hint={t(lang, 'form.crops.hint', { n: MAX_CROPS })} maxNote={t(lang, 'form.crops.max', { n: MAX_CROPS })}
+          values={profileCrops(profile)} max={MAX_CROPS} onChange={setCrops}
+          options={[...crops.map((c) => ({ id: c, label: c })), { id: 'other', label: t(lang, 'crop.other') }]} />
         <YesNo label={t(lang, 'form.livestock')} value={profile.livestock} lang={lang} onChange={(v) => set('livestock', v)} />
         <YesNo label={t(lang, 'form.tenant')} value={profile.tenant} lang={lang} onChange={(v) => set('tenant', v)} />
         <div className="space-y-2">

@@ -133,14 +133,17 @@ export const DEPARTMENTS: { id: Department; label: string; short: string }[] = [
 export const LANG_NAMES: Record<Lang, string> = {
   en: 'English', hi: 'Hindi', mr: 'Marathi', te: 'Telugu', bn: 'Bengali', ta: 'Tamil', kn: 'Kannada', gu: 'Gujarati', or: 'Odia',
 }
-export const defaultProfile = (d: District): FarmerProfile => ({
-  holding: 'small', water: 'rainfed', crop: d.crops?.top?.[0]?.crop ?? 'other', livestock: false, tenant: false,
-})
-export const profileKey = (p: FarmerProfile) => `${p.holding}.${p.water}.${p.crop}.${+p.livestock}.${+p.tenant}`
+export const MAX_CROPS = 5
+export const profileCrops = (p: FarmerProfile): string[] => (p.crops && p.crops.length ? p.crops : [p.crop])
+export const defaultProfile = (d: District): FarmerProfile => {
+  const c = d.crops?.top?.[0]?.crop ?? 'other'
+  return { holding: 'small', water: 'rainfed', crop: c, crops: [c], livestock: false, tenant: false }
+}
+export const profileKey = (p: FarmerProfile) => `${p.holding}.${p.water}.${[...profileCrops(p)].sort().join('+')}.${+p.livestock}.${+p.tenant}`
 export function profileTitle(p: FarmerProfile, lang: Lang): string {
   const h = HOLDINGS.find((x) => x.id === p.holding)?.short ?? p.holding
   const w = p.water === 'partial' ? 'partly irrigated' : p.water
-  const parts = [h, w, p.crop === 'other' ? 'other crop' : p.crop]
+  const parts = [h, w, profileCrops(p).map((c) => (c === 'other' ? 'other crop' : c)).join(', ')]
   if (p.livestock) parts.push('livestock')
   if (p.tenant) parts.push('tenant')
   parts.push(LANG_NAMES[lang])

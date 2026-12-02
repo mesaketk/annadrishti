@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { actionItems } from '../../components/drawer/Actions'
 import { leadDate } from '../../components/drawer/copy'
+import { ActionWhyLine, whyFor } from '../../components/drawer/Confidence'
 import { STATUS_LABEL, tracker, useTracker } from '../../lib/tracker'
 import type { Department, District } from '../../types'
 import { DEPT_CHIPS } from './depts'
@@ -89,6 +90,7 @@ export default function ActionList({ d, risk, seasonId, seasonName, dept }: { d:
               <div className="min-w-0">
                 <div className="text-[13px] font-semibold uppercase tracking-[0.06em] text-ad-muted">{DEPT_CHIPS.find((x) => x.id === it.dept)?.label ?? it.dept}{lead ? ` · ${lead}` : ''}</div>
                 <div className="mt-1 text-[18px] leading-snug"><b className="font-semibold">{it.qty}</b> · {it.what}</div>
+                <ActionWhyLine w={whyFor(risk, it.field)} className="mt-2" />
               </div>
               <button type="button" aria-pressed={on} onClick={() => toggle(text, it.dept)}
                 className={`${btnLine} min-w-[112px] border border-ad-ink ${on ? 'bg-ad-ink text-ad-card' : 'bg-transparent text-ad-ink hover:bg-ad-band'}`}>

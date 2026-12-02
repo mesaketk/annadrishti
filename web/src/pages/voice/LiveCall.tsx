@@ -5,7 +5,7 @@ import { useStore } from '../../lib/store'
 import { useScenario } from '../../lib/useScenario'
 import { isVoiceLang, type PictureId, type VoiceLang } from '../../lib/voice'
 import Pictogram from './Pictogram'
-import { AUTO, LANGS, LIVE, PICTURE_WORDS, STR, SUPPORT } from './strings'
+import { AUTO, FARM, LANGS, LIVE, PICTURE_WORDS, STR, SUPPORT } from './strings'
 
 const ACCENT = '#234A7A'
 const FOCUS = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ad-model'
@@ -18,6 +18,7 @@ const CSS = `
 
 type Phase = 'idle' | 'connecting' | 'incall' | 'ended'
 interface Msg { id: number; who: 'you' | 'agent'; text: string; done: boolean; unverified?: string[]; grounded?: boolean; first?: boolean }
+interface Farm { crops: string[]; stage?: string; water?: string; holding?: string }
 interface Handoff { label: string; phone: string }
 
 /** Transcription may arrive as deltas or as the running text: replace if it extends, otherwise append. */
@@ -26,6 +27,31 @@ function merge(prev: string, next: string): string {
   if (next.startsWith(prev)) return next
   if (prev.startsWith(next)) return prev
   return /^[\s.,?!।]/.test(next) ? prev + next : prev + ' ' + next
+}
+
+/** "What I know about your farm": fills in as the agent's `profile` frames arrive. */
+function FarmStrip({ farm, lang }: { farm: Farm; lang: VoiceLang }) {
+  const f = FARM[lang]
+  const rows: [string, string[]][] = []
+  if (farm.crops.length) rows.push([f.crops, farm.crops])
+  if (farm.water) rows.push([f.water, [f.waterV[farm.water] ?? farm.water]])
+  if (farm.holding) rows.push([f.land, [f.landV[farm.holding] ?? farm.holding]])
+  if (farm.stage) rows.push([f.stage, [f.stageV[farm.stage] ?? farm.stage]])
+  return (
+    <section aria-label={f.title} data-testid="farm-strip" className="rounded-xl border border-ad-rule bg-ad-card px-3 py-2">
+      <div className="text-xs font-semibold text-ad-muted">{f.title}</div>
+      {rows.length === 0 ? <p className="m-0 mt-1 text-sm text-ad-muted">{f.empty}</p> : (
+        <dl className="m-0 mt-1 flex flex-col gap-1" aria-live="polite">
+          {rows.map(([k, vals]) => (
+            <div key={k} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <dt className="text-xs text-ad-muted min-w-[52px]">{k}</dt>
+              {vals.map((v) => <dd key={v} className="m-0 rounded-full border border-ad-edge bg-ad-paper px-2.5 py-0.5 text-[15px]" style={{ overflowWrap: 'anywhere' }}>{v}</dd>)}
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  )
 }
 
 const fmt = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`
@@ -66,6 +92,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
   const [pickOpen, setPickOpen] = useState(false)
   const [note, setNote] = useState('')
   const [sugs, setSugs] = useState<string[]>([])
+  const [farm, setFarm] = useState<Farm>({ crops: [] })
 
   const call = useRef<Call | null>(null)
   const idc = useRef(0)
@@ -74,7 +101,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
   const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => () => { call.current?.destroy(); call.current = null }, [])
-  useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }) }, [msgs, step, handoff, support])
+  useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' }) }, [msgs, step, handoff, support])
 
   useEffect(() => {
     if (phase !== 'connecting') { setWords(false); return }
@@ -111,7 +138,13 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
         break
       case 'suggestions': setSugs((e.items ?? []).filter((x) => typeof x === 'string' && x.trim()).slice(0, 3)); break
       case 'said': setStep(''); upsert('agent', e.text, e.final); break
-      case 'step': setStep(e.label); break
+      case 'step': setStep(typeof e.label === 'string' && e.label.trim() ? e.label.trim().replace(/[.…]+$/, '') : FARM[lang].looking); break
+      case 'profile': {
+        const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
+        const crops = Array.isArray(e.crops) ? e.crops.filter((c): c is string => typeof c === 'string' && !!c.trim()).map((c) => c.trim()).slice(0, 5) : undefined
+        setFarm((f) => ({ crops: crops && crops.length ? crops : f.crops, stage: str(e.stage) ?? f.stage, water: str(e.water) ?? f.water, holding: str(e.holding) ?? f.holding }))
+        break
+      }
       case 'turn_done':
         setStep('')
         setMsgs((cur) => {
@@ -134,7 +167,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
 
   const start = () => {
     if (lgd == null || call.current) return
-    setMsgs([]); setSugs([]); setStep(''); setHandoff(null); setSupport([]); setIssue(''); setReason(''); setMuted(false); setSpeaking(false); setNote('')
+    setMsgs([]); setSugs([]); setStep(''); setFarm({ crops: [] }); setHandoff(null); setSupport([]); setIssue(''); setReason(''); setMuted(false); setSpeaking(false); setNote('')
     setPhase('connecting')
     const c = new Call(lgd, auto ? 'auto' : lang, gkey || undefined, {
       onEvent,
@@ -237,6 +270,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
                   <div className="text-sm text-ad-muted tabular-nums">{fmt(elapsed)} · {fmt(maxS - elapsed)} {t.left}</div>
                 </div>
               </div>
+              <FarmStrip farm={farm} lang={lang} />
             </>
           )}
 

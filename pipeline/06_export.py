@@ -170,6 +170,7 @@ buf = json.load(open(ART / "buffer_stocks.json"))
 gee = json.load(open(ART / "gee_live.json")) if (ART / "gee_live.json").exists() else None
 # v10: short-range outlook from ECMWF open data via Open-Meteo (05c_openmeteo_live.py) + the benchmark's rule verdicts (18_bench_openmeteo.py)
 FC = json.load(open(ART / "forecast_live.json", encoding="utf-8")) if (ART / "forecast_live.json").exists() else None
+CONF = json.load(open(ART / "band_confidence.json", encoding="utf-8")) if (ART / "band_confidence.json").exists() else None
 FC_RULES = {"headline": "ifs", "label": "indicative", "show_tmax": False}      # conservative defaults until the benchmark has run
 _fcb = ART / "benchmarks" / "openmeteo_forecast.json"
 if _fcb.exists():
@@ -503,6 +504,22 @@ for d_ in D:
     eco = economics_block(d_["lgd"])
     if d_["crops"] is not None:
         d_["crops"]["economics"] = eco
+# v10 (SCHEMA Addendum S): confidence of each band and the reason behind each action, from pipeline/19_confidence.py (artifacts/band_confidence.json).
+# Additive: risk[key].confidence and risk[key].actions_why[action] = {"why": sentence}. A block is attached only if its band still matches the export.
+if CONF is not None:
+    _cd = CONF.get("districts") or {}
+    _n_att = 0
+    for d_ in D:
+        _c = _cd.get(str(d_["lgd"])) or {}
+        for k_, o_ in (d_.get("risk") or {}).items():
+            b_ = _c.get(k_)
+            if not (o_ and b_):
+                continue
+            if b_.get("confidence"):
+                o_["confidence"] = b_["confidence"]; _n_att += 1
+            if b_.get("actions_why"):
+                o_["actions_why"] = {a_: {"why": w_.get("why")} for a_, w_ in b_["actions_why"].items() if w_.get("why")}
+    print(f"[{time.time() - T0:5.1f}s] confidence attached to {_n_att} district-scenario blocks")
 D = clean(D)
 assert len(D) == 753 and len({d["lgd"] for d in D}) == 753
 def _trim(n):
@@ -772,6 +789,10 @@ def _model_change():
                     "top1": [top1(Db, key), top1(D, key)], "kalaburagi": {"v6": kal(Db, key), "v7": kal(D, key)}}
     return out
 kp["model_change"] = _model_change()
+if CONF is not None:    # v10 (Addendum S): what "confidence" means and how the score did in past bad years
+    _cm = CONF.get("meta") or {}
+    kp["confidence_meta"] = {"definitions": _cm.get("definitions"), "level_rule": _cm.get("level_rule"), "season_note": _cm.get("season_note"),
+                             "n_perturb": _cm.get("n_perturb"), "action_formulas": _cm.get("action_formulas"), "source": "pipeline/19_confidence.py"}
 if FC is not None:      # v10 (Addendum Q): source, credit and status of the 7-day outlook (new top-level key, nothing else changes)
     kp["short_range_forecast"] = {"as_of": FC.get("as_of"), "window": FC.get("window"), "days": FC.get("days"), "source": FC.get("source"),
                                   "attribution": FC.get("attribution"), "attribution_url": "https://open-meteo.com/", "licence": FC.get("licence"),

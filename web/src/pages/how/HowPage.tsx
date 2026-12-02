@@ -4,12 +4,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from '../../components/shell/Link'
 import { getActions } from '../../lib/api'
+import { replaceQuery } from '../../lib/route'
 import { AI_MODEL_COUNT, DATASET_COUNT, OUTPUTS, type FactCtx, type SourceId } from '../../lib/lineage'
 import { dominantPhase, globalKey, outlookOf, riskAt } from '../../lib/scenario'
 import { useStore } from '../../lib/store'
 import type { District } from '../../types'
 import DistrictWalk from './DistrictWalk'
 import FlowDiagram from './FlowDiagram'
+import HowPageClassic from './HowPageClassic'
+import TestedLimits from './TestedLimits'
 import { Glyph, type GlyphId } from './glyphs'
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
@@ -56,7 +59,21 @@ function CountUp({ to }: { to: number }) {
 const OUT_GLYPH: Record<string, GlyphId> = { map: 'map', brief: 'brief', farmer: 'farmer' }
 const OUT_HINT: Record<string, string> = { map: 'Which districts need help first', brief: 'What each department should do', farmer: 'Ask by voice, in your language' }
 
-export default function HowPage(_props: Record<string, unknown>) {
+export default function HowPage({ onMethods }: { onMethods?: () => void }) {
+  const [classic, setClassic] = useState(() => { try { return new URLSearchParams(window.location.search).get('view') === 'classic' } catch { return false } })
+  const setView = (c: boolean) => { setClassic(c); replaceQuery((q) => { if (c) q.set('view', 'classic'); else q.delete('view') }) }
+  if (classic) {
+    return (
+      <>
+        <div className="mx-auto max-w-[1360px] px-4 pt-4 sm:px-10"><button type="button" onClick={() => setView(false)} className="min-h-[44px] text-[16px] font-semibold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ad-model">← Back to the simple view</button></div>
+        <HowPageClassic />
+      </>
+    )
+  }
+  return <HowBody onMethods={onMethods} onClassic={() => setView(true)} />
+}
+
+function HowBody({ onMethods, onClassic }: { onMethods?: () => void; onClassic: () => void }) {
   const { kpis, districts, byLgd, season } = useStore()
   const top = useTopDistricts(3)
   const [picked, setPicked] = useState<number | null>(null)
@@ -111,6 +128,8 @@ export default function HowPage(_props: Record<string, unknown>) {
         <FlowDiagram ctx={ctx} srcValue={srcValue} />
       </section>
 
+      <TestedLimits kpis={kpis} onMethods={onMethods} />
+
       <section aria-labelledby="how-walk" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h2 id="how-walk" className="m-0 font-display text-[clamp(26px,3vw,36px)] font-medium">Follow one district</h2>
@@ -132,7 +151,8 @@ export default function HowPage(_props: Record<string, unknown>) {
             </Link>
           ))}
         </div>
-        <p className="m-0 text-[14px] text-ad-muted">All data is public. Numbers are scenarios built from past years, not exact forecasts.</p>
+        <p className="m-0 text-[14px] text-ad-muted">All data is public. Numbers are scenarios built from past years, not exact forecasts. Weather data by <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a>.</p>
+        <p className="m-0"><button type="button" onClick={onClassic} className="min-h-[44px] text-[15px] text-ad-muted underline underline-offset-2 hover:text-ad-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ad-model">Open the classic version of this page</button></p>
       </section>
     </div>
   )

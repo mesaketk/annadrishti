@@ -64,8 +64,9 @@ export const MODELS: ModelNode[] = [
       return `${d.district}, next 7 days: about ${Math.round(mm)} mm of rain${both}.`
     } },
   { id: 'lgbm', name: 'Harvest model', maker: 'LightGBM',
-    what: 'Learns how rain, heat and El Niño hit each district’s harvest', ins: ['imd', 'enso', 'crops', 'cgwb'],
+    what: 'LightGBM gives the harvest number. The past El Niño years explain it. For rabi it also uses crop-specific water and heat', ins: ['imd', 'enso', 'crops', 'cgwb'],
     outs: ['map', 'brief', 'farmer'],
+    note: 'The number comes from LightGBM; the past El Niño years are the explanation, not the number.',
     fact: ({ kpis, d, scenarioKey, seasonLabel }) => {
       const st: any = (kpis as any)?.models?.skill_table
       const lg = Array.isArray(st) ? st.find((r: any) => r.model === 'lgbm') : null
@@ -79,12 +80,12 @@ export const MODELS: ModelNode[] = [
     } },
   { id: 'timesfm', name: 'TimesFM', maker: 'Google · in BigQuery',
     what: 'A second opinion on the 2027 monsoon from 25 years of rainfall', ins: ['imd', 'enso'], outs: ['map'],
-    note: 'A second opinion; not in the risk score.',
-    fact: () => 'Shown next to the main forecast as a second opinion. We keep it out of the risk score because it is not yet accurate at district level.' },
+    note: 'Display only. In our tests it did worse than the long-run average, so it is not in the risk score.',
+    fact: () => 'Shown next to the main forecast as a second opinion, for display only. In our tests it did worse than simply using the long-run average, so it never changes a risk score.' },
   { id: 'gemini', name: 'Gemini', maker: 'Google',
-    what: 'Reads the numbers and writes a brief for each department; answers questions', ins: ALL_SOURCES,
+    what: 'Writes a brief for each department; the voice agent asks the farmer about their crops and looks up district data and a knowledge base', ins: ALL_SOURCES,
     outs: ['brief', 'farmer'],
-    fact: () => 'Gemini looks every number up in the data instead of guessing, then writes it in plain words for the food, health, farming and other departments.' },
+    fact: () => 'Gemini looks every number up in the data instead of guessing. On a call it asks the farmer which crops they grow and how they water them, then answers from district data and a knowledge base.' },
   { id: 'tts', name: 'Gemini voice', maker: 'Google', what: 'Speaks the advice in 9 Indian languages', ins: [],
     outs: ['farmer'],
     fact: () => 'A farmer who cannot read hears the same advice an officer reads, in Hindi, Kannada, Tamil and 6 more languages.' },
@@ -93,7 +94,7 @@ export const MODEL_BY_ID: Record<ModelId, ModelNode> = Object.fromEntries(MODELS
 
 export const OUTPUTS: { id: OutputId; who: string; name: string; href: '/planner' | '/officer' | '/farmer' }[] = [
   { id: 'map', who: 'State planners', name: 'India risk map, 753 districts', href: '/planner' },
-  { id: 'brief', who: 'District officers', name: 'A brief and actions for 7 departments', href: '/officer' },
+  { id: 'brief', who: 'District officers', name: 'A brief and actions for 7 departments, each with a confidence level and a reason', href: '/officer' },
   { id: 'farmer', who: 'Farmers', name: 'Advice they can hear and ask about', href: '/farmer' },
 ]
 

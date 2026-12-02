@@ -211,7 +211,7 @@ function mockAdvisory(d: District, audience: Audience, lang: Lang, sc: ScenarioK
     te: `**డెమో పాఠ్యం.** ${d.district} రైతు సోదరులారా: ఈ ఏడాది ఎల్ నినో వల్ల వర్షాలు తక్కువగా ఉండవచ్చు. ${top} లో తక్కువ కాలపు రకాలను ఎంచుకోండి, మొదటి మంచి వర్షానికి విత్తండి, పప్పుధాన్యాలు/చిరుధాన్యాల కోసం కొంత భూమి ఉంచండి. పంటల బీమా (PMFBY) గడువు లోపు నమోదు చేసుకోండి.`,
   }
   const p = opts.profile
-  const pre = p ? `*Profile: ${p.holding} · ${p.water} · ${p.crop}${p.livestock ? ' · livestock' : ''}${p.tenant ? ' · tenant' : ''}*\n\n` : ''
+  const pre = p ? `*Profile: ${p.holding} · ${p.water} · ${(p.crops && p.crops.length ? p.crops : [p.crop]).join(', ')}${p.livestock ? ' · livestock' : ''}${p.tenant ? ' · tenant' : ''}*\n\n` : ''
   return pre + (T[lang] ?? `${T.en}\n\n*(Demo text is only available in English, Hindi, Marathi and Telugu; language: ${lang})*`)
 }
 

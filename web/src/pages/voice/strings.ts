@@ -194,3 +194,35 @@ export const SUPPORT: Record<VoiceLang, { title: string; kcc: string; telemanas:
   mr: { title: 'मोफत मदत, कधीही', kcc: 'किसान कॉल सेंटर · पीक नुकसान, मदत, जिल्हा कार्यालय', telemanas: 'टेली-मानस · मन उदास किंवा निराश वाटल्यास', emergency: 'आपत्कालीन · कोणाच्या जीवाला धोका असल्यास' },
   te: { title: 'ఉచిత సహాయం, ఎప్పుడైనా', kcc: 'కిసాన్ కాల్ సెంటర్ · పంట నష్టం, సహాయం, జిల్లా కార్యాలయం', telemanas: 'టెలి-మానస్ · మనసు బాగాలేకపోతే', emergency: 'అత్యవసరం · ఎవరికైనా ప్రాణాపాయం ఉంటే' },
 }
+
+// "What I know about your farm" strip (agent `profile` frames) and the generic tool-step label. Machine-drafted; needs native-speaker review.
+export interface FarmStrings {
+  title: string; empty: string; crops: string; water: string; land: string; stage: string; looking: string
+  waterV: Record<string, string>; landV: Record<string, string>; stageV: Record<string, string>
+}
+export const FARM: Record<VoiceLang, FarmStrings> = {
+  en: {
+    title: 'What I know about your farm', empty: 'I will fill this in as we talk.', crops: 'Crops', water: 'Water', land: 'Land', stage: 'Stage', looking: 'Looking at your district’s data',
+    waterV: { rainfed: 'Rainfed', irrigated: 'Irrigated', partial: 'Partly irrigated' },
+    landV: { marginal: 'Less than 1 ha', small: '1 to 2 ha', medium_large: 'More than 2 ha' },
+    stageV: { planning: 'Planning', sown: 'Sown', growing: 'Growing', flowering: 'Flowering', harvest: 'Harvest', harvested: 'Harvested' },
+  },
+  hi: {
+    title: 'आपके खेत के बारे में मुझे क्या पता है', empty: 'बात करते हुए मैं इसे भरता जाऊँगा।', crops: 'फसलें', water: 'पानी', land: 'ज़मीन', stage: 'चरण', looking: 'आपके ज़िले के आँकड़े देख रहे हैं',
+    waterV: { rainfed: 'बारिश पर निर्भर', irrigated: 'सिंचित', partial: 'आंशिक सिंचित' },
+    landV: { marginal: '1 हेक्टेयर से कम', small: '1 से 2 हेक्टेयर', medium_large: '2 हेक्टेयर से ज़्यादा' },
+    stageV: { planning: 'योजना', sown: 'बुवाई हो गई', growing: 'फसल बढ़ रही है', flowering: 'फूल आ रहे हैं', harvest: 'कटाई', harvested: 'कट चुकी' },
+  },
+  mr: {
+    title: 'तुमच्या शेताबद्दल मला काय माहीत आहे', empty: 'बोलताना मी हे भरत जाईन.', crops: 'पिके', water: 'पाणी', land: 'जमीन', stage: 'टप्पा', looking: 'तुमच्या जिल्ह्याची आकडेवारी पाहत आहोत',
+    waterV: { rainfed: 'पावसावर अवलंबून', irrigated: 'सिंचित', partial: 'अंशतः सिंचित' },
+    landV: { marginal: '1 हेक्टरपेक्षा कमी', small: '1 ते 2 हेक्टर', medium_large: '2 हेक्टरपेक्षा जास्त' },
+    stageV: { planning: 'नियोजन', sown: 'पेरणी झाली', growing: 'पीक वाढत आहे', flowering: 'फुलोरा', harvest: 'कापणी', harvested: 'कापणी झाली' },
+  },
+  te: {
+    title: 'మీ పొలం గురించి నాకు తెలిసింది', empty: 'మాట్లాడుతూ ఇది నింపుతాను.', crops: 'పంటలు', water: 'నీరు', land: 'భూమి', stage: 'దశ', looking: 'మీ జిల్లా సమాచారం చూస్తున్నాం',
+    waterV: { rainfed: 'వర్షాధారం', irrigated: 'సాగునీటి సౌకర్యం', partial: 'కొంతవరకు సాగునీరు' },
+    landV: { marginal: '1 హెక్టారు కంటే తక్కువ', small: '1 నుండి 2 హెక్టార్లు', medium_large: '2 హెక్టార్లకు పైగా' },
+    stageV: { planning: 'ప్రణాళిక', sown: 'విత్తారు', growing: 'పెరుగుతోంది', flowering: 'పూత దశ', harvest: 'కోత', harvested: 'కోత అయింది' },
+  },
+}

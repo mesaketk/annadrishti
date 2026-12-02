@@ -1,6 +1,8 @@
 // District, "behind every number" (design/prototypes/Trace.dc.html + District.dc.html + BriefFlow.dc.html).
 import { useEffect, useMemo, useState } from 'react'
 import DistrictCombobox from '../../components/DistrictCombobox'
+import { ConfidenceBadge } from '../../components/drawer/Confidence'
+import { TopDrivers } from '../../components/drawer/Why'
 import SeasonOutlookCard from '../../components/drawer/SeasonOutlook'
 import { OfficerTrends } from '../../components/drawer/TrendsTab'
 import { useTimeseries } from '../../components/drawer/useTimeseries'
@@ -82,6 +84,7 @@ export default function DistrictPage({ lgd }: { lgd?: number }) {
             {badge && <span className={`rounded-full px-3.5 py-2 text-[15px] font-semibold ${badge.c}`} data-testid="badge">{badge.w}{rank != null ? ` · #${rank} in India` : ''}</span>}
           </div>
           <p className="mt-3 text-[18px] text-ad-ink-2">{seasonLabel || 'This season'} · {outlook}</p>
+          <ConfidenceBadge r={r} className="mt-2" />
           <div className="mt-4 w-full max-w-[320px]">
             <DistrictCombobox value={d.lgd} onPick={switchTo} ariaLabel="Change district" label="District" fieldBg="paper" />
           </div>
@@ -96,6 +99,13 @@ export default function DistrictPage({ lgd }: { lgd?: number }) {
       <section aria-label="Key numbers" className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((t) => <Tile key={t.id} t={t} showLineage={lineage} />)}
       </section>
+
+      {(r?.drivers?.length ?? 0) > 0 && band !== 'no_data' && (
+        <section aria-labelledby="why-h" className="mt-10" data-testid="why-district">
+          <h2 id="why-h" className="font-display text-[32px] font-medium leading-tight">Why this district</h2>
+          <div className="mt-4 max-w-[760px] rounded-xl border border-ad-rule bg-ad-card p-5 text-ad-ink"><TopDrivers d={d} r={r} n={3} /></div>
+        </section>
+      )}
 
       <RainShiftCard d={d} showLineage={lineage} />
 

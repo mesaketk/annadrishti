@@ -15,6 +15,8 @@ export type LiveEvent =
   | { type: 'handoff'; label: string; phone: string }
   /** the farmer sounded in distress: free helplines to show as call buttons */
   | { type: 'support'; items: { id: string; label: string; phone: string }[] }
+  /** what the agent has learned about the farm so far (any field may be missing; may repeat) */
+  | { type: 'profile'; crops?: string[]; stage?: string; water?: string; holding?: string; worry?: string }
   | { type: 'error'; error: string; fallback?: string }
   | { type: 'ended'; reason: 'user' | 'timeout' | 'limit' | string }
 
@@ -87,6 +89,7 @@ export class LiveCall {
       if (typeof m.data !== 'string') { this.play(m.data as ArrayBuffer); return }
       let e: LiveEvent
       try { e = JSON.parse(m.data) as LiveEvent } catch { return }
+      if (!e || typeof e !== 'object' || typeof (e as { type?: unknown }).type !== 'string') return
       if (e.type === 'ready') this.ready = true
       if (e.type === 'interrupted') this.flush()
       if (e.type === 'ended' || e.type === 'error') sawFinal = true
