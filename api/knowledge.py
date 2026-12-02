@@ -1,8 +1,12 @@
 """Knowledge base for the voice agent: JSON files in `api/kb/` + a small BM25 retriever (pure Python, offline).
 
-Entry: {id, crop, topic, stage, text_en, source_title, source_url, review_status}. The reviewed lines of
-`advice_lines.py` are added at load time (review_status "reviewed"). The agent paraphrases `text_en` in the farmer's
-language; numbers in an entry are quoted from the cited page and reach the grounding check through the tool result.
+Entry: {id, crop, topic, stage, region, text_en, source_title, source_url, review_status, numbers_verified,
+verification, verified_on[, verification_note, topic_sensitive, text_en_safe]}. The reviewed lines of `advice_lines.py`
+are added at load time (review_status "reviewed"). The agent paraphrases the text in the farmer's language.
+
+Numbers: only an entry whose `numbers_verified` is true (checked against the cited page, see docs/KB_VERIFICATION.md)
+may deliver digits, and never a pesticide dose (`topic_sensitive` == "pesticide_dose"). `present()` is the single
+place that decides what text the agent receives; everything else about an entry stays in the JSON.
 """
 from __future__ import annotations
 
@@ -19,6 +23,14 @@ KB_DIR = Path(__file__).parent / "kb"
 REVIEWED = "reviewed"
 _STOP = set("a an and are as at be by for from how in is it of on or the to what when which with you your do i my can "
             "should this that".split())
+KCC_PHONE = "1800-180-1551"
+CAUTION_FIGURES = ("exact figures not verified; refer the farmer to the KVK or Kisan Call Centre (1800-180-1551) "
+                   "for doses and dates")
+CAUTION_PESTICIDE = ("pesticide and fungicide doses are not given; follow the product label and local extension advice "
+                     "(KVK or Kisan Call Centre 1800-180-1551)")
+NO_FIGURES_TEXT = ("The knowledge base has general guidance on this topic, but the exact amounts or dates are not "
+                   "verified. Ask your Krishi Vigyan Kendra or the Kisan Call Centre for the recommended amount or time "
+                   "for your area.")
 _lock = threading.Lock()
 _cache: dict[str, Any] = {}
 
@@ -112,7 +124,9 @@ def stats() -> dict:
     for e in es:
         by[e["crop"]] = by.get(e["crop"], 0) + 1
     return {"entries": len(es), "by_crop": by,
-            "with_numbers": sum(1 for e in es if re.search(r"\d", e["text_en"]))}
+            "with_numbers": sum(1 for e in es if re.search(r"\d", e["text_en"])),
+            "numbers_verified": sum(1 for e in es if e.get("numbers_verified") is True),
+            "restricted": sum(1 for e in es if restricted(e))}
 
 
 def search(query: str, crop: str | None = None, topic: str | None = None, k: int = 4) -> list[dict]:
@@ -156,3 +170,52 @@ def search(query: str, crop: str | None = None, topic: str | None = None, k: int
         scored.append((s, e))
     scored.sort(key=lambda x: -x[0])
     return [{**e, "score": round(s, 3)} for s, e in scored[:k]]
+
+
+# ------------------------------------------------------------------ what the agent may receive
+_NUMWORD = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|"
+            r"hundred|thousand|lakh|crore|half|quarter)")
+_UNIT = (r"(?:kg|kilogram|gram|g|litre|liter|ml|cm|mm|metre|meter|day|week|month|hour|minute|per ?cent|percent|rupee|"
+         r"acre|hectare|ha|quintal|tonne|fortnight)")
+_QTY = re.compile(r"\b" + _NUMWORD + r"\b[\w\s-]{0,20}?\b" + _UNIT + r"s?\b", re.I)
+_SENT = re.compile(r"(?<=[.!?])\s+")
+
+
+def _has_digit(text: str) -> bool:
+    return bool(re.search(r"\d", text or ""))
+
+
+def strip_numbers(text: str) -> str:
+    """Fallback when an entry has no hand-written `text_en_safe`: drop every sentence that contains a digit or a spelled-out
+    quantity (whole sentences, so no half-sentence is left behind). If nothing is left, a fixed generic sentence."""
+    keep = [s for s in _SENT.split((text or "").strip()) if s and not _has_digit(s) and not _QTY.search(s)]
+    return " ".join(keep) if keep else NO_FIGURES_TEXT
+
+
+def restricted(e: dict) -> bool:
+    """True when the entry's digits must not reach the agent: numbers not verified, a pesticide dose, or no
+    verification status at all while the text contains digits (fail safe)."""
+    if e.get("review_status") == REVIEWED:
+        return False
+    if e.get("numbers_verified") is False or e.get("topic_sensitive") == "pesticide_dose":
+        return True
+    return "numbers_verified" not in e and _has_digit(e.get("text_en", ""))
+
+
+def present(e: dict) -> dict:
+    """The text and caution the agent receives for one entry: {text, numbers_verified, caution?}.
+    Verified entries and reviewed advice lines go through unchanged. Restricted entries get the hand-written
+    `text_en_safe` (or sentence-level stripping as a fallback), never a digit, plus a caution."""
+    if not restricted(e):
+        return {"text": e.get("text_en", ""),
+                "numbers_verified": None if e.get("review_status") == REVIEWED else e.get("numbers_verified")}
+    safe = e.get("text_en_safe") or strip_numbers(e.get("text_en", ""))
+    if _has_digit(safe) or _QTY.search(safe):      # a bad hand-written variant must not leak figures either
+        safe = strip_numbers(safe)
+    cautions = []
+    if e.get("topic_sensitive") == "pesticide_dose":
+        cautions.append(CAUTION_PESTICIDE)
+    if e.get("numbers_verified") is not True:
+        cautions.append(CAUTION_FIGURES)
+    return {"text": safe, "numbers_verified": False, "caution": "; ".join(cautions)}
+

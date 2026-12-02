@@ -219,6 +219,100 @@ def test_search_knowledge_tool_and_grounding(sess):
     assert miss["results"] == [] and miss["note"]
 
 
+# ------------------------------------------------------------------ KB verification (docs/KB_VERIFICATION.md)
+KB_FIELDS = ("region", "numbers_verified", "verification", "verified_on")
+KB_VERIFICATION = {"numbers match source", "source not reachable", "number not found in source",
+                   "number differs from source", "claim not found in source", "no numbers"}
+KCC_NUMBER = "1800-180-1551"
+
+
+def _digits_outside_kcc(text):
+    return re.findall(r"\d+", (text or "").replace(KCC_NUMBER, ""))
+
+
+def _kb_json_entries():
+    out = []
+    for f in sorted((Path(knowledge.__file__).parent / "kb").glob("*.json")):
+        out += json.loads(f.read_text(encoding="utf-8"))
+    return out
+
+
+def test_kb_every_entry_has_verification_fields():
+    es = _kb_json_entries()
+    assert len(es) >= 240
+    for e in es:
+        for k in KB_FIELDS:
+            assert k in e, (e["id"], k)
+        assert e["verification"] in KB_VERIFICATION and e["verified_on"], e["id"]
+        assert e["numbers_verified"] in (True, False, None), e["id"]
+        has_digit = bool(re.search(r"\d", e["text_en"]))
+        if e["numbers_verified"] is None:
+            assert e["verification"] == "no numbers" and not has_digit, e["id"]
+        elif e["numbers_verified"] is True:
+            assert e["verification"] == "numbers match source", e["id"]
+        else:
+            assert e["verification"] != "numbers match source" and e.get("verification_note"), e["id"]
+        if e.get("topic_sensitive"):
+            assert e["topic_sensitive"] == "pesticide_dose" and e.get("text_en_safe"), e["id"]
+        if e.get("text_en_safe"):
+            assert not _digits_outside_kcc(e["text_en_safe"]), e["id"]
+
+
+def test_kb_region_specific_entries_name_their_region():
+    for e in _kb_json_entries():
+        if e["region"] in ("India", "global"):
+            continue
+        first = re.split(r"(?<=[.!?])\s", e["text_en"].strip())[0].lower()
+        assert e["region"].lower() in first, (e["id"], e["region"], first)
+
+
+def test_kb_unverified_and_pesticide_entries_never_deliver_digits(sess):
+    restricted = [e for e in knowledge.load()["entries"] if knowledge.restricted(e)]
+    assert len(restricted) >= 10
+    assert any(e.get("topic_sensitive") == "pesticide_dose" for e in restricted)
+    for e in restricted:
+        p = knowledge.present(e)
+        assert not _digits_outside_kcc(p["text"]) and p["caution"] and p["numbers_verified"] is False, e["id"]
+        if e.get("numbers_verified") is not True:
+            assert knowledge.CAUTION_FIGURES in p["caution"], e["id"]
+        if e.get("topic_sensitive") == "pesticide_dose":
+            assert "product label" in p["caution"], e["id"]
+    # through the tool: every restricted entry that is returned is clean (text, caution and source label)
+    seen = set()
+    ids = {e["id"] for e in restricted}
+    for e in restricted:
+        r = run(sess, "search_knowledge", query=" ".join(e["text_en"].split()[:12]), crop=e["crop"])
+        for res in r["results"]:
+            if res["id"] in ids:
+                seen.add(res["id"])
+                for fld in ("text", "caution", "source"):
+                    assert not _digits_outside_kcc(res.get(fld)), (res["id"], fld, res.get(fld))
+                assert res["caution"] and res["review_status"] and res["region"]
+    assert seen >= {e["id"] for e in restricted if e.get("topic_sensitive") == "pesticide_dose"}
+
+
+def test_kb_strip_fallback_leaves_no_half_sentence():
+    e = {"id": "x", "review_status": "machine-drafted; needs agronomist review", "numbers_verified": False,
+         "text_en": "Sow after the first rain. Use 25 kg of seed per ha. Keep rows straight. Irrigate two weeks later."}
+    p = knowledge.present(e)
+    assert p["text"] == "Sow after the first rain. Keep rows straight." and not re.search(r"\d", p["text"])
+    only_numbers = knowledge.present({**e, "text_en": "Use 25 kg of seed per ha."})
+    assert only_numbers["text"] == knowledge.NO_FIGURES_TEXT
+    unknown = knowledge.present({"id": "y", "review_status": "machine-drafted", "text_en": "Apply 40 kg urea."})
+    assert "caution" in unknown and not re.search(r"\d", unknown["text"])   # no status at all: fail safe
+    # a verified entry is returned as written and keeps its figures
+    ok = knowledge.present({"id": "z", "review_status": "machine-drafted", "numbers_verified": True,
+                            "text_en": "Seed rate is 75 kg per ha."})
+    assert ok["text"] == "Seed rate is 75 kg per ha." and "caution" not in ok
+
+
+def test_kb_verified_entry_keeps_figures_and_source(sess):
+    r = run(sess, "search_knowledge", query="chickpea seed rate and spacing DBGC 3 sowing", crop="Gram")
+    top = next(x for x in r["results"] if x["id"] == "gram-sowing-1")
+    assert "75 kg/ha" in top["text"] and "caution" not in top and top["source_url"] and top["region"]
+    assert "agronomist review" in top["review_status"]
+
+
 # ------------------------------------------------------------------ farmer_advice multi-crop
 def test_farmer_advice_multi_crop_keeps_single_shape(sess):
     one = run(sess, "farmer_advice", question_type="water", crop="Gram")

@@ -441,16 +441,31 @@ def tool_search_knowledge(sess, query: Any = "", crop: Any = None, topic: Any = 
     prof_crops = (getattr(sess, "profile", None) or {}).get("crops") or []
     c = crop or (prof_crops[0] if len(prof_crops) == 1 else None)
     hits = knowledge.search(q, c, str(topic) if topic else None, k=4)
-    out: dict[str, Any] = {"query": q, "results": [
-        {"id": h["id"], "crop": h["crop"], "topic": h["topic"], "stage": h["stage"], "text": h["text_en"],
-         "source": h.get("source_title"), "source_url": h.get("source_url") or None,
-         "review_status": h["review_status"]} for h in hits]}
+    import re as _re
+    results = []
+    for h in hits:
+        p = knowledge.present(h)       # restricted entries (numbers not verified, pesticide doses) never carry digits
+        src = h.get("source_title")
+        if "caution" in p and src:
+            src = _re.sub(r"\([^)]*\)", "", src)                       # no volume/year digits next to a caution
+            src = _re.sub(r"[\s,]*\b\d[\d./-]*\b", "", src).strip(" ,-") or "cited source"
+        r = {"id": h["id"], "crop": h["crop"], "topic": h["topic"], "stage": h["stage"], "text": p["text"],
+             "region": h.get("region") or None, "source": src, "source_url": h.get("source_url") or None,
+             "review_status": h["review_status"]}
+        if "caution" in p:
+            r["caution"] = p["caution"]
+        results.append(r)
+    out: dict[str, Any] = {"query": q, "results": results}
     if not hits:
         out["note"] = "No matching guidance in the knowledge base; say you are not sure and offer the Kisan Call Centre."
     else:
         out["instruction"] = ("Paraphrase in the farmer's language; say only what the text says, keep numbers as written "
-                              "with their conditions. If review_status is not 'reviewed', say it is general guidance and "
-                              "the local KVK can confirm for their area; name the source briefly if asked.")
+                              "with their conditions, and name the region if the text or 'region' names one (it is not "
+                              "advice for the whole country). Never add a dose, date or amount that is not in the text. "
+                              "If a result has a 'caution', do not give figures for it: say the exact amount or date "
+                              "must come from the KVK or the Kisan Call Centre, and follow the product label for any "
+                              "pesticide. If review_status is not 'reviewed', say it is general guidance and the local "
+                              "KVK can confirm for their area; name the source briefly if asked.")
     return out
 
 
