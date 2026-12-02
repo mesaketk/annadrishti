@@ -27,3 +27,9 @@ aibuildercup-*.json
 gcp-sa*.json
 *.iam.json
 ee-chvi-*.json
+
+# Windows build machine: lockfile and dependency folder that must not reach the Linux build
+web/package-lock.json
+web/node_modules_mac
+*.pptx
+AGENTS.md
