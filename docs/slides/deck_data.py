@@ -61,7 +61,39 @@ def load():
     d["n_sectors"] = len(lin["groups"])
     st = (kpis.get("models") or {}).get("skill_table") or []
     d["n_district_years"] = next((r["n"] for r in st if r.get("model") == "lgbm"), None)
+    d.update(climate_story(kpis))
     return d
+
+
+def climate_story(kpis):
+    """The El Niño / shifting-climate facts for the 'Why now' slide, all from artifacts/kpis.json.
+
+    Definitions (checked in the pipeline code):
+    - enso: pipeline/08_enso_status.py -> NOAA CPC advisory text and the latest Niño 3.4 value.
+    - band_counts_by_scenario[<season>:<phase>].high: districts in the Act now band (score >= 67) for that phase;
+      thresholds are the same for every phase, so the count moves with the scenario (docs/RISK_MODEL.md).
+    - rain_shift.shifted_15pct (pipeline/rain_v7.py): districts whose mean June-September rainfall in 2013..latest
+      differs by more than 15 % from their 2000-2012 mean; `districts` is how many had a usable series.
+    - hindcast[Y] (pipeline/04_risk.py, kharif): districts ranked by the risk score rebuilt for year Y with that
+      year's observed rainfall (a hindsight test, not a forecast); *_tercile_mean_dev_pct is the mean % deviation of
+      foodgrain yield from the district's own trend (previous 10 years) in the top / bottom third of that ranking.
+    """
+    e = kpis["enso"]
+    m = re.search(r"with a (.+?) \(", e.get("cpc_text") or "")
+    bc = kpis["band_counts_by_scenario"]
+    rs = kpis["rain_shift"]
+    h = kpis["hindcast"]["2015"]
+    y0, y1 = rs["period"].split("-")
+    return {
+        "enso_nino34": e["nino34"], "enso_advisory": e["advisory"], "enso_source": e["source"],
+        "enso_gist": m.group(1) if m else e["state"], "enso_text": e.get("cpc_text") or "",
+        "act_by_phase": [(lab, bc[f"{SEASON}:{ph}"]["high"]) for ph, lab in
+                         (("neutral", "Normal year"), ("elnino", "El Niño"), ("elnino_strong", "Strong El Niño"))],
+        "shift_n": rs["shifted_15pct"], "shift_of": rs["districts"], "shift_from": y0, "shift_to": y1,
+        "shift_wetter": rs["sig_wetter"], "shift_drier": rs["sig_drier"],
+        "h2015_phase": h["phase"], "h2015_top": h["top_tercile_mean_dev_pct"], "h2015_bottom": h["bottom_tercile_mean_dev_pct"],
+        "h2015_n": h["n"],
+    }
 
 
 def lineage():
@@ -103,6 +135,21 @@ EXTERNAL_EVIDENCE = {
         "detail": "Avaaj Otalo phone line, Gujarat, 1,200 households: 90% called in, 22 calls each on average; no overall yield gain was found; a phone line, not a web app",
         "source": "Cole and Fernando, J-PAL evaluation summary",
         "url": "https://www.povertyactionlab.org/evaluation/mobile-phone-based-agricultural-extension-india"},
+}
+
+# Planner-side and El Niño evidence from outside sources (web search, 2 Dec 2026). Kept apart from the farmer rows above.
+EXTERNAL_EVIDENCE_PLANNER = {
+    "drought_declaration": {
+        "figure": "Kharif drought is formally declared by 31 October, after the season",
+        "detail": "Manual for Drought Management 2016: kharif drought to be declared by 31 October and rabi by 31 March, as stated in a Ministry of Agriculture "
+                  "presentation; NOT checked against the manual text; earlier declaration (from August) is allowed",
+        "source": "Ministry of Agriculture presentation on the Manual for Drought Management 2016 (NIDM)",
+        "url": "https://nidm.gov.in/pdf/acrc26/Parallel%20Session%20V/1.%20JS-%20Agriculture.pdf"},
+    "august_2023": {
+        "figure": "August 2023 was India's driest August since 1901, 36% below normal",
+        "detail": "162.7 mm against a normal of 254.9 mm; IMD attributed it mainly to El Niño; read from a news report of IMD data, not from the IMD release itself",
+        "source": "IMD data as reported by Scroll.in, 31 Aug 2023",
+        "url": "https://scroll.in/latest/1055254/india-recorded-lowest-rainfall-in-august-since-1901"},
 }
 
 

@@ -555,6 +555,223 @@ def gif_arch_flow(D=None):
     return M.save_gif([M.finish(i, FW, FH) for i in ims], dur, ASSETS / "architecture_flow.gif", colors=96)
 
 
+# =================================================================================================
+# Version 2 of the simple flows: the El Niño trigger and the planner are in the picture.
+# Writes assets/usecase_flow2.{png,gif} and assets/architecture_flow2.{png,gif}; the version-1 files stay.
+# =================================================================================================
+def _L(d, pts, color, w=4):
+    d.line([(x * S, y * S) for x, y in pts], fill=color, width=w * S, joint="curve")
+
+
+def _wave(d, cx, cy, color):
+    for dy in (-11, 9):
+        _L(d, [(cx - 27 + i, cy + dy + 8 * math.sin(i / 54 * 4 * math.pi)) for i in range(0, 55, 2)], color)
+
+
+def _map(d, cx, cy, color):
+    xs = [cx - 27, cx - 9, cx + 9, cx + 27]
+    top = [cy - 16, cy - 24, cy - 16, cy - 24]
+    bot = [cy + 24, cy + 16, cy + 24, cy + 16]
+    _L(d, list(zip(xs, top)) + list(zip(reversed(xs), reversed(bot))) + [(xs[0], top[0])], color)
+    for i in (1, 2):
+        _L(d, [(xs[i], top[i]), (xs[i], bot[i])], color, w=3)
+
+
+def _sacks(d, cx, cy, color):
+    for bx, by in ((cx - 15, cy + 10), (cx + 15, cy + 10), (cx, cy - 14)):
+        d.rounded_rectangle(((bx - 13) * S, (by - 11) * S, (bx + 13) * S, (by + 11) * S), radius=5 * S, outline=color, width=4 * S)
+
+
+def _list(d, cx, cy, color):
+    for dy in (-16, 0, 16):
+        d.ellipse(((cx - 26) * S, (cy + dy - 4) * S, (cx - 18) * S, (cy + dy + 4) * S), fill=color)
+        _L(d, [(cx - 10, cy + dy), (cx + 26, cy + dy)], color)
+
+
+def _check(d, cx, cy, color):
+    _L(d, [(cx - 22, cy + 2), (cx - 7, cy + 17), (cx + 24, cy - 16)], color, w=7)
+
+
+def _doc(d, cx, cy, color, k=1.0):
+    d.rounded_rectangle(((cx - 17 * k) * S, (cy - 22 * k) * S, (cx + 17 * k) * S, (cy + 22 * k) * S), radius=4 * S, outline=color, width=4 * S)
+    for dy in (-9, 1, 11):
+        _L(d, [(cx - 9 * k, cy + dy * k), (cx + 9 * k, cy + dy * k)], color, w=3)
+
+
+U2_X = [248, 474, 700, 926, 1140]
+U2_R = 42
+U2_ROW = {"planner": 64, "farmer": 292}
+
+
+def _short_lookups(lookups):
+    """Step-4 lookups (only those that return data) as two or three short lines."""
+    short = {"Season outlook": "outlook", "Rain": "rain", "Groundwater": "groundwater", "Past years": "past years"}
+    items = [short.get(x, x.lower()) for x in lookups]
+    lines, cur = [], ""
+    for it in items:
+        nxt = (cur + ", " + it) if cur else it
+        if len(nxt) > 15 and cur:
+            lines.append(cur + ","); cur = it
+        else:
+            cur = nxt
+    lines.append(cur)
+    lines[0] = lines[0][:1].upper() + lines[0][1:]
+    return lines
+
+
+def usecase_flow2_frame(lookups, row=None, step=None, t=None):
+    im, d = M.canvas(FW, FH, PAPER_F)
+    rows = {
+        "planner": [["El Niño", "alert"], ["Where to", "act first"], ["Grain, pulses,", "seed: how much"], ["District list,", "7 departments"], ["Stocks moved", "before sowing"]],
+        "farmer": [["“Enough rain for", "wheat and gram?”"], ["District,", "language, Call"], ["Gemini asks", "about the farm"], _short_lookups(lookups), ["What to do, why", "Decides before", "sowing"]],
+    }
+    icons = {"planner": [_wave, _map, _sacks, _list, _check], "farmer": [_person, _phone, None, _db, _person]}
+    # the shared record line between the two rows
+    ym = 208
+    lab = "Same district record"
+    f = M.font(FPX, True)
+    lw = d.textlength(lab, font=f) / S
+    cxm = (U2_X[0] + U2_X[-1]) / 2
+    gap = lw / 2 + 18
+    x = cxm - gap - 12
+    while x > U2_X[0] - U2_R:                              # dashes outwards from the label, the same on both sides
+        d.line((x * S, ym * S, (x + 12) * S, ym * S), fill=MODEL, width=3 * S)
+        xr = 2 * cxm - x - 12
+        d.line((xr * S, ym * S, (xr + 12) * S, ym * S), fill=MODEL, width=3 * S)
+        x -= 22
+    T(d, cxm, ym - FPX * 0.62, lab, px=FPX, color=MODEL, bold=True, maxw=600, anchor="c")
+    paths_on = None
+    for name, cy in U2_ROW.items():
+        T(d, 20, cy - FPX * 0.62, name.upper(), px=FPX, color=MODEL if row == name else MUTED, bold=True, maxw=200)
+        half = [U2_R] * 5
+        if name == "farmer":
+            half[2] = 104
+        paths = [_hpath(U2_X[i] + half[i] + 6, cy, U2_X[i + 1] - half[i + 1] - 8, cy) for i in range(4)]
+        if row == name:
+            paths_on = paths
+        for i, p in enumerate(paths):
+            _edge(d, p, MODEL if (row == name and step == i + 1) else EDGE_F)
+        for i, cx in enumerate(U2_X):
+            on = row == name and step == i
+            last = i == 4
+            if name == "farmer" and i == 2:
+                _aibox(d, cx, cy, 208, 66, "Voice advisor", ring=on)
+            else:
+                if on:
+                    _ring(d, cx, cy, U2_R + 9)
+                if name == "farmer" and i == 3:
+                    _circle(d, cx, cy, U2_R, outline=MODEL, w=4, dashed=True)
+                    _db(d, cx, cy, MODEL, k=0.72)
+                else:
+                    _circle(d, cx, cy, U2_R, fill=INK if last else CARD_F)
+                    col = "#FFFFFF" if last else INK
+                    ic = icons[name][i]
+                    if ic is _person:
+                        _person(d, cx, cy - 4, col, k=0.72)
+                    elif ic is _phone:
+                        d.rounded_rectangle(((cx - 14) * S, (cy - 24) * S, (cx + 14) * S, (cy + 24) * S), radius=6 * S, outline=col, width=4 * S)
+                        d.ellipse(((cx - 3) * S, (cy + 13) * S, (cx + 3) * S, (cy + 19) * S), fill=col)
+                    else:
+                        ic(d, cx, cy, col)
+            y = cy + U2_R + 10
+            for k, ln in enumerate(rows[name][i]):
+                strong = last and (name == "planner" or k >= 1)
+                T(d, cx, y, ln, px=FPX, color=MODEL if strong else INK, bold=strong, maxw=300, anchor="c")
+                y += 34
+    if row and step and t is not None and paths_on:
+        _dot(d, paths_on[step - 1], t)
+    return im
+
+
+def gif_usecase_flow2(D=None):
+    lookups = kalaburagi_lookups()
+    full = usecase_flow2_frame(lookups)
+    full.save(ASSETS / "usecase_flow2.png")
+    ims, dur = [full], [2800]
+    for name in ("planner", "farmer"):
+        ims.append(usecase_flow2_frame(lookups, name, 0)); dur.append(1000)
+        for s in range(1, 5):
+            ims.append(usecase_flow2_frame(lookups, name, s, 0.5)); dur.append(300)
+            ims.append(usecase_flow2_frame(lookups, name, s)); dur.append(1200 if s < 4 else 2000)
+    return M.save_gif([M.finish(i, FW, FH) for i in ims], dur, ASSETS / "usecase_flow2.gif", colors=96)
+
+
+def arch_flow2_frame(groups, t=None):
+    im, d = M.canvas(FW, FH, PAPER_F)
+    ys = [130, 222, 314]
+    sx, hub, mx, gx, fx = 292, (462, 222), 735, 990, 1196
+    py = [104, 214, 324]                                   # planner, officer, farmer
+    T(d, 170, 28, "PUBLIC DATA", px=FPX, color=MUTED, bold=True, anchor="c")
+    T(d, hub[0], 28, "JOINED", px=FPX, color=MUTED, bold=True, anchor="c")
+    T(d, (mx + gx) / 2 + 10, 28, "READ BY AI", px=FPX, color=MUTED, bold=True, anchor="c")
+    T(d, fx, 22, "PEOPLE", px=FPX, color=MUTED, bold=True, anchor="c")
+    my = [150, 294]
+    paths = [_hpath(sx + 30, y, hub[0] - 70, hub[1]) for y in ys]
+    paths += [_hpath(hub[0] + 68, hub[1], mx - 142, y) for y in my]
+    paths += [_hpath(mx + 138, y + (10 if y < hub[1] else 0), gx - 83, hub[1] + (-18 if y < hub[1] else 18)) for y in my]
+    paths.append(_hpath(mx + 138, my[0] - 14, fx - 42, py[0]))                 # harvest model -> planner's map
+    paths.append(_hpath(gx + 77, hub[1] - 8, fx - 42, py[1]))                  # Gemini -> officer's brief
+    paths.append(_hpath(gx + 77, hub[1] + 22, fx - 42, py[2] - 6))             # Gemini -> farmer
+    back = _bez((fx - 30, py[2] + 26), (fx - 90, py[2] + 74), (gx, py[2] + 70), (gx, hub[1] + 60))
+    for p in paths:
+        _edge(d, p)
+    _edge(d, back, MODEL)
+    T(d, gx - 62, py[2] + 8, "asks", px=FPX, color=MODEL, bold=True, anchor="c")
+    f = M.font(FPX)
+    for k, (g, y) in enumerate(zip(groups, ys)):
+        w = d.textlength(g, font=f) / S
+        yy = y - FPX * 0.6 - (17 if k == 0 else 0)
+        d.text(((sx - 40 - w) * S, yy * S), g, font=f, fill=INK)
+        if k == 0:
+            sub = "incl. El Niño outlook"
+            w2 = d.textlength(sub, font=f) / S
+            d.text(((sx - 40 - w2) * S, (yy + 33) * S), sub, font=f, fill=MUTED)
+        _circle(d, sx, y, 24, w=3)
+    _circle(d, hub[0], hub[1], 62, outline=MODEL, w=4, dashed=True)
+    _db(d, hub[0], hub[1], MODEL)
+    T(d, hub[0], hub[1] + 74, "One district", px=FPX, color=INK, bold=True, anchor="c")
+    T(d, hub[0], hub[1] + 74 + 33, "record", px=FPX, color=INK, bold=True, anchor="c")
+    T(d, hub[0], hub[1] + 74 + 70, "BigQuery + Storage", px=FPX, color=MUTED, anchor="c")
+    _aibox(d, mx, my[0], 272, 76, "Harvest model")
+    _aibox(d, mx, my[1], 272, 76, "ECMWF AI weather")
+    _aibox(d, gx, hub[1], 150, 104, "Gemini", "Vertex AI")
+    people = [("Planner", _map), ("Officer", _doc), ("Farmer", _person)]
+    for (name, ic), y in zip(people, py):
+        farmer = name == "Farmer"
+        _circle(d, fx, y, 36, fill=INK if farmer else CARD_F)
+        if farmer:
+            _person(d, fx, y - 4, "#FFFFFF", k=0.62)
+        elif ic is _map:
+            _map(d, fx, y, INK) if False else None
+            xs = [fx - 19, fx - 6, fx + 6, fx + 19]
+            top = [y - 11, y - 17, y - 11, y - 17]; bot = [y + 17, y + 11, y + 17, y + 11]
+            _L(d, list(zip(xs, top)) + list(zip(reversed(xs), reversed(bot))) + [(xs[0], top[0])], INK, w=3)
+            for i in (1, 2):
+                _L(d, [(xs[i], top[i]), (xs[i], bot[i])], INK, w=3)
+        else:
+            _doc(d, fx, y, INK, k=0.75)
+        T(d, fx, y + 38, name, px=FPX, color=INK, bold=True, anchor="c")
+    T(d, 40, 420, "Cloud Run  ·  re-scored each season and when the El Niño outlook changes", px=FPX, color=MUTED, maxw=1100)
+    if t is not None:
+        for p in paths:
+            _dot(d, p, t)
+        _dot(d, back, t)
+    return im
+
+
+def gif_arch_flow2(D=None):
+    import deck_data
+    groups = deck_data.lineage()["groups"]
+    full = arch_flow2_frame(groups)
+    full.save(ASSETS / "architecture_flow2.png")
+    ims, dur = [full], [2400]
+    for k in range(8):
+        ims.append(arch_flow2_frame(groups, (k + 0.5) / 8)); dur.append(240)
+    return M.save_gif([M.finish(i, FW, FH) for i in ims], dur, ASSETS / "architecture_flow2.gif", colors=96)
+
+
 if __name__ == "__main__":
     gif_usecase_flow()
     gif_arch_flow()
+    gif_usecase_flow2()
+    gif_arch_flow2()

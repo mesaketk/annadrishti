@@ -367,6 +367,8 @@ def main():
     make_diagrams.gif_arch(D)
     make_diagrams.gif_usecase_flow(D)         # simple How-page-style flows used on the use-case and architecture slides
     make_diagrams.gif_arch_flow(D)
+    make_diagrams.gif_usecase_flow2(D)        # version 2: El Niño trigger and the planner row
+    make_diagrams.gif_arch_flow2(D)
     gif_tour(D)
     gif_voice(D)
 

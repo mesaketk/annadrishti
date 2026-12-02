@@ -37,6 +37,7 @@ REPO_URL = "https://github.com/mesaketk/annadrishti"
 MEMBERS = "Arulsrinivaasan, Nymisha Herrera Nimmagadda, Saket Kumar"
 TEAM_LEADER = "Arulsrinivaasan"
 EV = deck_data.EXTERNAL_EVIDENCE
+EVP = deck_data.EXTERNAL_EVIDENCE_PLANNER
 
 INK, INK2, MUTED = RGBColor(0x13, 0x24, 0x1A), RGBColor(0x2D, 0x3D, 0x32), RGBColor(0x55, 0x63, 0x5A)
 BRAND, BAND, PAPER, RULE = RGBColor(0x1F, 0x5C, 0x38), RGBColor(0xE7, 0xEC, 0xE2), RGBColor(0xF4, 0xF6, 0xF1), RGBColor(0xD3, 0xDB, 0xCB)
@@ -207,14 +208,15 @@ def slide1(s):
 
     fill(paras[2], "Sangam (theme: Sustainability & Social Impact)")
     fill(paras[3], f"{TEAM_LEADER}. Members: {MEMBERS}")
-    fill(paras[4], "A small farmer must decide what to sow, and when, before knowing the season, and fewer than half get any expert advice.")
+    fill(paras[4], "A strong El Niño is building. Farmers and planners must act early, but the facts they need sit in separate datasets.")
     blank = paras[1]._p.find(qn("a:endParaRPr"))     # shrink the template's empty spacer line so the text fits
     if blank is not None:
         blank.set("sz", "600")
     NOTES["s1"] = (f"Team Sangam, led by {TEAM_LEADER}. Members: {MEMBERS}. "
-                   "The problem: a small farmer must decide what to sow, and when, before knowing how the season will turn out. Most farm rain-fed land of about one hectare, "
-                   "fewer than half get any expert advice, and the facts that could help sit in separate public datasets they never see. "
-                   f"AnnaDrishti joins those datasets for each of the {D['n_districts']} districts and answers before every sowing season.")
+                   f"The problem: a strong El Niño is building ({D['enso_advisory']}, {D['enso_source']}). Two people must act before the season. "
+                   "The state planner has to move grain, seed and work to the right districts before the shortfall; the small farmer has to decide what to sow, and when, and fewer than half get any expert advice. "
+                   "The facts both need sit in separate public datasets. "
+                   f"AnnaDrishti joins those datasets for each of the {D['n_districts']} districts and answers before every sowing season, again whenever the outlook changes.")
 
 
 def slide_problem(s):
@@ -242,6 +244,107 @@ def slide_problem(s):
                    "Each row pairs one of those facts with what the prototype gives the farmer today. "
                    "The evidence figures on this slide are from outside sources, not from our data. " + src +
                    " Honest limits: the voice study was a phone line, ours is a web app; we have not yet tested with real farmers.")
+
+
+def _below(v):
+    """'26% below trend' / 'about on trend' from a mean % deviation."""
+    if abs(v) < 3:
+        return "about on trend"
+    return f"{abs(round(v))}% {'below' if v < 0 else 'above'} trend"
+
+
+def slide_why(s):
+    """Why now: the El Niño signal, how much the answer moves with it, and how far rainfall has already shifted. All from kpis.json."""
+    x0, w, g, y, h = 0.35, 3.0, 0.15, 1.42, 2.28
+    # 1. the signal
+    card(s, x0, y, w, h, fill=BAND)
+    tb(s, x0 + 0.18, y + 0.12, w - 0.36, 0.3, "NIÑO 3.4 SEA TEMPERATURE", size=12, bold=True, color=MUTED)
+    tb(s, x0 + 0.18, y + 0.42, w - 0.36, 0.7, f"{D['enso_nino34']:+.1f} °C", size=36, bold=True, color=ACT, anchor=MSO_ANCHOR.MIDDLE)
+    tb(s, x0 + 0.18, y + 1.16, w - 0.36, 1.1,
+       [[(D["enso_advisory"] + ": ", {"bold": True}), (f"{D['enso_gist']}.", {})]],
+       size=14, color=INK2)
+    # 2. same districts, different year
+    x = x0 + w + g
+    card(s, x, y, w, h, fill=BAND)
+    tb(s, x + 0.18, y + 0.12, w - 0.36, 0.3, "DISTRICTS IN ACT NOW", size=12, bold=True, color=MUTED)
+    top = max(n for _, n in D["act_by_phase"])
+    cols = (BRAND, RGBColor(0x8A, 0x5E, 0x00), ACT)
+    for i, (lab, n) in enumerate(D["act_by_phase"]):
+        yy = y + 0.5 + i * 0.47
+        tb(s, x + 0.18, yy, 0.62, 0.42, f"{n}", size=20, bold=True, color=cols[i], anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.RIGHT)
+        bw = max(0.06, 0.62 * n / top)
+        bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, emu(x + 0.9), emu(yy + 0.08), emu(bw), emu(0.26))
+        bar.fill.solid(); bar.fill.fore_color.rgb = cols[i]; bar.line.fill.background(); bar.shadow.inherit = False
+        bar.name = f"Bar: {lab} {n}"
+        tb(s, x + 0.98 + bw, yy, 1.9 - bw, 0.42, lab, size=14, color=INK, anchor=MSO_ANCHOR.MIDDLE)
+    tb(s, x + 0.18, y + 1.98, w - 0.36, 0.3, f"Same districts, {D['season_label']}", size=12, color=INK2)
+    # 3. the climate has shifted
+    x = x0 + 2 * (w + g)
+    card(s, x, y, w, h, fill=BAND)
+    tb(s, x + 0.18, y + 0.12, w - 0.36, 0.3, "THE BASELINE HAS MOVED", size=12, bold=True, color=MUTED)
+    tb(s, x + 0.18, y + 0.42, w - 0.36, 0.7, f"{D['shift_n']} of {D['shift_of']}", size=32, bold=True, color=BRAND, anchor=MSO_ANCHOR.MIDDLE)
+    tb(s, x + 0.18, y + 1.16, w - 0.36, 1.1,
+       f"districts: monsoon rain since 2013 differs by more than 15% from {D['shift_from']}-12.", size=14, color=INK2)
+    # the 2015 fact, then the takeaway
+    card(s, 0.35, 3.82, 9.3, 0.62, fill=WHITE, line=RULE)
+    tb(s, 0.55, 3.82, 8.9, 0.62,
+       [[("2015 El Niño: ", {"bold": True}),
+         (f"the third of districts our score ranks highest harvested {_below(D['h2015_top'])}; the lowest third, {_below(D['h2015_bottom'])}.", {})]],
+       size=14, color=INK, anchor=MSO_ANCHOR.MIDDLE)
+    tb(s, 0.35, 4.56, 9.3, 0.7, "Past averages no longer tell a district what to expect. The answer has to be worked out again every season.",
+       size=16, bold=True, color=BRAND)
+    a, b, c = D["act_by_phase"]
+    au = EVP["august_2023"]
+    NOTES["sW"] = (f"Why now. NOAA's {D['enso_advisory']} ({D['enso_source']}) puts the Niño 3.4 sea temperature at {D['enso_nino34']:+.1f} degrees: \"{D['enso_text']}\" "
+                   f"The same districts look very different depending on the year: for {D['season_label']}, {a[1]} are in the Act now band in a normal year, {b[1]} under El Niño and {c[1]} under a strong El Niño, with the same thresholds each time. "
+                   f"And the baseline itself has moved: in {D['shift_n']} of {D['shift_of']} districts, average June to September rainfall in 2013 to {D['shift_to']} differs by more than 15% from 2000 to 2012 "
+                   f"({D['shift_wetter']} districts have a significant wetter trend, {D['shift_drier']} a drier one). "
+                   f"Losses are also uneven. In the 2015 El Niño kharif season, the third of districts our risk score ranks highest had foodgrain yields {_below(D['h2015_top'])} "
+                   f"(their own trend over the previous ten years), while the lowest third were {_below(D['h2015_bottom'])} ({D['h2015_n']} districts). "
+                   "That is a hindsight test: the score for 2015 uses that year's observed rainfall, so it shows that losses concentrate where the score points, not that we forecast them. "
+                   "So a fixed map of 'drought-prone districts' is not enough; the answer has to be worked out again every season and whenever the outlook changes. "
+                   f"Outside context, not our data: {au['figure']} ({au['detail']}; {au['source']}, {au['url']}).")
+
+
+def slide_problem2(s):
+    """Two people must act before the season: farmer and planner, three rows each (situation, evidence, what the prototype gives)."""
+    farmer = [
+        ("Small, rain-fed farm", f"{EV['small_holdings']['figure']}; {EV['rainfed']['figure']}", "A district season outlook, before sowing"),
+        ("No expert to ask", EV["advice_access"]["figure"], "An advisor that asks first, then answers"),
+        ("Advice must be heard, not read", EV["voice_uptake"]["figure"], f"A voice call in {D['n_langs']} languages"),
+    ]
+    planner = [
+        ("Must move stocks before the shock", EVP["drought_declaration"]["figure"], "What to prepare, and how much"),
+        ("Losses are concentrated, not even",
+         f"2015 El Niño: highest-risk third of districts {_below(D['h2015_top'])}; lowest third {_below(D['h2015_bottom'])}",
+         f"{D['n_districts']} districts ranked: where to act first"),
+        ("Facts sit in separate departments", f"{D['n_datasets']} datasets across weather, farms and people",
+         f"One record, briefs for {D['n_depts']} departments"),
+    ]
+    W_, H_, G_ = 4.57, 1.08, 0.05
+    for k, (head, rows) in enumerate((("Farmer", farmer), ("Planner", planner))):
+        x = 0.35 + k * (W_ + 0.16)
+        tb(s, x + 0.05, 1.36, W_, 0.3, head.upper(), size=14, bold=True, color=BRAND)
+        for i, (a, b, c) in enumerate(rows):
+            y = 1.7 + i * (H_ + G_)
+            card(s, x, y, W_, H_, fill=WHITE, line=RULE)
+            tb(s, x + 0.16, y + 0.07, W_ - 0.3, 0.27, a, size=15, bold=True, color=INK)
+            tb(s, x + 0.16, y + 0.34, W_ - 0.3, 0.44, b, size=14, color=INK2)
+            tb(s, x + 0.16, y + H_ - 0.27, W_ - 0.3, 0.24, [[("→ ", {"color": BRAND, "bold": True}), (c, {"color": BRAND, "bold": True})]], size=14)
+    tb(s, 0.35, 5.13, 9.3, 0.3, "Each card: the situation, the evidence, and what AnnaDrishti gives (green). Sources and links are in the notes.", size=12, color=MUTED)
+    src = " ".join(f"{e['figure']}: {e['detail']} ({e['source']}, {e['url']})." for k_, e in EV.items() if k_ != "forecast_timing")
+    dd = EVP["drought_declaration"]
+    ft = EV["forecast_timing"]
+    NOTES["sP"] = ("Two people must act before the season. The farmer chooses crop, variety and sowing date without knowing how the season will turn out: most farms are small and rain-fed, "
+                   "fewer than half of farm households get any expert advice, and advice works better heard than read. "
+                   "The state planner must move grain, pulses, seed and work to the right districts before the shortfall, yet a drought is formally declared only around the end of the season, "
+                   "losses are concentrated in some districts, and the facts sit in separate departments. "
+                   "Each card pairs the situation with one piece of evidence and what the prototype gives today. "
+                   "Farmer evidence is from outside sources: " + src +
+                   f" Timing also matters: {ft['detail']} ({ft['source']}, {ft['url']}). "
+                   f"Planner evidence: {dd['figure']}: {dd['detail']} ({dd['source']}, {dd['url']}). "
+                   "The 2015 figure and the dataset count are from our own data (the 2015 figure is a hindsight test using that year's observed rainfall). "
+                   "Honest limits: the voice study was a phone line, ours is a web app; we have not yet tested with real farmers or district officials.")
 
 
 def slide3(s):
@@ -276,7 +379,7 @@ def slide4(s):
     box.height = Inches(0.62)
     cols = [
         ("How is it different?", ["Ranked action list for every district", "Shows confidence and a reason for each action", "Publishes what failed in testing too"]),
-        ("How does it solve the problem?", ["Warns before sowing, while action is possible", f"What to prepare, how much, for {D['n_depts']} departments", "Voice advice for farmers, in their language"]),
+        ("How does it solve the problem?", ["Re-scores every district when the El Niño outlook changes", f"What to prepare, how much, for {D['n_depts']} departments", "Voice advice for farmers, in their language"]),
         ("Our edge (USP)", [f"{D['n_datasets']} public datasets from {D['n_sectors']} sectors, joined for {D['n_districts']} districts", "One record per district, read by AI models", "So one answer uses rain, groundwater, past harvests and prices together"]),
     ]
     for i, (h, items) in enumerate(cols):
@@ -285,7 +388,8 @@ def slide4(s):
         tb(s, x + 0.2, 1.65, 2.6, 0.7, h, size=16, bold=True, color=BRAND)
         tb(s, x + 0.2, 2.45, 2.65, 2.6, items, size=15, color=INK, space_after=12)
     NOTES["s4"] = ("How is it different: most tools show weather or crop numbers. We turn them into a ranked action list for every district, show how confident we are, give a reason for each action, and publish what failed in our tests. "
-                   f"How it solves the problem: it warns before sowing, when action is still possible, and says what to prepare and how much for {D['n_depts']} departments; farmers get advice by voice in their language. "
+                   f"How it solves the problem: it warns before sowing, when action is still possible, scores every district under each El Niño scenario and again when the outlook changes, "
+                   f"and says what to prepare and how much for {D['n_depts']} departments; farmers get advice by voice in their language. "
                    f"USP: depth of data joined across sectors. {D['n_datasets']} public datasets from {D['n_sectors']} sectors ({', '.join(D['sectors'])}) are joined into one record for each of {D['n_districts']} districts. "
                    f"A harvest model tested on about {D['n_district_years']:,} district-years, ECMWF's AI weather model for 7-day rain, and Gemini all read that record, "
                    "so a farmer's answer can combine the season outlook, recent rain, groundwater, past harvests and prices instead of one fact at a time. "
@@ -312,9 +416,14 @@ def slide5(s):
 
 
 def slide6(s):
-    tb(s, 0.35, 1.3, 9.3, 0.36, "One farmer, one call, one decision", size=18, bold=True, color=BRAND)
-    pic(s, A / "usecase_flow.gif", 0.35, 1.72, w=9.3, alt="Flow in five steps: a farmer worried about rain for wheat and gram opens the app, picks district and language and taps Call; the voice advisor (Gemini) asks which crops, whether sown and how watered; it checks the district record; the farmer hears what to do and why and decides before sowing.", border=False)
+    tb(s, 0.35, 1.3, 9.3, 0.36, "One El Niño, two decisions, one record", size=18, bold=True, color=BRAND)
+    pic(s, A / "usecase_flow2.gif", 0.35, 1.72, w=9.3, alt="Two flows from the same district record. Planner: El Niño alert, India map showing where to act first, what to prepare (grain, pulses, seed and how much), district list for seven departments, stocks moved before sowing. Farmer: worried about rain for wheat and gram, picks district and language and taps Call, the Gemini voice advisor asks about the farm, checks the district record, and the farmer hears what to do and why and decides before sowing.", border=False)
     tb(s, 0.35, 5.12, 9.3, 0.3, usp_line(), size=14, color=INK2, align=PP_ALIGN.CENTER)
+    NOTES["s6"] = ("A strong El Niño is building, and two people must act before the season. The state planner opens the India map and sees which districts need attention first, "
+                   f"then what to prepare: how much grain, pulses and seed, with how each total is worked out, and downloads the district list for {_words(D['n_depts'])} departments. "
+                   "Stocks can move before the shortfall, not after. The farmer, in one of those districts, taps call. The advisor asks what they grow, checks the same district record, "
+                   "rain, groundwater and past El Niño years, and says what to do and why. Planner and farmer act on one story, before sowing.")
+    return
     NOTES["s6"] = ("Meet a farmer in Kalaburagi who grows wheat and gram and worries there will be too little rain. Before sowing, they open AnnaDrishti on a phone, pick their district and language, and tap call. "
                    "The advisor first asks what they grow and whether it is sown yet. Then it looks up that district: the season outlook, recent rain and the week ahead, groundwater, and how these crops fared in past El Niño years. "
                    "It answers in their language, one step at a time, with the reason, such as choosing an early-maturing gram variety and keeping moisture in the soil. The farmer decides before the seed goes in.")
@@ -341,9 +450,15 @@ def slide7(s):
 
 
 def slide8(s):
-    tb(s, 0.35, 1.3, 9.3, 0.36, "From public data to a spoken answer", size=18, bold=True, color=BRAND)
-    pic(s, A / "architecture_flow.gif", 0.35, 1.72, w=9.3, alt="Flow: public data in three sectors (weather and climate, farms and food, people) is joined into one district record in BigQuery and Cloud Storage; a harvest model and ECMWF AI weather read it; Gemini on Vertex AI answers the farmer, who asks back. Runs on Cloud Run; also serves officers and planners.", border=False)
+    tb(s, 0.35, 1.3, 9.3, 0.36, "From public data to a decision before the season", size=18, bold=True, color=BRAND)
+    pic(s, A / "architecture_flow2.gif", 0.35, 1.72, w=9.3, alt="Flow: public data in three sectors (weather and climate including the El Niño outlook, farms and food, people) is joined into one district record in BigQuery and Cloud Storage; a harvest model and ECMWF AI weather read it; the harvest model feeds the planner's map, and Gemini on Vertex AI writes the officer's brief and speaks to the farmer, who asks back. Runs on Cloud Run; re-scored each season and when the El Niño outlook changes.", border=False)
     tb(s, 0.35, 5.12, 9.3, 0.3, usp_line(), size=14, color=INK2, align=PP_ALIGN.CENTER)
+    NOTES["s8"] = (f"Behind both are four blocks. First, {_words(D['n_datasets'])} public datasets from {_words(D['n_sectors'])} sectors: weather and climate, including the El Niño outlook; farms and food; and people. "
+                   f"Second, we join them into one record for each of {D['n_districts']} districts. That join is our core. "
+                   f"Third, a harvest model tested on {_thousands(D['n_district_years'])} thousand district-years reads the record under each El Niño scenario, alongside ECMWF's AI weather forecast for the week. "
+                   "Fourth, Gemini on Vertex AI writes the officer's brief and speaks to the farmer, looking every number up, never guessing. "
+                   "When the El Niño outlook changes, every district is scored again. Everything is served from Cloud Run.")
+    return
     NOTES["s8"] = (f"Behind that call are four blocks. First, {_words(D['n_datasets'])} public datasets from {_words(D['n_sectors'])} sectors: weather and climate, farms and food, and people. "
                    f"Second, we join them into one record for each of {D['n_districts']} districts. That join is our core. "
                    f"Third, models read the record: a harvest model tested on {_thousands(D['n_district_years'])} thousand district-years, and ECMWF's AI weather model for the week's rain. "
@@ -515,23 +630,26 @@ def main():
 
     # structural work first
     extra_b = clone_into_new_slide(prs, t[15])
-    extra_p = clone_into_new_slide(prs, t[15])         # the farmer's problem (cloned before t[15] gets its own title)
-    clone_title(t[13], extra_p, "One decision, made without advice")
+    extra_p = clone_into_new_slide(prs, t[15])         # the problem: farmer and planner (cloned before t[15] gets its own title)
+    extra_w = clone_into_new_slide(prs, t[15])         # why now: El Niño in a shifting climate
+    clone_title(t[13], extra_p, "Two people must act before the season")
+    clone_title(t[13], extra_w, "Why now: El Niño in a shifting climate")
     clone_title(t[13], t[15], "How confident, and why")
     clone_title(t[13], extra_b, "How a voice call goes")
     drop_slide(prs, t[2])                              # organisers' note
-    move_slide(prs, extra_p, 1)
+    move_slide(prs, extra_w, 1)
+    move_slide(prs, extra_p, 2)
     move_slide(prs, extra_b, len(prs.slides) - 2)      # before the closing slide
 
-    slide1(t[1]); slide_problem(extra_p); slide3(t[3]); slide4(t[4]); slide5(t[5]); slide6(t[6]); slide7(t[7]); slide8(t[8])
+    slide1(t[1]); slide_why(extra_w); slide_problem2(extra_p); slide3(t[3]); slide4(t[4]); slide5(t[5]); slide6(t[6]); slide7(t[7]); slide8(t[8])
     slide9(t[9]); slide10(t[10]); slide11(t[11]); slide12(t[12]); slide13(t[13]); slide14(t[14])
     slide_conf(t[15]); slide_voice(extra_b)
 
-    order = [("s1", t[1]), ("sP", extra_p), ("s3", t[3]), ("s4", t[4]), ("s5", t[5]), ("s6", t[6]), ("s7", t[7]), ("s8", t[8]), ("s9", t[9]),
+    order = [("s1", t[1]), ("sW", extra_w), ("sP", extra_p), ("s3", t[3]), ("s4", t[4]), ("s5", t[5]), ("s6", t[6]), ("s7", t[7]), ("s8", t[8]), ("s9", t[9]),
              ("s10", t[10]), ("s11", t[11]), ("s12", t[12]), ("s13", t[13]), ("s14", t[14]), ("s15", t[15]), ("s16", extra_b)]
     NOTES["closing"] = "Thank you. Team Sangam: " + MEMBERS + ". Live product and code links are on the links slide."
     order.append(("closing", t[16]))
-    md = ["# AnnaDrishti: speaker notes (slides 6 and 8 together take about 90 seconds)\n",
+    md = ["# AnnaDrishti: speaker notes (the use-case and architecture slides together take about 90 seconds)\n",
           f"Numbers are read from the project files by `make_deck.py` (data as of {D['as_of']}).\n"]
     for n, (k, sl) in enumerate(order, 1):
         title = next((sh.text_frame.paragraphs[0].text for sh in sl.shapes if sh.has_text_frame and sh.text_frame.text.strip() and sh.top < Inches(1.4) and sh.top > Inches(0.5)), "Team Details" if k == "s1" else "Thank you")
