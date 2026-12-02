@@ -120,7 +120,7 @@ const DEFS: Record<string, Def> = {
   top_crop_share: {
     icon: 'grass', group: 'crops', short: 'reliance on one crop',
     params: (l) => ({ n: r0(first(l)), crop: /\(([^)]+)\)/.exec(l)?.[1] }),
-    en: (p) => `${p.n}${NB}% of farmland grows one crop (${p.crop ?? 'the main crop'}), so one bad season hits hard.`,
+    en: (p) => `${p.n}${NB}% of farmland grows one crop (${p.crop ?? 'the main crop'}), so a poor season for that crop has a big effect.`,
   },
   weak_kharif_carryover: {
     icon: 'grass', group: 'crops', short: 'a poor last harvest',

@@ -3,7 +3,7 @@ import { navigate, type Role } from '../lib/route'
 import { Icon, Modal, type IconName } from './ui'
 
 export const ROLE_INFO: Record<Role, { icon: IconName; title: string; hint: string }> = {
-  farmer: { icon: 'agriculture', title: 'Farmer', hint: 'Is my season risky? What should I sow? Where do I get help?' },
+  farmer: { icon: 'agriculture', title: 'Farmer', hint: 'How does my season look? What should I sow? Where do I get help?' },
   officer: { icon: 'badge', title: 'District officer', hint: 'Is my district flagged, who is at risk, and what are my actions?' },
   planner: { icon: 'map', title: 'State planner', hint: 'Which districts first, how much to pre-position, which department does what.' },
 }

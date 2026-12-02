@@ -466,7 +466,7 @@ DEPT_CATALOG: dict[str, dict[str, Any]] = {
             ("Awareness against distress sale of animals and linkage to fodder/credit support",
              "Dy Director AH + veterinary officers + SHGs", "ongoing, review monthly"),
         ],
-        "public": "Store crop residue and fodder now, vaccinate your animals, avoid selling animals in distress, and "
+        "public": "Store crop residue and fodder now, vaccinate your animals, avoid selling animals in a hurry, and "
                   "contact the veterinary officer about fodder banks.",
         "extra": "If fodder_flag is false or absent say fodder risk is not flagged by the model and focus on "
                  "vaccination and water.",

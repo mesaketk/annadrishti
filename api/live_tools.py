@@ -264,7 +264,7 @@ def tool_get_season_risk(sess) -> dict:
         hint.append(f"The model expects the harvest about {out['model_expected_harvest_change_rounded']} percent "
                     f"{out['model_direction']} than usual")
     out["say_hint"] = ". ".join(h for h in hint if h)
-    out["tone"] = "Do not say 'risk' or 'danger'. Explain why in plain words and pair it with what to do."
+    out["tone"] = "Do not say 'risk', 'danger' or 'threat'. Explain why in plain words and pair it with what to do."
     return out
 
 

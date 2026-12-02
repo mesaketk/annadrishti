@@ -39,7 +39,7 @@ export const STR: Record<VoiceLang, Strings> = {
     pickDistrict: 'अपना ज़िला चुनिए', language: 'भाषा',
     examples: ['इस बार क्या बोऊँ?', 'फसल बीमा कैसे करवाऊँ?', 'बारिश कैसी रहेगी?'],
     scenarios: 'पिछले सालों के आधार पर परिदृश्य, सटीक पूर्वानुमान नहीं।', copied: 'नक़ल हो गया', shareHead: 'अन्नदृष्टि',
-    pictures: { sow_on_time: 'समय पर बोइए', save_water: 'पानी बचाइए', insurance: 'फसल बीमा', dry_spell: 'सूखे का ख़तरा', heat: 'गर्मी का ख़तरा' },
+    pictures: { sow_on_time: 'समय पर बोइए', save_water: 'पानी बचाइए', insurance: 'फसल बीमा', dry_spell: 'बारिश कम रह सकती है', heat: 'गर्मी ज़्यादा पड़ सकती है' },
   },
   mr: {
     title: 'बोलून विचारा', intro: 'खालचे बटण दाबून ठेवा आणि बोला. किंवा यापैकी एखादा प्रश्न दाबा:',
@@ -57,7 +57,7 @@ export const STR: Record<VoiceLang, Strings> = {
     pickDistrict: 'तुमचा जिल्हा निवडा', language: 'भाषा',
     examples: ['यंदा काय पेरू?', 'पीक विमा कसा काढू?', 'पाऊस कसा राहील?'],
     scenarios: 'मागील वर्षांवर आधारित परिस्थिती, अचूक अंदाज नाही.', copied: 'कॉपी झाले', shareHead: 'अन्नदृष्टी',
-    pictures: { sow_on_time: 'वेळेवर पेरा', save_water: 'पाणी वाचवा', insurance: 'पीक विमा', dry_spell: 'कोरड्या काळाचा धोका', heat: 'उष्णतेचा धोका' },
+    pictures: { sow_on_time: 'वेळेवर पेरा', save_water: 'पाणी वाचवा', insurance: 'पीक विमा', dry_spell: 'पाऊस कमी राहू शकतो', heat: 'उष्णता जास्त राहू शकते' },
   },
   te: {
     title: 'మాట్లాడి అడగండి', intro: 'కింది బటన్ నొక్కి పట్టుకుని మాట్లాడండి. లేదా ఈ ప్రశ్నలలో ఒకదాన్ని నొక్కండి:',
@@ -75,7 +75,7 @@ export const STR: Record<VoiceLang, Strings> = {
     pickDistrict: 'మీ జిల్లాను ఎంచుకోండి', language: 'భాష',
     examples: ['ఈసారి ఏం విత్తాలి?', 'పంట బీమా ఎలా చేయించాలి?', 'వర్షం ఎలా ఉంటుంది?'],
     scenarios: 'గత సంవత్సరాల ఆధారంగా పరిస్థితులు, ఖచ్చితమైన అంచనా కాదు.', copied: 'కాపీ అయింది', shareHead: 'అన్నదృష్టి',
-    pictures: { sow_on_time: 'సమయానికి విత్తండి', save_water: 'నీటిని ఆదా చేయండి', insurance: 'పంట బీమా', dry_spell: 'పొడి వాతావరణ ముప్పు', heat: 'వేడి ముప్పు' },
+    pictures: { sow_on_time: 'సమయానికి విత్తండి', save_water: 'నీటిని ఆదా చేయండి', insurance: 'పంట బీమా', dry_spell: 'వర్షం తక్కువగా ఉండవచ్చు', heat: 'వేడి ఎక్కువగా ఉండవచ్చు' },
   },
   en: {
     title: 'Ask by speaking', intro: 'Press and hold the button below, then speak. Or tap one of these questions:',
@@ -93,7 +93,7 @@ export const STR: Record<VoiceLang, Strings> = {
     pickDistrict: 'Choose your district', language: 'Language',
     examples: ['What should I sow this time?', 'How do I insure my crop?', 'How will the rain be?'],
     scenarios: 'Scenarios built from past years, not exact forecasts.', copied: 'Copied', shareHead: 'AnnaDrishti',
-    pictures: { sow_on_time: 'Sow on time', save_water: 'Save water', insurance: 'Crop insurance', dry_spell: 'Dry spell risk', heat: 'Heat risk' },
+    pictures: { sow_on_time: 'Sow on time', save_water: 'Save water', insurance: 'Crop insurance', dry_spell: 'Rain may be low', heat: 'May be hotter' },
   },
 }
 
@@ -124,7 +124,7 @@ export const LIVE: Record<VoiceLang, LiveStrings> = {
     lost: 'कनेक्शन टूट गया।',
     endedTitle: 'बात पूरी हुई', endedLimit: 'समय पूरा हो गया।', adviceHead: 'सलाह', noAdvice: 'कोई सलाह दर्ज नहीं हुई।', share: 'भेजें', copied: 'नक़ल हो गया', again: 'फिर बात करें',
     pickDistrict: 'अपना ज़िला चुनिए', language: 'भाषा', shareHead: 'अन्नदृष्टि', step: 'देख रहे हैं', next: 'आप यह भी पूछ सकते हैं',
-    pictures: { sow_on_time: 'समय पर बोइए', save_water: 'पानी बचाइए', insurance: 'फसल बीमा', dry_spell: 'सूखे का ख़तरा', heat: 'गर्मी का ख़तरा' },
+    pictures: { sow_on_time: 'समय पर बोइए', save_water: 'पानी बचाइए', insurance: 'फसल बीमा', dry_spell: 'बारिश कम रह सकती है', heat: 'गर्मी ज़्यादा पड़ सकती है' },
   },
   mr: {
     modeTalk: 'बोला', modeHold: 'दाबून बोला', modeLabel: 'विचारण्याची पद्धत',
@@ -138,7 +138,7 @@ export const LIVE: Record<VoiceLang, LiveStrings> = {
     lost: 'कनेक्शन तुटले.',
     endedTitle: 'बोलणे पूर्ण झाले', endedLimit: 'वेळ संपली.', adviceHead: 'सल्ला', noAdvice: 'कोणताही सल्ला नोंदवला नाही.', share: 'पाठवा', copied: 'कॉपी झाले', again: 'पुन्हा बोला',
     pickDistrict: 'तुमचा जिल्हा निवडा', language: 'भाषा', shareHead: 'अन्नदृष्टी', step: 'पाहत आहोत', next: 'तुम्ही हेही विचारू शकता',
-    pictures: { sow_on_time: 'वेळेवर पेरा', save_water: 'पाणी वाचवा', insurance: 'पीक विमा', dry_spell: 'कोरड्या काळाचा धोका', heat: 'उष्णतेचा धोका' },
+    pictures: { sow_on_time: 'वेळेवर पेरा', save_water: 'पाणी वाचवा', insurance: 'पीक विमा', dry_spell: 'पाऊस कमी राहू शकतो', heat: 'उष्णता जास्त राहू शकते' },
   },
   te: {
     modeTalk: 'మాట్లాడండి', modeHold: 'నొక్కి పట్టండి', modeLabel: 'అడిగే పద్ధతి',
@@ -152,7 +152,7 @@ export const LIVE: Record<VoiceLang, LiveStrings> = {
     lost: 'కనెక్షన్ తెగిపోయింది.',
     endedTitle: 'కాల్ ముగిసింది', endedLimit: 'సమయం అయిపోయింది.', adviceHead: 'సలహా', noAdvice: 'సలహా ఏదీ నమోదు కాలేదు.', share: 'పంపండి', copied: 'కాపీ అయింది', again: 'మళ్లీ మాట్లాడండి',
     pickDistrict: 'మీ జిల్లాను ఎంచుకోండి', language: 'భాష', shareHead: 'అన్నదృష్టి', step: 'చూస్తున్నాం', next: 'మీరు ఇవి కూడా అడగవచ్చు',
-    pictures: { sow_on_time: 'సమయానికి విత్తండి', save_water: 'నీటిని ఆదా చేయండి', insurance: 'పంట బీమా', dry_spell: 'పొడి వాతావరణ ముప్పు', heat: 'వేడి ముప్పు' },
+    pictures: { sow_on_time: 'సమయానికి విత్తండి', save_water: 'నీటిని ఆదా చేయండి', insurance: 'పంట బీమా', dry_spell: 'వర్షం తక్కువగా ఉండవచ్చు', heat: 'వేడి ఎక్కువగా ఉండవచ్చు' },
   },
   en: {
     modeTalk: 'Talk', modeHold: 'Press and hold', modeLabel: 'How to ask',
@@ -166,7 +166,7 @@ export const LIVE: Record<VoiceLang, LiveStrings> = {
     lost: 'The connection dropped.',
     endedTitle: 'Call ended', endedLimit: 'Time limit reached.', adviceHead: 'Advice', noAdvice: 'No advice was recorded.', share: 'Share', copied: 'Copied', again: 'Talk again',
     pickDistrict: 'Choose your district', language: 'Language', shareHead: 'AnnaDrishti', step: 'Looking up', next: 'You can also ask',
-    pictures: { sow_on_time: 'Sow on time', save_water: 'Save water', insurance: 'Crop insurance', dry_spell: 'Dry spell risk', heat: 'Heat risk' },
+    pictures: { sow_on_time: 'Sow on time', save_water: 'Save water', insurance: 'Crop insurance', dry_spell: 'Rain may be low', heat: 'May be hotter' },
   },
 }
 

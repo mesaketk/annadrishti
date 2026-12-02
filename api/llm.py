@@ -163,6 +163,7 @@ ADVISORY_FARMER = """AUDIENCE = farmer  (the FARMER PROFILE block in the user tu
 Write for THIS farmer, in plain, warm, simple language, in the REQUESTED LANGUAGE and script (Devanagari for \
 Hindi/Marathi; Telugu, Bengali, Tamil, Kannada, Gujarati and Odia scripts likewise). Keep crop names in the local name. \
 MAXIMUM 220 words total. Speak to the farmer as "you"; never recite the profile fields.
+TONE: calm and respectful, like a village extension worker. NEVER use the words risk, danger, threat, crisis or warning-as-threat, nor their equivalents in any language (e.g. जोखिम, खतरा, संकट, धोका, ప్రమాదం, ముప్పు). Say "this season needs attention", "this season may be harder than usual" or "rain may be low", and always pair a concern with what to do and why. Give no command to "act now" without a reason.
 FORMAT: a title line `### <title>` that NAMES THE FARMER TYPE in the requested language (Hindi examples: \
 "छोटे वर्षा-आधारित किसान के लिए", "मध्यम/बड़े सिंचित किसान के लिए"; English: "For small rainfed farmers"), then 5-7 \
 short bullets.
@@ -198,7 +199,7 @@ irrigation: one clause on rationing water. If `markets` is PRESENT with a price 
 farmer may have grain to sell or store: one clause on not selling in distress at harvest. Both only if the word limit \
 allows.
 6. Help: the district contingency plan from ICAR-CRIDA through the Krishi Vigyan Kendra / agriculture office.
-Close with one short honest line that this is an early warning from past years, not a certain forecast. Never invent \
+Close with one short, gentle line that this is an early guide from past years, not a certain forecast. Never invent \
 facts not in the evidence; if a needed field is null, say the information is not available."""
 
 ADVISORY_SYSTEM = f"{ADVISORY_COMMON}\n\n{ADVISORY_OFFICIAL}\n\n" + ADVISORY_FARMER.replace(
@@ -243,7 +244,9 @@ they ask otherwise; always name the season in your answer."""
 
 ROLE_TEXT = {
     "farmer": "USER ROLE: farmer. Answer in AT MOST 120 words, in plain everyday words, a few short bullets, no tables "
-              "and no risk scores or jargon unless the farmer asks. Climate reasons only (rain, heat, onset), no "
+              "and no risk scores or jargon unless the farmer asks. Tone: calm and respectful; never use the words risk, "
+              "danger, threat or crisis (or their equivalents in any language); say what needs attention and what to do. "
+              "Climate reasons only (rain, heat, onset), no "
               "nutrition or PDS statistics. Include one short honest line that this is an early warning, not a "
               "forecast.",
     "officer": "USER ROLE: officer. Use the officer/planner style: districts named with numbers, concrete actions.",
@@ -493,7 +496,7 @@ _HI_CROP = {
     "cotton": "कपास: कतारों के बीच मूँग/उड़द की अंतर-फसल लें; देर से बुवाई न करें।",
     "soybean": "सोयाबीन: मानसून देर से आए तो मूँग/उड़द बोएँ; कम अवधि की किस्म चुनें।",
     "maize": "मक्का: असिंचित खेत में बाजरा या ज्वार बेहतर है; मक्का रखें तो जल्दी पकने वाली किस्म चुनें।",
-    "groundnut": "मूँगफली: सूखे का डर हो तो कुछ खेत में अरंडी या कुल्थी बोएँ।",
+    "groundnut": "मूँगफली: बारिश कम रहे तो कुछ खेत में अरंडी या कुल्थी बोएँ।",
     "wheat": "गेहूँ: गर्मी सहने वाली किस्म चुनें और 15 नवंबर से पहले समय पर बुवाई करें।",
     "gram": "चना: अक्टूबर में जल्दी बुवाई करें, नमी बचाएँ (मल्चिंग), बीज उपचार करें।",
 }
@@ -508,7 +511,7 @@ _EN_FLAGS = {
     "irrigated_big": "Make a water budget for the season, irrigate only at critical stages, and put part of the area "
                      "under pulses or millets instead of the thirsty crop.",
     "mixed": "Use your limited water at the critical stage of the main crop; mulch and bund the dry part.",
-    "livestock": "Animals: store stover and grow fodder jowar/bajra (dual-purpose); do not sell animals in distress.",
+    "livestock": "Animals: store stover and grow fodder jowar/bajra (dual-purpose); do not sell animals in a hurry under pressure.",
     "tenant": "PMFBY needs a land record or the landowner's consent; ask your bank/CSC, or look at WBCIS or group "
               "insurance through an FPO.",
     "owner": "Enrol in PMFBY before the notified cut-off date (check locally).",
@@ -551,13 +554,13 @@ def mock_advisory(d: dict, audience: str, language: str, scenario: str, profile:
             else:
                 b.append("- सीमित पानी फसल की नाज़ुक अवस्था में दें; बाकी खेत में मल्चिंग और मेड़बंदी करें।")
             if p["livestock"]:
-                b.append("- पशु: भूसा/चारा जमा करें, चारे के लिए ज्वार-बाजरा बोएँ; संकट में पशु न बेचें।")
+                b.append("- पशु: भूसा/चारा जमा करें, चारे के लिए ज्वार-बाजरा बोएँ; मजबूरी में जल्दबाज़ी में पशु न बेचें।")
             b.append("- बीमा: ज़मीन के कागज़ या मालिक की सहमति के बिना PMFBY नहीं मिलता; बैंक/CSC से WBCIS या FPO के समूह बीमा के बारे में पूछें।"
                      if p["tenant"] else "- फसल बीमा (PMFBY) की अंतिम तिथि से पहले नामांकन करें (तिथि स्थानीय रूप से देखें)।")
             for c, xpb in extra_crops:
                 b.insert(3, f"- {c}: " + _HI_CROP.get(xpb["key"] if xpb else "", "कम पानी वाली फसल और कम अवधि की किस्में चुनें।"))
             b.append("- योजना: ICAR-CRIDA जिला आकस्मिक योजना, कृषि विज्ञान केंद्र से लें।")
-            b.append("_यह पिछले वर्षों पर आधारित पूर्व-चेतावनी है, निश्चित पूर्वानुमान नहीं।_")
+            b.append("_यह पिछले वर्षों पर आधारित पहले से दी गई जानकारी है, निश्चित पूर्वानुमान नहीं।_")
             return tag + title + "\n" + "\n".join(b)
         note = "" if language == "en" else f"_(Mock: {LANGUAGES[language]} translation not available in mock mode.)_\n"
         title = f"### For {personalize.farmer_type_label(p).replace('farmer', 'farmers')}"
@@ -580,7 +583,7 @@ def mock_advisory(d: dict, audience: str, language: str, scenario: str, profile:
             b.insert(3 + extra_crops.index((c, xpb)), f"- Your {xpb['label']}: {xpb['advice']}" if xpb else
                      f"- Your {c}: prefer short-duration, drought-tolerant choices and ask your KVK for seed.")
         b.append("- Contingency plan: ICAR-CRIDA district contingency plan (ask your KVK).")
-        b.append(f"_Early warning for {season_label} based on past years, not a certain forecast._")
+        b.append(f"_A heads-up for {season_label} based on past years, not a certain forecast._")
         return tag + note + title + "\n" + "\n".join(b)
     # ---- official, by department
     dept = department or personalize.DEFAULT_DEPARTMENT
