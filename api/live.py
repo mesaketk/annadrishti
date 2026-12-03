@@ -21,7 +21,7 @@ from typing import Any
 from fastapi import WebSocket, WebSocketDisconnect
 
 from . import advice_lines as A
-from . import config, data, langdetect, live_tools, ratelimit, seasons, tools
+from . import config, data, langdetect, learn, live_tools, llm, ratelimit, seasons, tools
 from .ratelimit import LiveRejected
 
 log = logging.getLogger("annadrishti.live")
@@ -49,6 +49,7 @@ STEP_LABELS = {
     "get_district_summary": "Reading the district summary for {district}",
     "handoff": "Connecting you to the Kisan Call Centre",
     "offer_support": "Sharing free helplines for support",
+    "suggest_videos": "Finding videos from official channels",
 }
 
 
@@ -241,12 +242,51 @@ def tool_offer_support(sess: Session, reason: Any = None) -> dict:
             "reason": str(reason or "")[:120]}
 
 
+MAX_VIDEO_SEARCHES = 3            # per call
+
+
+def tool_suggest_videos(sess: Session, topic: Any = None, crop: Any = None) -> dict:
+    """Starts nothing itself: the live loop runs the search in the background and sends a `videos` frame to the screen
+    (a search takes 6 to 20 s, too long to keep the farmer waiting in silence)."""
+    topic, crop = learn.clean_field(topic), learn.clean_field(crop)
+    n = getattr(sess, "video_searches", 0)
+    if len(topic) < 3:
+        return {"status": "need_topic", "instruction": "Ask the farmer in one short sentence what the video should be about."}
+    if n >= MAX_VIDEO_SEARCHES:
+        return {"status": "limit", "instruction": "Say you have already shared videos in this call and the list is on the screen."}
+    sess.video_searches = n + 1
+    sess.video_request = (crop, topic)
+    return {"status": "searching", "topic": topic, "crop": crop,
+            "instruction": "Say in ONE short sentence that suggested videos from official channels (such as ICAR, Krishi "
+                           "Vigyan Kendra or Doordarshan) will appear on the screen in a few seconds, and that a YouTube "
+                           "search link will show if none is found. Do not name or describe any video. Then ask if "
+                           "they want anything else."}
+
+
+async def _send_videos(sess: Session, out: "_Out", crop: str, topic: str) -> None:
+    """Background: Google Search via Gemini (api/learn.py), then one `videos` frame. Never raises into the call."""
+    lang = sess.advice_lang if sess.advice_lang in llm.LANGUAGES else "hi"
+    try:
+        res = await asyncio.wait_for(asyncio.to_thread(learn.run, crop, topic, lang), timeout=26.0)
+    except Exception:  # noqa: BLE001  (timeout, search error, daily cap): the plain search link is still useful
+        res = {"videos": [], "search_html": None, "video_search_url": learn.youtube_search_url(crop, topic, lang)}
+    try:
+        await out.json({"type": "videos", "topic": topic, "crop": crop, "items": res.get("videos") or [],
+                        "search_url": res.get("video_search_url"),
+                        "search_html": res.get("search_html") if res.get("videos") else None})
+    except Exception:  # noqa: BLE001  (call already closed)
+        pass
+
+
+_bg_tasks: set = set()            # keeps background video searches referenced until they finish
+
 TOOL_FUNCS = {"get_outlook": tool_get_outlook, "farmer_advice": tool_farmer_advice,
               "get_district_summary": tool_get_district_summary, "handoff": tool_handoff,
-              "offer_support": tool_offer_support, **live_tools.DATA_TOOLS}
+              "offer_support": tool_offer_support, "suggest_videos": tool_suggest_videos, **live_tools.DATA_TOOLS}
 _ALLOWED_ARGS = {"get_outlook": {"lgd", "season"},
                  "farmer_advice": {"question_type", "crop", "holding", "water", "crops"},
                  "get_district_summary": {"lgd"}, "handoff": {"reason"}, "offer_support": {"reason"},
+                 "suggest_videos": {"topic", "crop"},
                  **live_tools.ALLOWED_ARGS}
 
 
@@ -266,7 +306,7 @@ def run_tool(sess: Session, name: str, args: dict | None) -> tuple[dict, dict]:
         # the model anchors on its own earlier turns (e.g. a Hindi greeting); restate the detected language each time
         result = {**result, "reply_language": LANG_NAMES.get(sess.lang, "Hindi"),
                   "language_note": f"The farmer is speaking {LANG_NAMES.get(sess.lang, 'Hindi')}. Reply only in it."}
-    if sess.profile and isinstance(result, dict) and name not in ("remember_farmer", "offer_support", "handoff"):
+    if sess.profile and isinstance(result, dict) and name not in ("remember_farmer", "offer_support", "handoff", "suggest_videos"):
         result = {**result, "farmer_profile": sess.profile}   # the agent keeps what the farmer told it
     sess.remember(result)
     label = STEP_LABELS.get(name, name).format(district=sess.d.get("district") or "your district",
@@ -309,7 +349,7 @@ THE CONVERSATION (a counselling flow, not one-liners):
 6. DISTRESS: if the farmer says yes to that, or at any time talks about heavy losses, debt they cannot pay, not being able to feed the family, hopelessness, or harming themselves, call offer_support straight away, speak its 'say' text with care, and stay with them; then ask if they want to continue with farm advice.
 7. Offer the next topic as a yes/no question when it helps ("shall we look at insurance next?"). Use the farmer's crop and district by name.
 
-TOOLS (all read-only): get_season_risk (call, rank, expected harvest change, reasons, confidence); get_weather_now (rain last 30 days, next 7 days, soil and vegetation); get_actions (recommended actions with quantities, dates and reasons); get_crop_facts(crops) (area share, yield, returns for each crop); get_past_years(crop) (what happened in earlier bad years); get_water_and_markets (groundwater, prices, ration); get_outlook (rain and heat outlook for the season); farmer_advice(question_type, crops) (reviewed advice lines); search_knowledge(query, crop, topic) (agronomy and scheme guidance with sources); remember_farmer; offer_support; handoff.
+TOOLS (all read-only): get_season_risk (call, rank, expected harvest change, reasons, confidence); get_weather_now (rain last 30 days, next 7 days, soil and vegetation); get_actions (recommended actions with quantities, dates and reasons); get_crop_facts(crops) (area share, yield, returns for each crop); get_past_years(crop) (what happened in earlier bad years); get_water_and_markets (groundwater, prices, ration); get_outlook (rain and heat outlook for the season); farmer_advice(question_type, crops) (reviewed advice lines); search_knowledge(query, crop, topic) (agronomy and scheme guidance with sources); suggest_videos(topic, crop) (when the farmer asks for a video or something to watch or read: puts suggested videos from official channels on the screen; topic and crop in English, for example topic "heat tolerant varieties and irrigation", crop "wheat"; never say you cannot share videos); remember_farmer; offer_support; handoff.
 
 HOW TO ANSWER (strict):
 1. Every number, date, percentage, quantity, crop advice and scheme fact you say must come from a tool result in this call. Never use your own knowledge for numbers or advice, never round, convert or calculate new numbers (use the *_rounded fields and say_hint texts), never guess. Numbers the farmer told you (acres, crops) may be repeated.
@@ -393,6 +433,10 @@ def tool_declarations():
            "as PMFBY, KCC, PM-KISAN, MSP, MGNREGA). Results carry sources.",
            {"query": S, "crop": S, "topic": {"type": "string", "description": "optional: sowing, variety, water, "
             "drought, heat, excess_rain, pest, harvest_storage, pmfby, kcc, pm_kisan, msp, mgnrega, pds"}}, ["query"]),
+        fd("suggest_videos", "Use when the farmer asks for a video, or for something to watch or learn more. Shows "
+           "suggested farmer training videos from official channels on the farmer's screen a few seconds later.",
+           {"topic": {"type": "string", "description": "what the video should cover, in English, 2 to 8 words"},
+            "crop": {"type": "string", "description": "crop in English, if one applies"}}, ["topic"]),
     ]
     return [types.Tool(function_declarations=decls)]
 
@@ -593,6 +637,10 @@ async def _gemini_pair(sess: Session, ws: WebSocket, out: _Out, s) -> str:
                             await out.json({"type": "handoff", "label": A.KCC_LABEL, "phone": A.KCC_PHONE})
                         if fc.name == "offer_support":
                             await out.json({"type": "support", "items": A.SUPPORT_CONTACTS})
+                        if fc.name == "suggest_videos" and isinstance(result, dict) and result.get("status") == "searching":
+                            crop_, topic_ = sess.video_request
+                            task = asyncio.create_task(_send_videos(sess, out, crop_, topic_))
+                            _bg_tasks.add(task); task.add_done_callback(_bg_tasks.discard)
                         resps.append(types.FunctionResponse(id=fc.id, name=fc.name, response={"output": result}))
                     await s.send_tool_response(function_responses=resps)
                 sc = getattr(msg, "server_content", None)

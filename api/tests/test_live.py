@@ -406,3 +406,18 @@ def test_prompt_checks_in_once_and_routes_distress():
     s.ctx = {"label": "Rabi 2026-27"}
     p = live.system_instruction(s)
     assert "CHECK IN ONCE" in p and "offer_support" in p and "Distress always goes to offer_support" in p
+
+
+def test_suggest_videos_tool_is_declared_and_returns_at_once(monkeypatch):
+    from api import data, live
+    d = data.get_districts()[0][0]
+    sess = live.Session(d["lgd"], d, "hi", "elnino")
+    result, step = live.run_tool(sess, "suggest_videos", {"topic": "heat tolerant wheat varieties", "crop": "wheat", "x": 1})
+    assert result["status"] == "searching" and step["tool"] == "suggest_videos"
+    assert sess.video_request == ("wheat", "heat tolerant wheat varieties")
+    assert live.run_tool(sess, "suggest_videos", {"topic": ""})[0]["status"] == "need_topic"
+    for _ in range(live.MAX_VIDEO_SEARCHES):
+        last = live.run_tool(sess, "suggest_videos", {"topic": "yellow rust"})[0]
+    assert last["status"] == "limit"
+    names = [f.name for t in live.tool_declarations() for f in t.function_declarations]
+    assert "suggest_videos" in names

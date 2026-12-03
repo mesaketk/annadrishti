@@ -50,7 +50,7 @@ function SuggestedVideos({ lang, crop, problem }: { lang: Lang; crop: string; pr
   useEffect(() => {
     let live = true
     setBusy(true); setData(null)
-    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 16000)
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 24000)
     const fallback: Learn = { videos: [], search_html: null, video_search_url: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${crop} ${problem} farmer advice`.trim())}` }
     fetch('/api/learn_more', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ crop, problem, language: lang }) })
       .then((r) => (r.ok ? r.json() : fallback)).then((j) => { if (live) setData(j as Learn) })

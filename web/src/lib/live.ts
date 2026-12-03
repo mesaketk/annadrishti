@@ -11,6 +11,7 @@ export type LiveEvent =
   | { type: 'said'; text: string; final: boolean }
   | { type: 'step'; tool: string; label: string }
   | { type: 'interrupted' }
+  | { type: 'videos'; topic: string; crop?: string; items: { url: string; title: string; channel?: string | null }[]; search_url?: string | null; search_html?: string | null }
   | { type: 'turn_done'; grounded: boolean; unverified_numbers: string[] }
   | { type: 'handoff'; label: string; phone: string }
   /** the farmer sounded in distress: free helplines to show as call buttons */

@@ -209,12 +209,18 @@ def run(crop: str, problem: str, language: str) -> dict:
     for ch in (getattr(g, "grounding_chunks", None) or []):
         w = getattr(ch, "web", None)
         uri, domain = getattr(w, "uri", None), (getattr(w, "domain", None) or getattr(w, "title", None) or "")
-        if not uri or not domain or domain in seen:
+        if not uri or not domain or uri in seen:
             continue
-        seen.add(domain)
+        seen.add(uri)                    # several YouTube results share one domain: keep each link
         chunks.append({"url": uri, "domain": str(domain).lower()[:80]})
     with ThreadPoolExecutor(max_workers=6) as ex:
-        items = list(ex.map(_enrich, chunks[:10]))
+        items = list(ex.map(_enrich, chunks[:12]))
+    uniq, titles = [], set()
+    for it in items:                     # the same video can come back under two redirect links
+        key = (it["domain"], it["title"])
+        if key not in titles:
+            titles.add(key); uniq.append(it)
+    items = uniq
     out = {**base, "model": model, "searched": True,
            "queries": [str(q)[:120] for q in (getattr(g, "web_search_queries", None) or [])][:4]}
     for it in items:

@@ -60,3 +60,10 @@ Under the photo advice, the card suggests existing farmer training videos for th
 - Google's search-suggestion block is shown next to grounded results, as its terms require.
 - Good answers are cached in memory for 12 hours. Daily cap: `LEARN_DAILY_CAP` (default 300 searches per instance).
 - Measured on 3 Dec 2026: 6 to 22 seconds per search; about half of the test searches returned a video from a listed channel.
+
+### Suggested videos in the voice call (added 3 Dec 2026)
+
+- The voice agent has a `suggest_videos(topic, crop)` tool (`api/live.py`). When the farmer asks for a video, the agent says videos will appear on screen; the search (`api/learn.py`) runs in the background and the server sends a `videos` frame, shown as a "Suggested videos" card in the call (`web/src/pages/voice/LiveCall.tsx`).
+- Same rule as the photo card: only channels of public institutions, plus a plain YouTube search link. At most three searches per call.
+- Fix on the same day: the search kept one result per site, so only the first YouTube link was ever checked. Every link is now kept. After the fix 5 of 6 test searches returned a video from a listed channel (DD Kisan and other Doordarshan channels); 5 to 20 seconds per search.
+- Tested with typed questions over the live socket, locally and on Cloud Run. Not tested with a spoken request.

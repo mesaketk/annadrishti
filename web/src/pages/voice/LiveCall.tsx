@@ -29,6 +29,12 @@ function merge(prev: string, next: string): string {
   return /^[\s.,?!।]/.test(next) ? prev + next : prev + ' ' + next
 }
 
+// Suggested videos (agent `videos` frames). English and Hindi; other languages use English labels. Hindi needs native-speaker review.
+const VIDEOS = {
+  en: { title: 'Suggested videos', more: 'More videos on YouTube', note: 'Found with Google Search. Only channels of public institutions (ICAR, Krishi Vigyan Kendras, agricultural universities, Doordarshan) are suggested.' },
+  hi: { title: 'सुझाए गए वीडियो', more: 'YouTube पर और वीडियो', note: 'Google Search से मिले। केवल सरकारी संस्थाओं के चैनल (ICAR, कृषि विज्ञान केंद्र, कृषि विश्वविद्यालय, दूरदर्शन) सुझाए जाते हैं।' },
+}
+
 /** "What I know about your farm": fills in as the agent's `profile` frames arrive. */
 function FarmStrip({ farm, lang }: { farm: Farm; lang: VoiceLang }) {
   const f = FARM[lang]
@@ -93,6 +99,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
   const [note, setNote] = useState('')
   const [sugs, setSugs] = useState<string[]>([])
   const [farm, setFarm] = useState<Farm>({ crops: [] })
+  const [videos, setVideos] = useState<Extract<LiveEvent, { type: 'videos' }> | null>(null)
 
   const call = useRef<Call | null>(null)
   const idc = useRef(0)
@@ -101,7 +108,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
   const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => () => { call.current?.destroy(); call.current = null }, [])
-  useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' }) }, [msgs, step, handoff, support])
+  useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' }) }, [msgs, step, handoff, support, videos])
 
   useEffect(() => {
     if (phase !== 'connecting') { setWords(false); return }
@@ -154,6 +161,7 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
           return copy
         })
         break
+      case 'videos': setStep(''); setVideos(e); break
       case 'handoff': setHandoff({ label: e.label, phone: e.phone }); break
       case 'support': setSupport((e.items ?? []).filter((x) => x && typeof x.phone === 'string')); break
       case 'error':
@@ -302,6 +310,21 @@ export default function LiveCallScreen({ lgd, lang, onLang, auto, onAuto, onLgd,
                       className={`min-h-[52px] px-4 py-2 rounded-xl border border-ad-edge bg-ad-card text-left text-[17px] leading-snug ${FOCUS}`} style={wrap}>{q}</button>
                   ))}
                 </div>
+              )}
+              {videos && (
+                <section className="flex flex-col gap-2 rounded-xl border border-ad-rule bg-ad-card p-3" data-testid="live-videos" aria-label={VIDEOS[lang === 'hi' ? 'hi' : 'en'].title}>
+                  <div className="text-[15px] font-semibold text-ad-model">{VIDEOS[lang === 'hi' ? 'hi' : 'en'].title}</div>
+                  {(videos.items ?? []).filter((v) => v && typeof v.url === 'string' && v.url.startsWith('https://')).slice(0, 3).map((v) => (
+                    <a key={v.url} href={v.url} target="_blank" rel="noopener noreferrer" className={`flex min-h-[56px] items-center gap-3 rounded-lg border border-ad-edge px-3 py-2 text-ad-ink no-underline ${FOCUS}`}>
+                      <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ad-model text-white">▶</span>
+                      <span className="min-w-0"><span className="block text-[16px] font-medium leading-snug" style={wrap}>{v.title}</span>
+                        {v.channel && <span className="block text-[13px] text-ad-muted">{v.channel} · YouTube</span>}</span>
+                    </a>
+                  ))}
+                  {videos.search_url?.startsWith('https://www.youtube.com/') && <a href={videos.search_url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-[44px] items-center text-[16px] font-medium text-ad-model underline ${FOCUS}`}>{VIDEOS[lang === 'hi' ? 'hi' : 'en'].more}</a>}
+                  {(videos.items ?? []).length > 0 && <div className="text-[13px] text-ad-muted">{VIDEOS[lang === 'hi' ? 'hi' : 'en'].note}</div>}
+                  {(videos.items ?? []).length > 0 && videos.search_html && <iframe title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={videos.search_html} className="h-[52px] w-full border-0" />}
+                </section>
               )}
               {support.length > 0 && (
                 <section className="flex flex-col gap-2 rounded-xl border-2 border-ad-model bg-ad-card p-3" data-testid="live-support" aria-label={SUPPORT[lang].title}>
