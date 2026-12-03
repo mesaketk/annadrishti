@@ -35,3 +35,17 @@ FastAPI · React + Vite + TypeScript · MapLibre GL (CARTO basemap) · Recharts 
 
 ## Data sources (public)
 IMD 0.25° gridded rainfall & temperature 2000‑25 · DES/UPAG crop area‑production‑yield 1997‑2025 · NFHS‑4/5/6 district fact sheets · Census 2011 + NCP projections · PDS district monthly offtake · FCI/DFPD central pool stocks · ICRISAT district database (prices, inputs) · Poshan Tracker · CGWB groundwater · Cost of Cultivation · PMFBY · DST climate‑vulnerability index · NOAA ONI + CPC/IRI ENSO outlooks.
+
+## Crop photo check (added 3 Dec 2026)
+
+Farmer page, under "Talk to the advisor": take or choose a photo of a sick leaf or plant.
+
+- `POST /api/diagnose/{lgd}` (multipart `photo`, optional `language`, `scenario`, `crop`, `note`); code in `api/diagnose.py`, button in `web/src/components/PhotoCheck.tsx`.
+- Step 1: Gemini reads the photo and returns crop, likely problem, how sure it is, what it sees and what else it could be.
+- Step 2: the server looks up the knowledge base for that crop and problem and reads the district's live weather and season risk.
+- Step 3: Gemini writes the advice in the farmer's language from only those entries and facts. No pesticide name or dose unless a knowledge-base entry carries it.
+- The reply lists what it used (knowledge-base entries, district facts). The photo is not stored.
+- Measured on 3 Dec 2026 with six test photos: 6 to 18 seconds per photo. It named yellow rust, late blight and aphids correctly, rejected a diagram as "not a crop" and said "not sure" for a far-away field photo. This is a spot check, not an accuracy benchmark.
+- Limits: the knowledge base has few disease entries, so the steps are often general (watch, do not spray without advice, show the KVK). Labels are in English and Hindi; the advice text follows the chosen language.
+
+Demo-day settings (Cloud Run env): `LIVE_PER_HOUR` (voice calls per address per hour) and `PER_IP_LIMIT_SCALE` (multiplier for the per-address text and audio limits). Daily caps are unchanged.

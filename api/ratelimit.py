@@ -35,6 +35,7 @@ VOICE_WINDOWS = ((6, 60),)               # per IP, voice questions (stage=ask) p
 VOICE_TTS_WINDOWS = ((12, 60), (60, 3600))  # per IP, TTS inside the voice flow (2 clips per question)
 MAX_BODY_BYTES = 64 * 1024
 VOICE_MAX_BODY_BYTES = 2 * 1024 * 1024 + 64 * 1024   # POST /api/voice/*: 2 MB audio + form fields
+PHOTO_MAX_BODY_BYTES = 3 * 1024 * 1024 + 64 * 1024   # POST /api/diagnose/*: 3 MB photo + form fields
 MAX_KEYS = 50_000              # hard cap per store (spoofed-IP floods); oldest entries are evicted
 PRUNE_EVERY_S = 60.0
 
@@ -126,6 +127,21 @@ def caps() -> dict[str, int]:
             "llm_per_min": _int_env("LLM_PER_MIN_CAP", DEFAULT_LLM_PER_MIN_CAP)}
 
 
+def per_ip_scale() -> float:
+    """PER_IP_LIMIT_SCALE (default 1): multiplies the per-IP window limits, for a venue where many people share
+    one address (a demo table). The global daily caps are not changed by it."""
+    try:
+        v = float(config.env("PER_IP_LIMIT_SCALE", "1") or 1)
+        return v if 0 < v <= 100 else 1.0
+    except ValueError:
+        return 1.0
+
+
+def live_per_hour() -> int:
+    """Voice calls per IP per hour: LIVE_PER_HOUR env, default the constant below."""
+    return _int_env("LIVE_PER_HOUR", LIVE_PER_HOUR) or LIVE_PER_HOUR
+
+
 def _window_retry(stamps: deque, now: float, windows: tuple[tuple[int, int], ...]) -> int:
     """0 if one more call fits every window, else seconds until it would."""
     worst = 0.0
@@ -192,7 +208,7 @@ class LiveLimiter:
                 log = self._starts.setdefault(ip, deque())
                 while log and log[0] <= now - 3600:
                     log.popleft()
-                if len(log) >= LIVE_PER_HOUR:
+                if len(log) >= live_per_hour():
                     raise LiveRejected("hourly", math.ceil(log[0] + 3600 - now))
             self._active[ip] = self._active.get(ip, 0) + 1
             self._starts.setdefault(ip, deque()).append(now)
@@ -270,6 +286,9 @@ class Limiter:
         global TTS budget, looser per-IP window) or 'voice' (per-IP only: one voice question). Raises
         RateLimited / BudgetReached."""
         windows = {"llm": LLM_WINDOWS, "voice": VOICE_WINDOWS, "voice_tts": VOICE_TTS_WINDOWS}.get(kind, TTS_WINDOWS)
+        scale = per_ip_scale()
+        if scale != 1.0:
+            windows = tuple((max(1, int(n * scale)), win) for n, win in windows)
         cap = caps()
         now = _time()
         with self._lock:
@@ -321,8 +340,9 @@ class BodyLimitMiddleware:
         self.max_bytes = max_bytes
 
     async def __call__(self, scope, receive, send):
-        limit = self.max_bytes or (VOICE_MAX_BODY_BYTES if scope.get("path", "").startswith("/api/voice/")
-                                   else MAX_BODY_BYTES)
+        path = scope.get("path", "")
+        limit = self.max_bytes or (VOICE_MAX_BODY_BYTES if path.startswith("/api/voice/")
+                                   else PHOTO_MAX_BODY_BYTES if path.startswith("/api/diagnose/") else MAX_BODY_BYTES)
         if scope["type"] != "http" or scope["method"] not in ("POST", "PUT", "PATCH"):
             return await self.app(scope, receive, send)
         too_big = JSONResponse({"error": "payload_too_large", "max_bytes": limit}, status_code=413)

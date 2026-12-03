@@ -1127,3 +1127,26 @@ def test_nrega_label_everywhere(client):
     assert "nrega_persondays" in header and "mgnrega" not in header.lower()
     # JSON keys keep the legacy name
     assert "mgnrega_persondays" in client.get("/api/actions").json()["rows"][0]
+
+
+# ------------------------------------------------------------------ crop photo check (POST /api/diagnose/{lgd})
+_JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
+
+
+def test_diagnose_mock_returns_reading_and_facts(client):
+    lgd = client.get("/api/districts").json()[0]["lgd"]
+    r = client.post(f"/api/diagnose/{lgd}", files={"photo": ("p.jpg", _JPEG, "image/jpeg")}, data={"language": "hi"})
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["is_plant"] is True and j["reading"]["confidence"] in ("low", "medium", "high")
+    assert "search_terms" not in j["reading"] and j["stored"] is False
+    assert j["advice_markdown"] and isinstance(j["facts_used"], list) and isinstance(j["guidance"], list)
+
+
+def test_diagnose_rejects_non_images_and_unknown_district(client):
+    lgd = client.get("/api/districts").json()[0]["lgd"]
+    assert client.post(f"/api/diagnose/{lgd}", files={"photo": ("p.txt", b"hello world", "image/jpeg")}).status_code == 415
+    assert client.post(f"/api/diagnose/{lgd}", data={"language": "en"}).status_code == 422
+    assert client.post("/api/diagnose/99999999", files={"photo": ("p.jpg", _JPEG, "image/jpeg")}).status_code == 404
+    assert client.post(f"/api/diagnose/{lgd}", files={"photo": ("p.jpg", _JPEG, "image/jpeg")},
+                       data={"language": "xx"}).status_code == 422

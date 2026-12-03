@@ -6,6 +6,8 @@ import DistrictPicker from '../components/DistrictPicker'
 import type { Lang } from '../types'
 import { Chip } from '../components/ui'
 import TalkButton from '../components/TalkButton'
+import PhotoCheck from '../components/PhotoCheck'
+import { useScenario } from '../lib/useScenario'
 
 function LangChips({ value, onChange }: { value: Lang; onChange: (l: Lang) => void }) {
   return (
@@ -25,6 +27,7 @@ export default function FarmerRoute() {
   const { myLgd, setMyLgd, language, setLanguage, byLgd } = useStore()
   const d = myLgd != null ? byLgd.get(myLgd) : undefined
   const [first, setFirst] = useState(!d)
+  const sc = useScenario()
   useEffect(() => { if (d) setFirst(false) }, [d])
 
   return (
@@ -42,6 +45,8 @@ export default function FarmerRoute() {
             <DistrictPicker lang={language} locateIcon value={myLgd} onChange={setMyLgd} />
           )}
           {(first || !d) && <LangChips value={language} onChange={setLanguage} />}
+          {/* second action: a photo of the sick crop, read by Gemini and answered from this district's data */}
+          {d && <PhotoCheck lang={language} lgd={d.lgd} scenario={sc.key(d)} />}
         </section>
         {d ? (
           <div className="flex-1"><DistrictFarmerView lgd={d.lgd} language={language} onLanguageChange={setLanguage} /></div>

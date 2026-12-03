@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, ORJSONResponse, Respon
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, ValidationError
 
 from . import actions as actions_mod
-from . import chat_stream, config, data, live, llm, personalize, ratelimit, seasons, tools, voice
+from . import chat_stream, config, data, diagnose, live, llm, personalize, ratelimit, seasons, tools, voice
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("annadrishti.api")
@@ -177,7 +177,7 @@ def health():
             "live_minutes_today": ratelimit.live_limiter.minutes_today(),
             "live": {"ready": live.live_ready(), "mock": config.mock_llm(), "model": config.live_model(),
                      "location": config.live_location(), "daily_minutes_cap": ratelimit.live_daily_minutes(),
-                     "max_seconds": ratelimit.LIVE_MAX_SECONDS, "per_ip_per_hour": ratelimit.LIVE_PER_HOUR,
+                     "max_seconds": ratelimit.LIVE_MAX_SECONDS, "per_ip_per_hour": ratelimit.live_per_hour(),
                      "concurrent_per_ip": ratelimit.LIVE_CONCURRENT_PER_IP},
             "llm": {"ready": llm.llm_ready(), "mock": config.mock_llm(), "model": llm.effective_model(),
                     "backend": "vertex-ai" if config.use_vertex() else "gemini-api" if config.env("GEMINI_API_KEY")
@@ -537,6 +537,35 @@ async def voice_endpoint(lgd: int, request: Request):
     return await run_in_threadpool(
         voice.handle, lgd, stage=stage, text=text, audio=audio, language=language, scenario=scenario,
         session=str(field("session", "")) or None, misses=misses, tts=tts, who=who, hint=hint)
+
+
+@app.post("/api/diagnose/{lgd}")
+async def diagnose_endpoint(lgd: int, request: Request):
+    """Crop photo check (multipart: `photo` file; optional `language`, `scenario`, `crop`, `note`). See api/diagnose.py."""
+    try:
+        f = await request.form()
+    except Exception:
+        raise HTTPException(status_code=422, detail="body must be multipart form data with a `photo` file")
+    upload = f.get("photo")
+    if upload is None or not hasattr(upload, "read"):
+        raise HTTPException(status_code=422, detail="`photo` file is required")
+    language = str(f.get("language") or "en")
+    if language not in llm.LANGUAGES:
+        raise HTTPException(status_code=422, detail=f"language must be one of {list(llm.LANGUAGES)}")
+    try:
+        scenario = seasons.validate(str(f.get("scenario") or "elnino")[:48])
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    crop = str(f.get("crop") or "").strip()[:40] or None
+    note = str(f.get("note") or "").strip()[:diagnose.MAX_NOTE_CHARS] or None
+    photo, mime = diagnose.validate_photo(await upload.read(diagnose.MAX_PHOTO_BYTES + 1))
+    if data.district_by_lgd(lgd) is None:
+        raise HTTPException(status_code=404, detail=f"unknown district lgd {lgd}")
+    if not llm.llm_ready():
+        raise llm.LLMUnavailable("GEMINI_API_KEY not set")
+    ratelimit.limiter.acquire("llm", ratelimit.caller(request))  # never cached: always counts
+    return await run_in_threadpool(diagnose.run, lgd, photo, mime, language=language, scenario=scenario,
+                                   crop=crop, note=note)
 
 
 # ------------------------------------------------------------------ frontend (SPA)
