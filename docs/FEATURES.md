@@ -49,3 +49,14 @@ Farmer page, under "Talk to the advisor": take or choose a photo of a sick leaf 
 - Limits: the knowledge base has few disease entries, so the steps are often general (watch, do not spray without advice, show the KVK). Labels are in English and Hindi; the advice text follows the chosen language.
 
 Demo-day settings (Cloud Run env): `LIVE_PER_HOUR` (voice calls per address per hour) and `PER_IP_LIMIT_SCALE` (multiplier for the per-address text and audio limits). Daily caps are unchanged.
+
+### Suggested videos (added 3 Dec 2026)
+
+Under the photo advice, the card suggests existing farmer training videos for the problem found.
+
+- `POST /api/learn_more` (`problem`, optional `crop`, `language`); code in `api/learn.py`.
+- Gemini searches with Google Search grounding. The server keeps only YouTube links whose channel name (from YouTube's public oEmbed endpoint) matches a public institution: ICAR institutes, Krishi Vigyan Kendras, agricultural universities, Doordarshan / DD Kisan, FAO and CGIAR centres. It is a name match, not a verified identity.
+- The model's own text is never shown, only the links. When no video passes, or the search takes longer than about 15 seconds, the card shows only a plain "More videos on YouTube" search link.
+- Google's search-suggestion block is shown next to grounded results, as its terms require.
+- Good answers are cached in memory for 12 hours. Daily cap: `LEARN_DAILY_CAP` (default 300 searches per instance).
+- Measured on 3 Dec 2026: 6 to 22 seconds per search; about half of the test searches returned a video from a listed channel.

@@ -1150,3 +1150,29 @@ def test_diagnose_rejects_non_images_and_unknown_district(client):
     assert client.post("/api/diagnose/99999999", files={"photo": ("p.jpg", _JPEG, "image/jpeg")}).status_code == 404
     assert client.post(f"/api/diagnose/{lgd}", files={"photo": ("p.jpg", _JPEG, "image/jpeg")},
                        data={"language": "xx"}).status_code == 422
+
+
+def test_learn_more_mock_gives_video_search_link_only(client):
+    r = client.post("/api/learn_more", json={"crop": "wheat", "problem": "yellow rust", "language": "hi"})
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["videos"] == [] and j["searched"] is False
+    assert j["video_search_url"].startswith("https://www.youtube.com/results?search_query=wheat+yellow+rust")
+    assert client.post("/api/learn_more", json={"problem": "x"}).status_code == 422
+
+
+def test_learn_classify_and_clean():
+    from api import learn
+    assert learn.classify("www.youtube.com") == "videos" and learn.classify("kvk.icar.gov.in") == "official"
+    assert learn.classify("notgov.in.example.com") == "web" and learn.classify("fakegov.in") == "web"
+    assert learn.clean_field("yellow <b>rust</b>\n; DROP") == "yellow b rust /b DROP"
+    assert learn._resolve("https://example.com/x") is None
+
+
+def test_learn_trusted_channels():
+    from api import learn
+    for ok in ("ICAR-Indian Institute of Wheat and Barley Research", "DD Yadagiri Telangana", "DD Kisan",
+               "Krishi Vigyan Kendra Karnal", "Punjab Agricultural University", "TNAU Agritech Portal"):
+        assert learn.trusted_channel(ok), ok
+    for no in ("Kisan Tak", "Farming Leader", "Indian Farmer", "", None, "AgroStar India"):
+        assert not learn.trusted_channel(no), no

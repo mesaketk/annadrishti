@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, ORJSONResponse, Respon
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, ValidationError
 
 from . import actions as actions_mod
-from . import chat_stream, config, data, diagnose, live, llm, personalize, ratelimit, seasons, tools, voice
+from . import chat_stream, config, data, diagnose, learn, live, llm, personalize, ratelimit, seasons, tools, voice
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("annadrishti.api")
@@ -566,6 +566,21 @@ async def diagnose_endpoint(lgd: int, request: Request):
     ratelimit.limiter.acquire("llm", ratelimit.caller(request))  # never cached: always counts
     return await run_in_threadpool(diagnose.run, lgd, photo, mime, language=language, scenario=scenario,
                                    crop=crop, note=note)
+
+
+class LearnMoreRequest(BaseModel):
+    problem: str = Field(min_length=3, max_length=learn.MAX_FIELD_CHARS)
+    crop: str = Field(default="", max_length=learn.MAX_FIELD_CHARS)
+    language: Language = "en"
+
+
+@app.post("/api/learn_more")
+def learn_more(body: LearnMoreRequest, request: Request):
+    """Existing pages and videos about a crop problem, found with Gemini + Google Search. See api/learn.py."""
+    if not llm.llm_ready():
+        raise llm.LLMUnavailable("GEMINI_API_KEY not set")
+    ratelimit.limiter.acquire("llm", ratelimit.caller(request))
+    return learn.run(body.crop, body.problem, body.language)
 
 
 # ------------------------------------------------------------------ frontend (SPA)

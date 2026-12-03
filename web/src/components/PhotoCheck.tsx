@@ -6,7 +6,7 @@ import Markdown from './advisory/Markdown'
 // district's weather, and Gemini writes the advice from those. English and Hindi labels; other languages fall back to
 // English labels (the advice itself comes back in the chosen language). Hindi needs native-speaker review.
 type Key = 'title' | 'sub' | 'take' | 'pick' | 'again' | 'working' | 'looks' | 'sure' | 'low' | 'medium' | 'high' | 'seen'
-  | 'do' | 'based' | 'guidance' | 'notplant' | 'error' | 'limit' | 'note' | 'also' | 'privacy'
+  | 'do' | 'based' | 'guidance' | 'notplant' | 'error' | 'limit' | 'note' | 'also' | 'privacy' | 'videos' | 'finding' | 'more' | 'vnote'
 const S: Record<'en' | 'hi', Record<Key, string>> = {
   en: {
     title: 'Check a crop photo', sub: 'Take a photo of the sick leaf or plant. Gemini reads it and answers from your district’s data.',
@@ -17,6 +17,8 @@ const S: Record<'en' | 'hi', Record<Key, string>> = {
     error: 'Could not check the photo. Please try again.', limit: 'Too many requests just now. Please wait a minute and try again.',
     note: 'A photo reading is a suggestion, not a confirmed diagnosis. Show the plant to your Krishi Vigyan Kendra or call the Kisan Call Centre',
     also: 'Could also be', privacy: 'The photo is not stored.',
+    videos: 'Suggested videos', finding: 'Looking for videos…', more: 'More videos on YouTube',
+    vnote: 'Found with Google Search. Only channels of public institutions (ICAR, Krishi Vigyan Kendras, agricultural universities, Doordarshan) are suggested.',
   },
   hi: {
     title: 'फसल की फोटो जाँचें', sub: 'बीमार पत्ती या पौधे की फोटो लें। Gemini उसे देखकर आपके ज़िले के आँकड़ों से जवाब देता है।',
@@ -27,6 +29,8 @@ const S: Record<'en' | 'hi', Record<Key, string>> = {
     error: 'फोटो की जाँच नहीं हो पाई। कृपया फिर कोशिश करें।', limit: 'अभी बहुत अनुरोध हैं। एक मिनट रुककर फिर कोशिश करें।',
     note: 'फोटो से मिली जानकारी एक सुझाव है, पक्की पहचान नहीं। पौधा अपने कृषि विज्ञान केंद्र को दिखाएँ या किसान कॉल सेंटर पर फोन करें',
     also: 'यह भी हो सकता है', privacy: 'फोटो सहेजी नहीं जाती।',
+    videos: 'सुझाए गए वीडियो', finding: 'वीडियो खोजे जा रहे हैं…', more: 'YouTube पर और वीडियो',
+    vnote: 'Google Search से मिले। केवल सरकारी संस्थाओं के चैनल (ICAR, कृषि विज्ञान केंद्र, कृषि विश्वविद्यालय, दूरदर्शन) सुझाए जाते हैं।',
   },
 }
 const s = (lang: Lang, k: Key) => (lang === 'hi' ? S.hi : S.en)[k]
@@ -35,6 +39,47 @@ interface Reading { crop: string; problem: string; category: string; confidence:
 interface Fact { label: string; value: string; source?: string | null }
 interface Guide { id: string; crop: string; topic: string; source?: string | null; source_url?: string | null }
 interface Result { is_plant: boolean; reading: Reading | null; advice_markdown: string | null; facts_used: Fact[]; guidance: Guide[]; model: string; kcc_phone: string }
+
+interface Video { url: string; title: string; channel?: string | null }
+interface Learn { videos: Video[]; video_search_url: string; search_html: string | null }
+
+/** Suggested videos for the problem the photo check found (POST /api/learn_more). Loads after the advice is shown. */
+function SuggestedVideos({ lang, crop, problem }: { lang: Lang; crop: string; problem: string }) {
+  const [data, setData] = useState<Learn | null>(null)
+  const [busy, setBusy] = useState(true)
+  useEffect(() => {
+    let live = true
+    setBusy(true); setData(null)
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 16000)
+    const fallback: Learn = { videos: [], search_html: null, video_search_url: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${crop} ${problem} farmer advice`.trim())}` }
+    fetch('/api/learn_more', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ crop, problem, language: lang }) })
+      .then((r) => (r.ok ? r.json() : fallback)).then((j) => { if (live) setData(j as Learn) })
+      .catch(() => { if (live) setData(fallback) }).finally(() => { clearTimeout(timer); if (live) setBusy(false) })
+    return () => { live = false; clearTimeout(timer); ctl.abort() }
+  }, [lang, crop, problem])
+  if (busy) return <p role="status" className="text-[15px] text-ad-muted motion-safe:animate-pulse">{s(lang, 'finding')}</p>
+  if (!data) return null
+  return (
+    <div data-testid="photo-videos">
+      <p className="text-[14px] uppercase tracking-wide text-ad-muted">{s(lang, 'videos')}</p>
+      <ul className="mt-1.5 space-y-2">
+        {data.videos.map((v) => (
+          <li key={v.url}>
+            <a href={v.url} target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] items-center gap-3 rounded-xl border border-ad-rule p-2.5 text-ad-ink no-underline">
+              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ad-model text-white">▶</span>
+              <span className="min-w-0"><span className="block text-[16px] font-medium leading-snug">{v.title}</span>
+                {v.channel && <span className="block text-[14px] text-ad-muted">{v.channel} · YouTube</span>}</span>
+            </a>
+          </li>
+        ))}
+        <li><a href={data.video_search_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-[16px] font-medium text-ad-model underline">{s(lang, 'more')}</a></li>
+      </ul>
+      {data.videos.length > 0 && <p className="mt-1 text-[13px] text-ad-muted">{s(lang, 'vnote')}</p>}
+      {/* Google's own search-suggestion block, required next to results grounded with Google Search; sandboxed, no scripts */}
+      {data.videos.length > 0 && data.search_html && <iframe title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={data.search_html} className="mt-2 h-[52px] w-full border-0" />}
+    </div>
+  )
+}
 
 /** Downscale to at most `max` px on the long side and re-encode as JPEG, so a phone photo uploads fast on a slow link. */
 async function shrink(file: File, max = 1280): Promise<Blob> {
@@ -142,6 +187,7 @@ export default function PhotoCheck({ lang, lgd, scenario }: { lang: Lang; lgd: n
               </ul>
             </details>
           )}
+          {rd.category !== 'healthy' && rd.category !== 'unclear' && rd.problem && <SuggestedVideos lang={lang} crop={rd.crop} problem={rd.problem} />}
           <p className="text-[14px] text-ad-muted">{s(lang, 'note')} ({res.kcc_phone}). {s(lang, 'privacy')} Gemini · {res.model}</p>
         </div>
       )}
